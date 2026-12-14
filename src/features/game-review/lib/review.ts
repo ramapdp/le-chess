@@ -1,0 +1,89 @@
+import { Chess } from 'chess.js'
+import { abortError, type Engine } from '@/shared/engine/engine'
+import type { PositionEval } from '@/shared/types/chess'
+import { CONFIG } from './config'
+import { classifyGame, type GameClassification, type MoveInfo } from './classifyGame'
+
+export class ReviewError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ReviewError'
+  }
+}
+
+export type ReviewOptions = {
+  pgn: string
+  engine: Engine
+  depth: number
+  /** Posisi (EPD) ada di data teori? Bawaan: tidak pernah. Akan diisi fitur `openings` nanti. */
+  isBook?: (epd: string) => boolean
+  onProgress?: (done: number, total: number) => void
+  signal?: AbortSignal
+  /** Dipanggil sebelum tiap posisi; dipakai untuk menjeda saat tab tersembunyi. */
+  beforeEach?: () => Promise<void>
+}
+
+export type ReviewResult = GameClassification & {
+  /** fens[i] = posisi setelah i ply (fens[0] = posisi awal). */
+  fens: string[]
+  evals: PositionEval[]
+}
+
+const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+
+export function parseGame(pgn: string, isBook: (epd: string) => boolean) {
+  const chess = new Chess()
+  try {
+    chess.loadPgn(pgn)
+  } catch {
+    throw new ReviewError('PGN tidak valid')
+  }
+  const history = chess.history({ verbose: true })
+  if (history.length === 0) throw new ReviewError('PGN tidak berisi langkah')
+  if (history.length > CONFIG.maxPly) throw new ReviewError(`Game terlalu panjang (maks ${CONFIG.maxPly} ply)`)
+
+  const infos: MoveInfo[] = history.map((m, i) => ({
+    ply: i + 1,
+    san: m.san,
+    uci: m.from + m.to + (m.promotion ?? ''),
+    color: m.color,
+    fenBefore: m.before,
+    fenAfter: m.after,
+    legalCount: new Chess(m.before).moves().length,
+    captureSquare: m.captured ? m.to : null,
+    isMate: m.san.endsWith('#'),
+    isBook: isBook(epd(m.after)),
+  }))
+  const fens = [history[0].before, ...history.map((m) => m.after)]
+
+  // Posisi terakhir yang sudah selesai tidak dikirim ke engine.
+  const last = history[history.length - 1]
+  const end = new Chess(last.after)
+  let terminal: PositionEval['lines'][number] | null = null
+  if (end.isCheckmate()) terminal = { eval: { mate: last.color === 'w' ? 1 : -1 }, pv: [] }
+  else if (end.isGameOver()) terminal = { eval: { cp: 0 }, pv: [] }
+
+  return { infos, fens, terminal }
+}
+
+export async function reviewGame(o: ReviewOptions): Promise<ReviewResult> {
+  const { infos, fens, terminal } = parseGame(o.pgn, o.isBook ?? (() => false))
+  const stop = () => o.engine.stop()
+  o.signal?.addEventListener('abort', stop, { once: true })
+  try {
+    const evals: PositionEval[] = []
+    for (let i = 0; i < fens.length; i++) {
+      if (o.signal?.aborted) throw abortError()
+      await o.beforeEach?.()
+      if (i === fens.length - 1 && terminal) {
+        evals.push({ fen: fens[i], lines: [terminal] })
+      } else {
+        evals.push(await o.engine.analyze({ fen: fens[i], depth: o.depth, multiPv: 2 }))
+      }
+      o.onProgress?.(i + 1, fens.length)
+    }
+    return { fens, evals, ...classifyGame(infos, evals) }
+  } finally {
+    o.signal?.removeEventListener('abort', stop)
+  }
+}

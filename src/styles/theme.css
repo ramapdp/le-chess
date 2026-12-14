@@ -1,0 +1,178 @@
+/*
+ * Satu-satunya tempat nilai tema (warna, border, radius, lip, font) didefinisikan.
+ *
+ * Brutalism ala Duolingo, satu bahasa untuk semua elemen: warna datar berkontras tinggi,
+ * border tinta tebal, sudut membulat, dan "lip" hitam keras di bawah (tanpa blur) sehingga
+ * tiap elemen tampak duduk di atas halaman seperti tombol fisik.
+ *  - Permukaan (panel, papan, grafik, daftar): radius-ui + lip.
+ *  - Kontrol kecil (input, tombol langkah): radius-sm + lip-sm.
+ *  - Penanda (label langkah, bar progres): radius-xs / pil + lip-xs.
+ *  - Elemen yang bisa ditekan (Button, tombol langkah) turun setinggi lip-nya saat ditekan.
+ */
+:root {
+  --color-paper: #fffbf0;
+  --color-ink: #111111;
+  --color-accent: #ffd60a;
+  --color-accent-2: #ff4d6d;
+
+  --border-w: 3px;
+  --radius-ui: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --radius: var(--radius-ui);
+  --lip: 5px;
+  --lip-sm: 3px;
+  --lip-xs: 2px;
+  --press-ms: 75ms;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Token shadcn/ui dipetakan ke token di atas. */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-ink);
+  --border: var(--color-ink);
+  --input: var(--color-ink);
+  --ring: var(--color-accent-2);
+  --muted: #e5e7eb;
+  --secondary: #e5e7eb;
+  --secondary-foreground: var(--color-ink);
+  --destructive: var(--color-accent-2);
+}
+
+/* Memetakan token ke utilitas Tailwind (bg-primary, border-border, rounded-md, dst.). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius-sm);
+  --radius-lg: var(--radius-ui);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.mono { font-family: var(--font-mono); }
+
+/* Fokus keyboard selalu terlihat. */
+:focus-visible { outline: 4px solid var(--color-accent-2); outline-offset: 2px; }
+
+button, input, select { min-height: 44px; } /* target sentuh >= 44px */
+
+.page { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 1.5rem; display: grid; gap: 1.25rem; }
+.page h1 { font-size: 2.25rem; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+.page h3 { font-weight: 900; font-size: 1rem; }
+
+/* ---------- Permukaan: radius-ui + lip ---------- */
+.panel, .card, .board-frame, .move-list, .eval-graph {
+  border: var(--border-w) solid var(--color-ink);
+  border-radius: var(--radius-ui);
+  box-shadow: 0 var(--lip) 0 0 var(--color-ink);
+}
+.panel { display: grid; gap: 0.9rem; padding: 1rem; background: #fff; }
+.card { background: #fff; overflow: hidden; }
+.panel label { font-weight: 800; font-size: 0.85rem; }
+
+/* ---------- Kontrol kecil: radius-sm + lip-sm ---------- */
+.panel textarea, .panel input {
+  border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink);
+  padding: 0.5rem 0.75rem; font-family: var(--font-mono); background: var(--color-paper); width: 100%;
+}
+.panel input[type='number'] { width: 6rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.9rem 0.75rem; align-items: center; }
+.error {
+  border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink);
+  background: var(--color-accent-2); padding: 0.5rem 0.75rem; font-weight: 700;
+}
+
+/* Bar progres berbentuk pil. */
+progress {
+  appearance: none; width: 12rem; height: 1.25rem; overflow: hidden;
+  border: var(--border-w) solid var(--color-ink); border-radius: 999px;
+  box-shadow: 0 var(--lip-xs) 0 0 var(--color-ink); background: #fff;
+}
+progress::-webkit-progress-bar { background: #fff; }
+progress::-webkit-progress-value { background: var(--color-ink); border-radius: 999px; }
+progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px; }
+
+/* ---------- Tata letak review: papan di atas pada layar sempit, berdampingan pada layar lebar ---------- */
+.review { display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .review { grid-template-columns: minmax(0, 560px) 1fr; align-items: start; } }
+.board-col, .side-col { display: grid; gap: 1rem; min-width: 0; }
+.board-frame { width: min(100%, 560px); overflow: hidden; }
+.board { width: 100%; aspect-ratio: 1 / 1; }
+.now { font-weight: 700; display: flex; gap: 0.5rem; align-items: center; }
+.eval-graph { width: 100%; height: 96px; display: block; overflow: hidden; cursor: pointer; }
+
+.move-list {
+  list-style: none; display: grid; gap: 0.5rem; max-height: 22rem; overflow: auto;
+  padding: 0.6rem; background: #fff;
+}
+.move-list li { display: grid; grid-template-columns: 3.5ch 1fr 1fr; gap: 0.5rem; align-items: center; }
+.move-num { font-family: var(--font-mono); font-weight: 700; }
+
+/* Tombol langkah: bisa ditekan, jadi ikut turun setinggi lip saat ditekan (sama seperti Button). */
+.move-btn {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0 0.6rem;
+  border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink); background: var(--color-paper); cursor: pointer;
+  transition: translate var(--press-ms) ease-out, box-shadow var(--press-ms) ease-out, filter var(--press-ms) ease-out;
+}
+.move-btn:hover { filter: brightness(1.05); }
+.move-btn:active { translate: 0 var(--lip-sm); box-shadow: 0 0 0 0 var(--color-ink); filter: none; }
+.move-btn[aria-current='true'] { background: var(--color-accent); font-weight: 800; }
+
+.summary { display: grid; gap: 0.9rem; }
+/* Garis tabel bagian luar disembunyikan oleh tepi kartu (overflow: hidden). */
+.summary table { width: calc(100% + 4px); margin: -2px; border-collapse: collapse; }
+.summary th, .summary td { border: 2px solid var(--color-ink); padding: 0.3rem 0.6rem; text-align: left; }
+.moments { list-style: none; padding: 0 0 var(--lip-sm); display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* Label langkah: simbol + warna. Teks selalu hitam (kontras diverifikasi di tugas kalibrasi). */
+.label {
+  display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.6rem; padding: 0 0.25rem;
+  border: 2px solid var(--color-ink); border-radius: var(--radius-xs);
+  box-shadow: 0 var(--lip-xs) 0 0 var(--color-ink);
+  font-family: var(--font-mono); font-weight: 800; color: var(--color-ink);
+}
+.label-brilliant { background: #2dd4bf; }
+.label-great { background: #60a5fa; }
+.label-best { background: #4ade80; }
+.label-excellent { background: #bbf7d0; }
+.label-good { background: #e5e7eb; }
+.label-book { background: #d6c7a1; }
+.label-inaccuracy { background: #fde047; }
+.label-mistake { background: #fb923c; }
+.label-miss { background: #f9a8d4; }
+.label-blunder { background: #f87171; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Raja yang diskak bergetar sebentar (properti `translate` terpisah dari `transform` milik Chessground). */
+@keyframes king-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -4px 0; }
+  40% { translate: 4px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 3px 0; }
+}
+.board[data-check='white'] piece.king.white,
+.board[data-check='black'] piece.king.black { animation: king-shake 0.4s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  .board piece.king { animation: none !important; }
+}
