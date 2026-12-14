@@ -13,6 +13,10 @@ export function Home() {
           <h2>Review game</h2>
           <p>Tempel PGN, lihat label tiap langkah, akurasi, dan bukaan yang dimainkan.</p>
         </Link>
+        <Link to="/openings" className="feature-card">
+          <h2>Jelajah bukaan</h2>
+          <p>Telusuri jalur bukaan beserta nama dan kode ECO-nya.</p>
+        </Link>
         <Link to="/latihan" className="feature-card">
           <h2>Latih bukaan</h2>
           <p>Mainkan jalur bukaan langkah demi langkah dengan coach: petunjuk, koreksi, dan penilaian Stockfish.</p>
