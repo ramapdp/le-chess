@@ -4,6 +4,9 @@ import { browserStorage, listGames, removeGame, type SavedGame } from '@/feature
 import { Button } from '@/shared/components/ui/button'
 
 const fmtAcc = (a: number | null) => (a === null ? '–' : a.toFixed(1))
+const fmtResult = (r: string) => (r === '1/2-1/2' ? '½' : r.replace('-', '–'))
+/** Warna chip mengikuti warna bidak yang menang; tanpa tahu sisi pemain, tidak ada "menang/kalah". */
+const resultKind = (r: string) => (r === '1-0' ? 'white' : r === '0-1' ? 'black' : 'draw')
 const fmtDate = (t: number) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 
 export function RecentGames() {
@@ -23,20 +26,25 @@ export function RecentGames() {
 
   if (games === null) return null
   return (
-    <section aria-label="Game terakhir" className="recent">
-      <h2>Game terakhir</h2>
+    <section aria-labelledby="recent-title" className="recent">
+      <h2 id="recent-title">Game terakhir</h2>
       {games.length === 0 ? (
-        <p>Belum ada game. Mulai dari Review game.</p>
+        <div className="recent-empty">
+          <p><strong>Belum ada game.</strong> Hasil review tersimpan di sini, sampai 10 game.</p>
+          <Button asChild><Link to="/review">Tempel PGN</Link></Button>
+        </div>
       ) : (
         <ul className="recent-list">
           {games.map((g) => (
             <li key={g.id} className="recent-item">
               <Link to="/review" search={{ game: g.id }} className="recent-link">
-                <strong>{g.summary.white} vs {g.summary.black}</strong>
-                <span className="mono">{g.summary.result}</span>
-                <span>{g.summary.opening?.name ?? 'Bukaan tidak dikenal'}</span>
-                <span className="mono">{fmtAcc(g.summary.accuracy.white)} / {fmtAcc(g.summary.accuracy.black)}</span>
-                <span>{fmtDate(g.savedAt)}</span>
+                <span className={`res res-${resultKind(g.summary.result)}`}>{fmtResult(g.summary.result)}</span>
+                <span className="recent-main">
+                  <strong>{g.summary.white} vs {g.summary.black}</strong>
+                  <span>{g.summary.opening?.name ?? 'Bukaan tidak dikenal'} · {fmtDate(g.savedAt)}</span>
+                </span>
+                <span className="acc acc-white"><b>{fmtAcc(g.summary.accuracy.white)}</b><small>putih</small></span>
+                <span className="acc"><b>{fmtAcc(g.summary.accuracy.black)}</b><small>hitam</small></span>
               </Link>
               <Button
                 variant="outline"
