@@ -22,7 +22,29 @@ type Props = {
   highlight?: string
   /** Naikkan nilainya untuk memaksa papan memulihkan posisi dari `fen` (mis. setelah langkah ditolak). */
   resetKey?: number
+  /** Lencana hasil langkah di pojok kanan-atas petak, ala chess.com: ✓ hijau atau ✗ merah. */
+  mark?: { square: string; ok: boolean }
 }
+
+let audio: AudioContext | undefined
+/** Bunyi langkah sintetis (tanpa berkas): ketukan kayu pendek; tangkapan lebih berat, skak lebih tinggi. */
+function tick(kind: 'move' | 'capture' | 'check') {
+  try {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') void audio.resume()
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(kind === 'capture' ? 220 : kind === 'check' ? 520 : 340, t)
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.09)
+    g.gain.setValueAtTime(kind === 'capture' ? 0.5 : 0.32, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11)
+    o.connect(g).connect(audio.destination)
+    o.start(t)
+    o.stop(t + 0.12)
+  } catch { /* tanpa audio: abaikan */ }
+}
+
+const pieceCount = (fen: string) => fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length
 
 const squares = (uci: string) => [uci.slice(0, 2), uci.slice(2, 4)] as [Key, Key]
 
@@ -45,8 +67,15 @@ function knightArrow([a, b]: [Key, Key], orientation: 'white' | 'black'): DrawSh
   return { orig: a, customSvg: { html } }
 }
 
+function markBadge(orig: Key, ok: boolean): DrawShape {
+  const c = ok ? '#16a34a' : '#dc2626'
+  const glyph = ok ? 'M-6 0L-2 5L7 -5' : 'M-5 -5L5 5M5 -5L-5 5'
+  const html = `<g transform="translate(86 14)"><circle r="14" fill="${c}" stroke="#fff" stroke-width="3"/><path d="${glyph}" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`
+  return { orig, customSvg: { html } }
+}
+
 /** Papan hanya-lihat, atau bisa dimainkan bila `interactive` diberikan. Satu-satunya berkas yang menyentuh Chessground (GPL-3.0), jadi mudah diganti. */
-export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey }: Props) {
+export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey, mark }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
   const onMove = useRef(interactive?.onMove)
@@ -59,7 +88,8 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
       // Papan interaktif atau tidak tetap sepanjang hidup komponen.
       viewOnly: !onMove.current,
       coordinates: true,
-      animation: { enabled: false },
+      animation: { enabled: true, duration: 180 },
+      draggable: { showGhost: false },
       premovable: { enabled: false },
       movable: { free: false, color: 'both', events: { after: (orig, dest) => onMove.current?.(orig + dest) } },
     })
@@ -71,10 +101,19 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
 
   const checked = check ? (fen.split(' ')[1] === 'b' ? 'black' : 'white') : undefined
 
+  const prevFen = useRef(fen)
+  useEffect(() => {
+    const prev = prevFen.current
+    prevFen.current = fen
+    if (prev.split(' ')[0] === fen.split(' ')[0]) return
+    tick(checked ? 'check' : pieceCount(fen) < pieceCount(prev) ? 'capture' : 'move')
+  }, [fen, checked])
+
   useEffect(() => {
     const best = bestMove ? squares(bestMove) : null
     const shapes: DrawShape[] = []
     if (best) shapes.push(isKnightMove(best) ? knightArrow(best, orientation) : { orig: best[0], dest: best[1], brush: 'green' })
+    if (mark) shapes.push(markBadge(mark.square as Key, mark.ok))
     if (highlight) shapes.push({ orig: highlight as Key, brush: 'yellow' })
     api.current?.set({
       fen,
@@ -84,7 +123,7 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
       lastMove: lastMove ? squares(lastMove) : undefined,
       drawable: { autoShapes: shapes },
     })
-  }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey])
+  }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey, mark?.square, mark?.ok])
 
   return (
     <div className="board-frame">

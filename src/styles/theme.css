@@ -329,7 +329,7 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 .picker legend { font-weight: 800; padding: 0 0.4rem; }
 .picker fieldset label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; font-weight: 700; }
 .picker fieldset input { min-height: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--color-ink); }
-.picker-label { font-weight: 800; font-size: 0.85rem; }
+.picker-label { font-weight: 800; font-size: 1rem; color: var(--color-paper); }
 .picker input[type='search'] {
   width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; background: var(--color-paper); font-family: var(--font-mono);
   border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm); box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink);
@@ -364,4 +364,57 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 
 /* Kontrol dan legenda di atas permukaan putih selalu tinta, bukan putih turunan dari body. */
 input, textarea, select, .picker legend, .level-picker, .coach-panel { color: var(--color-ink); }
-.picker legend { background: #fff; border-radius: 4px; }
+.picker legend { background: var(--color-gold); border: 3px solid var(--color-ink); border-radius: var(--radius-sm); padding: 0.1rem 0.75rem; }
+
+/* ---------- Puzzle ---------- */
+.puzzle-stats { grid-template-columns: repeat(3, 1fr); text-align: center; }
+.puzzle-stats span { display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; opacity: 0.7; }
+.puzzle-stats strong { font-size: 1.75rem; font-weight: 900; }
+.puzzle-banner { gap: 0.15rem; }
+.puzzle-banner strong { font-size: 1.25rem; font-weight: 900; }
+.puzzle-banner.turn { background: #fff; }
+.puzzle-banner.ok { background: #86efac; }
+.puzzle-banner.bad { background: var(--color-accent-2); }
+.puzzle-banner.info { background: var(--color-accent); }
+.puzzle-meta { font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.puzzle-rush-score { font-size: 1.5rem; }
+
+/* ---------- Pemilih promosi: menimpa petak bidak Chessground di atas papan ---------- */
+.promo-host { position: relative; width: min(100%, 560px); }
+.promo-pick {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: rgb(0 0 0 / 0.55); cursor: pointer;
+}
+.promo-pick button {
+  width: 22%; aspect-ratio: 1; padding: 0; cursor: pointer; background: var(--color-paper);
+  border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm); box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink);
+}
+.promo-pick button:hover { background: var(--color-accent); }
+.promo-pick piece { position: static; display: block; width: 100%; height: 100%; background-size: cover; pointer-events: none; }
+
+/* ---------- Papan ala chess.com: petak hijau-krem, koordinat di dalam petak, petunjuk langkah lembut ---------- */
+.board cg-board {
+  background-color: #eeeed2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath fill='%23769656' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E");
+  background-size: 25% 25%;
+}
+.board cg-board square.last-move { background-color: rgb(255 255 51 / 0.5); }
+.board cg-board square.selected { background-color: rgb(255 255 51 / 0.55); }
+.board cg-board square.move-dest { background: radial-gradient(rgb(0 0 0 / 0.16) 19%, transparent 20%); }
+.board cg-board square.oc.move-dest { background: radial-gradient(transparent 0, transparent 79%, rgb(0 0 0 / 0.16) 80%); }
+.board cg-board square.move-dest:hover { background: rgb(255 255 255 / 0.28); box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.7); }
+.board cg-board square.premove-dest { background: radial-gradient(rgb(20 30 85 / 0.5) 19%, transparent 20%); }
+/* Hanya bidak yang bisa digerakkan berkursor tangan; yang diseret membesar dan melayang. */
+.board.manipulable cg-board piece { cursor: grab; }
+.board cg-board piece.dragging { cursor: grabbing; filter: drop-shadow(0 6px 5px rgb(0 0 0 / 0.3)); }
+/* Koordinat: angka di pojok kiri-atas kolom pertama, huruf di pojok kanan-bawah baris terakhir, warna kebalikan petak. */
+.board.cg-wrap coords { opacity: 1; font: 700 clamp(9px, 2.1vw, 12px) var(--font-body); }
+.board.cg-wrap coords.ranks { left: 3px; top: 0; height: 100%; width: auto; }
+.board.cg-wrap coords.ranks coord { transform: none; flex: 1; padding-top: 3px; }
+.board.cg-wrap coords.files { left: 0; bottom: 0; width: 100%; height: auto; }
+.board.cg-wrap coords.files coord { text-align: right; padding-right: 4px; line-height: 1.5; }
+.board.orientation-white :is(.ranks, .files) :nth-child(odd),
+.board.orientation-black :is(.ranks, .files) :nth-child(even) { color: #eeeed2; }
+.board.orientation-white :is(.ranks, .files) :nth-child(even),
+.board.orientation-black :is(.ranks, .files) :nth-child(odd) { color: #769656; }
