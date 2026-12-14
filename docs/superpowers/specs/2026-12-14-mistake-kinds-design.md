@@ -33,6 +33,7 @@ export type Kind = (typeof KINDS)[number]
 export const KIND_LABEL: Record<Kind, string>   // nama Indonesia, dipakai chip dan laporan
 
 classifyMistake(move: AnalyzedMove, before: PositionEval, after: PositionEval, fenBefore: string): Kind
+kindOfMove(r: Pick<ReviewResult, 'fens' | 'evals'>, move: AnalyzedMove): Kind  // 'posisi' bila fens/evals kurang
 ```
 
 Hanya dipanggil untuk langkah berlabel `mistake`, `blunder`, atau `miss` (`inaccuracy` tidak dihitung, sama dengan
@@ -45,16 +46,16 @@ material hilang.
 |---|---|---|
 | 1 | `mat` | Melewatkan mat atau memberi mat (logika yang sama dengan `explainMove`). |
 | 2 | `promosi` | Langkah terbaik (`move.best`) adalah promosi, langkah yang dimainkan bukan. |
-| 3 | `garpu` | Dalam PV lawan setelah langkahmu (kesalahan yang diizinkan), atau PV terbaikmu (taktik yang terlewat), satu bidak menyerang ≥ 2 bidak yang masing-masing bernilai lebih tinggi darinya atau tak terlindungi. |
-| 4 | `tusukan` | Bidak jarak jauh (gajah, benteng, ratu) menyerang bidak bernilai tinggi, dan di garis yang sama persis di belakangnya ada bidak lain. Sumber PV sama dengan #3. |
-| 5 | `serangan-ganda` | Satu langkah dalam PV membuka ≥ 2 ancaman baru oleh bidak berbeda (termasuk serangan tersingkap). Sumber PV sama dengan #3. |
+| 3 | `garpu` | Langkah pertama PV lawan setelah langkahmu (taktik yang diizinkan), atau langkah terbaikmu (taktik yang terlewat), membuat satu bidak (bukan pion atau raja) menyerang ≥ 2 target: bidak lawan bernilai ≥ 3 atau raja yang lebih mahal dari penyerang atau tak terlindungi. Bidak penyerang tidak boleh bisa langsung ditangkap murah. |
+| 4 | `tusukan` | Bidak jarak jauh (gajah, benteng, ratu) yang aman menyerang bidak lawan A, dan di belakang A pada garis yang sama ada bidak lawan B dengan nilai A > B ≥ 3 (B tak terlindungi atau setidaknya bernilai sama dengan penyerang). Sumber sama dengan #3. |
+| 5 | `serangan-ganda` | Langkah itu menciptakan ≥ 2 target baru (belum terancam sebelum langkah) yang diserang oleh ≥ 2 bidak berbeda (termasuk serangan tersingkap). Sumber sama dengan #3. |
 | 6 | `menggantung` | Langkahmu meninggalkan bidak yang bisa diambil gratis (logika `explainMove`). |
-| 7 | `peluang-material` | Bidak lawan menggantung dan bisa diambil gratis, tetapi tidak kamu ambil. |
-| 8 | `tukar-rugi` | Neraca material turun ≥ 2 dalam 3 ply pertama PV tanpa kompensasi (memakai `materialBalance` di `sacrifice.ts`). |
+| 7 | `peluang-material` | Garis terbaik sebelum langkah (2 ply: langkahmu lalu balasan lawan) menambah neraca material pemain ≥ 2, tetapi langkah yang dimainkan bukan langkah terbaik itu. |
+| 8 | `tukar-rugi` | Neraca material pemain turun ≥ 2 dalam 4 ply pertama PV setelah langkah (berakhir di langkahmu, supaya tukar seimbang tidak terhitung), memakai `materialBalance` di `sacrifice.ts`. |
 | 9 | `posisi` | Sisanya: kesalahan strategis tanpa taktik jelas. |
 
-Detektor bagian yang sudah ada di `explain.ts` (mat, menggantung) dipakai ulang, bukan ditulis ulang: ekstrak ke
-fungsi bersama bila perlu supaya satu definisi.
+Logika yang sudah ada di `explain.ts` dipakai ulang, bukan ditulis ulang: `explain.ts` mengekspor `play`, `mateFacts`
+(skor mat sebelum/sesudah) dan `hungPiece` (bidak menggantung), dan `explainMove` memakainya juga. Satu definisi.
 
 Batas yang diterima (tandai dengan komentar `ponytail:` di kode): deteksi taktik berbasis pola pada 2–3 ply PV,
 jadi taktik yang lebih dalam jatuh ke `menggantung`, `tukar-rugi`, atau `posisi`. Detektor yang meleset tidak merusak
