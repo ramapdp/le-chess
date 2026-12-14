@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LatihanRouteImport } from './routes/latihan'
-import { Route as OpeningsRouteImport } from './routes/openings'
 import { Route as ReviewRouteImport } from './routes/review'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,11 +23,6 @@ const LatihanRoute = LatihanRouteImport.update({
   path: '/latihan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OpeningsRoute = OpeningsRouteImport.update({
-  id: '/openings',
-  path: '/openings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ReviewRoute = ReviewRouteImport.update({
   id: '/review',
   path: '/review',
@@ -38,34 +32,30 @@ const ReviewRoute = ReviewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/latihan': typeof LatihanRoute
-  '/openings': typeof OpeningsRoute
   '/review': typeof ReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/latihan': typeof LatihanRoute
-  '/openings': typeof OpeningsRoute
   '/review': typeof ReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/latihan': typeof LatihanRoute
-  '/openings': typeof OpeningsRoute
   '/review': typeof ReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/latihan' | '/openings' | '/review'
+  fullPaths: '/' | '/latihan' | '/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/latihan' | '/openings' | '/review'
-  id: '__root__' | '/' | '/latihan' | '/openings' | '/review'
+  to: '/' | '/latihan' | '/review'
+  id: '__root__' | '/' | '/latihan' | '/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LatihanRoute: typeof LatihanRoute
-  OpeningsRoute: typeof OpeningsRoute
   ReviewRoute: typeof ReviewRoute
 }
 
@@ -85,13 +75,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LatihanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/openings': {
-      id: '/openings'
-      path: '/openings'
-      fullPath: '/openings'
-      preLoaderRoute: typeof OpeningsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/review': {
       id: '/review'
       path: '/review'
@@ -105,7 +88,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LatihanRoute: LatihanRoute,
-  OpeningsRoute: OpeningsRoute,
   ReviewRoute: ReviewRoute,
 }
 export const routeTree = rootRouteImport

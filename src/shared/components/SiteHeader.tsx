@@ -6,7 +6,6 @@ export function SiteHeader() {
       <nav aria-label="Utama">
         <Link to="/" className="site-logo">le-chess</Link>
         <Link to="/review" className="site-link">Review</Link>
-        <Link to="/openings" className="site-link">Bukaan</Link>
         <Link to="/latihan" className="site-link">Latihan</Link>
       </nav>
     </header>

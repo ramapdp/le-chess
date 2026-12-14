@@ -277,9 +277,3 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 .coach-panel table { width: 100%; border-collapse: collapse; }
 .coach-panel th, .coach-panel td { border: 2px solid var(--color-ink); padding: 0.3rem 0.6rem; text-align: left; }
 
-/* ---------- Explorer bukaan ---------- */
-.explorer-info { display: grid; gap: 0.6rem; padding: 0.75rem; justify-items: start; }
-.explorer-info p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-.explorer-moves { display: grid; gap: 0.6rem; padding: 0.6rem; max-height: 24rem; overflow: auto; justify-items: start; }
-.explorer-moves p { margin: 0; font-weight: 700; }
-.explorer-moves ul { list-style: none; margin: 0; padding: 0 0 var(--lip-sm); display: grid; gap: 0.5rem; width: 100%; }
