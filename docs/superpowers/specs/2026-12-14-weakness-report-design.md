@@ -15,7 +15,7 @@ Ekspor/impor JSON menjadi cadangan manual.
 
 | Topik | Keputusan |
 |---|---|
-| Identitas pemain | Username Lichess/Chess.com tersimpan (`le-chess:lichess-user`, `le-chess:chesscom-user`) dicocokkan dengan nama Putih/Hitam di PGN, tanpa membedakan huruf besar-kecil. Tidak cocok = game tidak dihitung. |
+| Identitas pemain | Username Lichess/Chess.com tersimpan (`le-chess:lichess-user`, `le-chess:chesscom-user`) dicocokkan dengan nama Putih/Hitam di PGN, tanpa membedakan huruf besar-kecil. Tidak cocok = game tidak dihitung; game dengan hasil `*` (belum selesai) juga tidak dihitung karena hasilnya tidak diketahui. |
 | Sampel | Catatan ringkas (digest) terpisah dari 10 game penuh; maks 200 digest. |
 | Backend | Tidak ada. Sinkron antar perangkat di luar cakupan. |
 | Isi laporan | Cermin + tombol aksi, maks 5 kelemahan. |
@@ -46,9 +46,10 @@ type Digest = {
 ```
 
 - Batas fase: pembukaan = 12 langkah pertama (24 ply); akhir permainan = posisi pertama dengan material
-  non-pion gabungan kedua sisi ≤ 13 (N/B=3, R=5, Q=9); sisanya menengah. Konstanta di `config.ts`.
-  `phaseOf(fen, ply)` diekspor dan dipakai ulang oleh filter puzzle.
-- `exit.ply` memakai `leftTheoryPly`; bila ply itu bukan giliran pemain, `exit = null`.
+  non-pion gabungan kedua sisi ≤ 13 (N/B=3, R=5, Q=9); sisanya menengah. Konstanta dan `phaseOf(fen, ply)` ada di
+  `shared/lib/phase.ts` (dipakai `puzzles` dan `progress` tanpa dependensi melingkar).
+- `exit.ply` memakai `leftTheoryPly`; bila ply itu bukan giliran pemain, `exit = null`. `exit.san` berisi langkah buku
+  *sebelum* langkah keluar (`ply = san.length + 1`).
 - Kunci `le-chess:digests:v1`, bentuk `{version: 1, items}`, maks 200 (terlama dibuang). Gagal tulis diabaikan.
 
 ### Identitas (`progress/lib/identity.ts`)
@@ -80,7 +81,7 @@ Ekspor: satu berkas JSON berisi digest, Leitner, riwayat review, dan statistik p
 - **Fase lemah.** Tingkat kesalahan fase = Σerrors ÷ Σmoves di fase itu. Masuk bila tingkat ≥ 1,5× tingkat
   keseluruhan dan Σmoves ≥ 40. Dampak = (tingkat fase − tingkat keseluruhan) × Σmoves.
   Aksi: `/puzzle?mode=own&phase=<phase>`.
-- **Opening bermasalah.** Kelompok per `familyOf(opening.name)`. Masuk bila ≥ 3 game dan (skor ≤ 40%
+- **Opening bermasalah.** Kelompok per `familyOf(opening.name)` **dan sisi** (Sicilian sebagai Putih dan Hitam dipisah). Masuk bila ≥ 3 game dan (skor ≤ 40%
   dengan menang=1, seri=0,5, atau tingkat kesalahan fase pembukaan ≥ 1,5× rata-rata pembukaanmu).
   Dampak = Σerrors pembukaan di kelompok − (rata-rata tingkat kesalahan pembukaan × Σmoves pembukaan di kelompok),
   minimal 0; satuannya sama dengan fase lemah sehingga keduanya bisa diurutkan bersama. Teks memuat ply

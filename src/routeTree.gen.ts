@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LaporanRouteImport } from './routes/laporan'
 import { Route as LatihanRouteImport } from './routes/latihan'
 import { Route as PuzzleRouteImport } from './routes/puzzle'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -17,6 +18,11 @@ import { Route as ReviewRouteImport } from './routes/review'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaporanRoute = LaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LatihanRoute = LatihanRouteImport.update({
@@ -37,12 +43,14 @@ const ReviewRoute = ReviewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/latihan' | '/puzzle' | '/review'
+  fullPaths: '/' | '/laporan' | '/latihan' | '/puzzle' | '/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/latihan' | '/puzzle' | '/review'
-  id: '__root__' | '/' | '/latihan' | '/puzzle' | '/review'
+  to: '/' | '/laporan' | '/latihan' | '/puzzle' | '/review'
+  id: '__root__' | '/' | '/laporan' | '/latihan' | '/puzzle' | '/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LaporanRoute: typeof LaporanRoute
   LatihanRoute: typeof LatihanRoute
   PuzzleRoute: typeof PuzzleRoute
   ReviewRoute: typeof ReviewRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laporan': {
+      id: '/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof LaporanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/latihan': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LaporanRoute: LaporanRoute,
   LatihanRoute: LatihanRoute,
   PuzzleRoute: PuzzleRoute,
   ReviewRoute: ReviewRoute,

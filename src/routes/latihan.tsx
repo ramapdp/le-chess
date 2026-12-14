@@ -1,22 +1,25 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { OpeningTrainer } from '@/features/opening-trainer'
 
-type Search = { line?: number; color?: 'w' | 'b' }
+type Search = { line?: number; color?: 'w' | 'b'; stop?: number }
+
+const int = (v: unknown, min: number) => {
+  const n = v === undefined ? NaN : Number(v)
+  return Number.isInteger(n) && n >= min ? n : undefined
+}
 
 export const Route = createFileRoute('/latihan')({
   // Kunci dikembalikan eksplisit (undefined bila tak valid): search anak digabung dengan search induk,
   // jadi kunci yang sekadar dihilangkan tetap membawa nilai mentahnya.
-  validateSearch: (s: Record<string, unknown>): Search => {
-    const n = s.line === undefined ? NaN : Number(s.line)
-    return {
-      line: Number.isInteger(n) && n >= 0 ? n : undefined,
-      color: s.color === 'w' || s.color === 'b' ? s.color : undefined,
-    }
-  },
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    line: int(s.line, 0),
+    color: s.color === 'w' || s.color === 'b' ? s.color : undefined,
+    stop: int(s.stop, 1),
+  }),
   component: Latihan,
 })
 
 function Latihan() {
-  const { line, color } = Route.useSearch()
-  return <OpeningTrainer lineId={line} color={color} />
+  const { line, color, stop } = Route.useSearch()
+  return <OpeningTrainer lineId={line} color={color} stop={stop} />
 }

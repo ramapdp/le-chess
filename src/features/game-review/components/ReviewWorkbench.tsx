@@ -4,7 +4,7 @@ import { Board } from '@/shared/components/board/Board'
 import { playMoveSound } from '@/shared/lib/sound'
 import { Button } from '@/shared/components/ui/button'
 import { useGameReview } from '../hooks/useGameReview'
-import { browserStorage, getGame } from '../lib/history'
+import { browserStorage, getGame, type SavedGame } from '../lib/history'
 import { defaultDepth, clampDepth, CONFIG } from '../lib/config'
 import { formatEval } from '../lib/labelMeta'
 import { SAMPLE_PGN, PENDING_PGN_KEY } from '../lib/sample'
@@ -14,13 +14,13 @@ import { GameImport } from './GameImport'
 import { MoveList } from './MoveList'
 import { Summary } from './Summary'
 
-export function ReviewWorkbench({ gameId }: { gameId?: string }) {
+export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?: (game: SavedGame) => void }) {
   const [pgn, setPgn] = useState('')
   const [depth, setDepth] = useState<number>(CONFIG.depth.desktop)
   const [ply, setPly] = useState(0)
   const [missing, setMissing] = useState(false)
   const navigate = useNavigate()
-  const { state, start, cancel, show } = useGameReview()
+  const { state, start, cancel, show } = useGameReview(onSaved)
   const result = state.status === 'done' ? state.result : null
   const running = state.status === 'running'
 

@@ -3,7 +3,7 @@ import { createBrowserEngine } from '@/shared/engine/browser'
 import { loadEco } from '@/features/openings'
 import type { Engine } from '@/shared/engine/engine'
 import { whenVisible } from '@/shared/lib/visibility'
-import { browserStorage, makeSavedGame, saveGame } from '../lib/history'
+import { browserStorage, makeSavedGame, saveGame, type SavedGame } from '../lib/history'
 import { reviewGame, type ReviewResult } from '../lib/review'
 
 export type ReviewState =
@@ -12,10 +12,12 @@ export type ReviewState =
   | { status: 'done'; result: ReviewResult }
   | { status: 'error'; message: string }
 
-export function useGameReview() {
+export function useGameReview(onSaved?: (game: SavedGame) => void) {
   const [state, setState] = useState<ReviewState>({ status: 'idle' })
   const controller = useRef<AbortController | null>(null)
   const engine = useRef<Engine | null>(null)
+  const saved = useRef(onSaved)
+  saved.current = onSaved
 
   const start = useCallback(async (pgn: string, depth: number) => {
     controller.current?.abort()
@@ -40,7 +42,13 @@ export function useGameReview() {
       if (isCurrent()) {
         setState({ status: 'done', result })
         const store = browserStorage()
-        if (store) saveGame(store, makeSavedGame(pgn, depth, result)) // gagal simpan tidak mengganggu review
+        if (store) {
+          const game = makeSavedGame(pgn, depth, result)
+          // Gagal simpan, atau gagal mencatat laporan, tidak boleh mengganggu review.
+          if (saveGame(store, game)) {
+            try { saved.current?.(game) } catch { /* abaikan */ }
+          }
+        }
       }
     } catch (e) {
       if (!isCurrent()) return // sudah digantikan analisis lain

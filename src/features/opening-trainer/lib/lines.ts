@@ -5,7 +5,7 @@ import type { Color } from '@/shared/types/chess'
 export type EcoLine = { id: number; eco: string; name: string; pgn: string; plies: number }
 export type Family = { name: string; lines: EcoLine[] }
 
-const tokens = (pgn: string) => pgn.split(/\s+/).filter((t) => t && !/^\d+\.(\.\.)?$/.test(t))
+export const tokens = (pgn: string) => pgn.split(/\s+/).filter((t) => t && !/^\d+\.(\.\.)?$/.test(t))
 
 export function parseLines(data: EcoLinesData): EcoLine[] {
   return data.lines.map(([eco, name, pgn], id) => ({ id, eco, name, pgn, plies: tokens(pgn).length }))

@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
 import { browserStorage } from '../lib/history'
 import { fetchGames as fetchChesscom } from '../lib/chesscom'
-import { ImportError, type ImportedGame, type ImportErrorCode } from '../lib/importTypes'
+import { ImportError, USER_KEYS, type ImportedGame, type ImportErrorCode } from '../lib/importTypes'
 import { fetchGames as fetchLichess } from '../lib/lichess'
 
 type Source = 'lichess' | 'chesscom'
 
 const SOURCE_KEY = 'le-chess:import-source'
 const SOURCES: Record<Source, { label: string; userKey: string; fetch: typeof fetchLichess }> = {
-  lichess: { label: 'Lichess', userKey: 'le-chess:lichess-user', fetch: fetchLichess },
-  chesscom: { label: 'Chess.com', userKey: 'le-chess:chesscom-user', fetch: fetchChesscom },
+  lichess: { label: 'Lichess', userKey: USER_KEYS.lichess, fetch: fetchLichess },
+  chesscom: { label: 'Chess.com', userKey: USER_KEYS.chesscom, fetch: fetchChesscom },
 }
 
 const message = (code: ImportErrorCode | 'empty', label: string) => ({

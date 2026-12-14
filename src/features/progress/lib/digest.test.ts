@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest'
+import type { SavedGame } from '@/features/game-review'
+import { DIGEST_KEY, ensureDigests, loadDigests, makeDigest, saveDigest, type Digest } from './digest'
+import { sideOf } from './identity'
+
+type KV = Pick<Storage, 'getItem' | 'setItem'>
+const mem = (): KV => {
+  const m = new Map<string, string>()
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }
+}
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const ENDING = '8/5k2/8/8/8/2K5/4R3/8 w - - 0 1'
+const mv = (ply: number, label: string) => ({ ply, san: `m${ply}`, uci: 'a2a3', best: 'a2a3', eval: { cp: 0 }, label })
+const run = (n: number) => Array.from({ length: n }, (_, i) => mv(i + 1, 'good'))
+
+type Opts = { white?: string; black?: string; result?: string; moves: ReturnType<typeof mv>[]; left?: number | null; endFrom?: number }
+function sg(o: Opts, pgn = 'p'): SavedGame {
+  const n = Math.max(...o.moves.map((m) => m.ply))
+  const fens = Array.from({ length: n }, (_, i) => (o.endFrom !== undefined && i + 1 >= o.endFrom ? ENDING : START))
+  const opening = { eco: 'B20', name: 'Sicilian Defense' }
+  return {
+    id: 'g', savedAt: 123, pgn, depth: 14,
+    summary: { white: o.white ?? 'Me', black: o.black ?? 'Opp', result: o.result ?? '1-0', accuracy: { white: 80, black: 60 }, opening },
+    result: { fens, evals: [], moves: o.moves, accuracy: { white: 80, black: 60 }, opening, leftTheoryPly: o.left ?? null },
+  } as unknown as SavedGame
+}
+
+describe('sideOf', () => {
+  it('mencocokkan tanpa membedakan huruf besar-kecil, null bila tidak ada', () => {
+    expect(sideOf('Magnus', 'Hikaru', ['hikaru'])).toBe('b')
+    expect(sideOf(' MAGNUS ', 'Hikaru', ['magnus'])).toBe('w')
+    expect(sideOf('A', 'B', ['c'])).toBeNull()
+    expect(sideOf('A', 'B', [])).toBeNull()
+  })
+})
+
+describe('makeDigest', () => {
+  it('null bila username tidak cocok', () => {
+    expect(makeDigest(sg({ moves: run(4) }), ['someone'])).toBeNull()
+  })
+
+  it('menghitung hanya langkah pemain, per fase; miss dihitung sebagai kesalahan', () => {
+    const g = sg({
+      moves: [mv(1, 'blunder'), mv(2, 'blunder'), mv(3, 'good'), mv(25, 'mistake'), mv(41, 'miss')],
+      endFrom: 41,
+    })
+    const d = makeDigest(g, ['me'])!
+    expect(d.phases).toEqual({
+      opening: { moves: 2, errors: 1 },
+      middle: { moves: 1, errors: 1 },
+      end: { moves: 1, errors: 1 },
+    })
+    expect(d).toMatchObject({ color: 'w', accuracy: 80, playedAt: 123, opening: { eco: 'B20', name: 'Sicilian Defense' } })
+  })
+
+  it('hasil dilihat dari sisi pemain; hasil belum selesai tidak dihitung', () => {
+    expect(makeDigest(sg({ white: 'me', result: '0-1', moves: run(2) }), ['me'])!.result).toBe('loss')
+    expect(makeDigest(sg({ white: 'Opp', black: 'me', result: '0-1', moves: run(2) }), ['me'])!.result).toBe('win')
+    expect(makeDigest(sg({ white: 'me', result: '1/2-1/2', moves: run(2) }), ['me'])!.result).toBe('draw')
+    expect(makeDigest(sg({ white: 'me', result: '*', moves: run(2) }), ['me'])).toBeNull()
+  })
+
+  it('exit hanya bila langkah pertama di luar teori adalah langkah pemain dan <= ply 16', () => {
+    expect(makeDigest(sg({ moves: run(6), left: 5 }), ['me'])!.exit).toEqual({ ply: 5, san: ['m1', 'm2', 'm3', 'm4'] })
+    expect(makeDigest(sg({ moves: run(6), left: 6 }), ['me'])!.exit).toBeNull() // langkah lawan
+    expect(makeDigest(sg({ moves: run(18), left: 17 }), ['me'])!.exit).toBeNull() // terlalu dalam
+    expect(makeDigest(sg({ moves: run(6), left: null }), ['me'])!.exit).toBeNull()
+  })
+
+  it('key sama untuk PGN sama, beda untuk PGN lain', () => {
+    const a = makeDigest(sg({ moves: run(2) }, 'x'), ['me'])!
+    expect(makeDigest(sg({ moves: run(2) }, 'x'), ['me'])!.key).toBe(a.key)
+    expect(makeDigest(sg({ moves: run(2) }, 'y'), ['me'])!.key).not.toBe(a.key)
+  })
+})
+
+describe('penyimpanan digest', () => {
+  const d = (key: string, playedAt = 1): Digest => ({
+    key, playedAt, color: 'w', result: 'win', opening: null, accuracy: null,
+    phases: { opening: { moves: 1, errors: 0 }, middle: { moves: 0, errors: 0 }, end: { moves: 0, errors: 0 } }, exit: null,
+  })
+
+  it('terbaru di depan, kunci sama menggantikan, dibatasi 200', () => {
+    const kv = mem()
+    saveDigest(kv, d('a'))
+    saveDigest(kv, d('b'))
+    saveDigest(kv, d('a', 9))
+    expect(loadDigests(kv).map((x) => x.key)).toEqual(['a', 'b'])
+    for (let i = 0; i < 250; i++) saveDigest(kv, d(`k${i}`))
+    expect(loadDigests(kv)).toHaveLength(200)
+  })
+
+  it('data rusak dibaca sebagai kosong', () => {
+    const kv = mem()
+    kv.setItem(DIGEST_KEY, '{oops')
+    expect(loadDigests(kv)).toEqual([])
+    kv.setItem(DIGEST_KEY, JSON.stringify({ version: 1, items: [{ key: 1 }, d('ok')] }))
+    expect(loadDigests(kv).map((x) => x.key)).toEqual(['ok'])
+  })
+
+  it('ensureDigests mengisi dari game tersimpan hanya bila kunci belum ada', () => {
+    const kv = mem()
+    ensureDigests(kv, [sg({ moves: run(2) }, 'x')], ['me'])
+    expect(loadDigests(kv)).toHaveLength(1)
+    ensureDigests(kv, [sg({ moves: run(2) }, 'y')], ['me'])
+    expect(loadDigests(kv)).toHaveLength(1)
+  })
+
+  it('ensureDigests tidak menulis kunci bila belum ada yang cocok (dicoba lagi nanti)', () => {
+    const kv = mem()
+    ensureDigests(kv, [sg({ moves: run(2) })], [])
+    expect(kv.getItem(DIGEST_KEY)).toBeNull()
+  })
+})

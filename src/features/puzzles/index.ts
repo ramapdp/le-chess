@@ -1,1 +1,5 @@
 export { Puzzles } from './components/Puzzles'
+export { addCards, DECK_KEY, ensureDeck, isCard, loadDeck, mergeCards, saveDeck } from './lib/leitner'
+export type { Card } from './lib/leitner'
+export { loadStats, puzzlesFrom, saveStats, START_STATS } from './lib/puzzles'
+export type { Stats } from './lib/puzzles'

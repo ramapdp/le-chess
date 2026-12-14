@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { ChessKnight, House, ScanSearch, Dumbbell, Puzzle } from 'lucide-react'
+import { ChessKnight, House, ScanSearch, Dumbbell, Puzzle, TrendingUp } from 'lucide-react'
 
 const MENU = [
   { to: '/', label: 'Beranda', Icon: House },
   { to: '/review', label: 'Review', Icon: ScanSearch },
   { to: '/latihan', label: 'Latihan', Icon: Dumbbell },
   { to: '/puzzle', label: 'Puzzle', Icon: Puzzle },
+  { to: '/laporan', label: 'Laporan', Icon: TrendingUp },
 ] as const
 
 /** Bar atas hanya merek; menu ada di dock bawah supaya terjangkau ibu jari. */

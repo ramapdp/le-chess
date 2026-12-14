@@ -22,10 +22,11 @@ import { TrainingSummary } from './TrainingSummary'
 const OPPONENT_DELAY_MS = 600
 const epdOf = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
 
-type Props = { line: EcoLine; color: Color; eco: Eco }
+type Props = { line: EcoLine; color: Color; eco: Eco; stopAt?: number }
 
-export function TrainingSession({ line, color, eco }: Props) {
-  const uciLine = useMemo(() => lineToUci(line.pgn), [line])
+export function TrainingSession({ line, color, eco, stopAt }: Props) {
+  // stopAt memotong jalur: latihan berhenti tepat setelah langkah buku di titik keluar teori.
+  const uciLine = useMemo(() => lineToUci(line.pgn).slice(0, stopAt), [line, stopAt])
   const total = userSteps(uciLine.length, color)
   const startMessage = coachMessage({ kind: 'start', name: line.name, steps: total })
 

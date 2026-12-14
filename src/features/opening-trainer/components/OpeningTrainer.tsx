@@ -7,9 +7,9 @@ import { loadEcoLines, resolveColor, type EcoLine } from '../lib/lines'
 import { LinePicker } from './LinePicker'
 import { TrainingSession } from './TrainingSession'
 
-type Props = { lineId?: number; color?: Color }
+type Props = { lineId?: number; color?: Color; stop?: number }
 
-export function OpeningTrainer({ lineId, color }: Props) {
+export function OpeningTrainer({ lineId, color, stop }: Props) {
   const [data, setData] = useState<{ lines: EcoLine[]; eco: Eco } | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -55,6 +55,8 @@ export function OpeningTrainer({ lineId, color }: Props) {
       </main>
     )
   }
-  const chosen = resolveColor(line.plies, color)
-  return <TrainingSession key={`${line.id}-${chosen}`} line={line} color={chosen} eco={data.eco} />
+  // Jalur dipotong di titik keluar teori; sisi dipilih menurut panjang yang dilatih.
+  const plies = Math.min(stop ?? line.plies, line.plies)
+  const chosen = resolveColor(plies, color)
+  return <TrainingSession key={`${line.id}-${chosen}-${plies}`} line={line} color={chosen} eco={data.eco} stopAt={stop} />
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
+import type { Phase } from '@/shared/lib/phase'
 import { loadPuzzleDb, type PuzzleDb } from '../lib/lichess'
 import { OwnMistakes } from './OwnMistakes'
 import { Rated } from './Rated'
@@ -10,10 +11,10 @@ const MODES = [
   { id: 'rush', label: 'Rush' },
   { id: 'own', label: 'Kesalahanku' },
 ] as const
-type Mode = (typeof MODES)[number]['id']
+export type Mode = (typeof MODES)[number]['id']
 
-export function Puzzles() {
-  const [mode, setMode] = useState<Mode>('rated')
+export function Puzzles({ mode: initial, phase }: { mode?: Mode; phase?: Phase }) {
+  const [mode, setMode] = useState<Mode>(initial ?? 'rated')
   const [db, setDb] = useState<PuzzleDb | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -35,7 +36,7 @@ export function Puzzles() {
           </Button>
         ))}
       </div>
-      {mode === 'own' ? <OwnMistakes />
+      {mode === 'own' ? <OwnMistakes phase={phase} />
         : failed ? (
           <div className="panel">
             <p role="alert" className="error">Database puzzle gagal dimuat.</p>

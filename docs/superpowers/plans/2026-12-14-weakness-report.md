@@ -237,7 +237,7 @@ describe('makeDigest', () => {
 
   it('hasil dilihat dari sisi pemain; hasil belum selesai tidak dihitung', () => {
     expect(makeDigest(sg({ white: 'me', result: '0-1', moves: run(2) }), ['me'])!.result).toBe('loss')
-    expect(makeDigest(sg({ black: 'me', result: '0-1', moves: run(2) }), ['me'])!.result).toBe('win')
+    expect(makeDigest(sg({ white: 'Opp', black: 'me', result: '0-1', moves: run(2) }), ['me'])!.result).toBe('win')
     expect(makeDigest(sg({ white: 'me', result: '1/2-1/2', moves: run(2) }), ['me'])!.result).toBe('draw')
     expect(makeDigest(sg({ white: 'me', result: '*', moves: run(2) }), ['me'])).toBeNull()
   })

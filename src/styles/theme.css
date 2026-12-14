@@ -226,7 +226,7 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 
 .site-dock {
   position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem;
   padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
   background: var(--color-paper); border-top: var(--border-w) solid var(--color-ink);
 }
@@ -240,7 +240,7 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 }
 @media (min-width: 720px) {
   .site-dock {
-    left: 50%; right: auto; bottom: 1rem; width: min(480px, calc(100% - 2rem)); transform: translateX(-50%);
+    left: 50%; right: auto; bottom: 1rem; width: min(560px, calc(100% - 2rem)); transform: translateX(-50%);
     border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-ui); box-shadow: 0 var(--lip) 0 0 var(--color-ink);
   }
 }
