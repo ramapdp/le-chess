@@ -17,6 +17,8 @@ const SHOWCASE = (() => {
 // Contoh jalur, hanya ilustrasi: bukan progres latihanmu.
 const SAMPLE_LINE = ['e4', 'c5', 'Nf3', 'd6']
 
+const PUZZLE_MODES = ['Berating', 'Rush', 'Kesalahanku']
+
 export function Home() {
   return (
     <main className="home">
@@ -26,7 +28,7 @@ export function Home() {
             Salah itu bagian dari belajar.
             <span className="stamp" aria-hidden="true" />
           </h1>
-          <p className="lead">Tempel PGN dan Stockfish menandai tiap langkahmu. Atau latih bukaan sampai tak ada lagi langkah yang salah.</p>
+          <p className="lead">Tempel PGN dan Stockfish menandai tiap langkahmu. Latih bukaan dan pecahkan puzzle sampai tak ada lagi langkah yang salah.</p>
         </div>
         <div className="rank" aria-hidden="true" />
       </section>
@@ -52,6 +54,16 @@ export function Home() {
             </ul>
             <div className="home-train-actions">
               <Button asChild size="lg" className="bg-[var(--color-ink)] text-white"><Link to="/latihan">Pilih bukaan</Link></Button>
+            </div>
+          </section>
+          <section className="home-train home-puzzle" aria-labelledby="puzzle-title">
+            <h2 id="puzzle-title">Puzzle</h2>
+            <p>Cari langkah terbaik dari posisi nyata. Pilih puzzle berating, adu cepat di Rush, atau ulangi kesalahan dari gamemu sendiri.</p>
+            <ul className="chips" aria-label="Mode puzzle">
+              {PUZZLE_MODES.map((m) => <li key={m} className="chip">{m}</li>)}
+            </ul>
+            <div className="home-train-actions">
+              <Button asChild size="lg" className="bg-[var(--color-ink)] text-white"><Link to="/puzzle">Mulai puzzle</Link></Button>
             </div>
           </section>
           <RecentGames />
