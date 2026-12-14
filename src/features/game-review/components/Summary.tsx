@@ -4,6 +4,8 @@ import { keyMoments, LABEL_META, LABEL_ORDER, labelCounts } from '../lib/labelMe
 import { LabelBadge } from './LabelBadge'
 
 type Props = {
+  white: string
+  black: string
   moves: AnalyzedMove[]
   accuracy: { white: number | null; black: number | null }
   opening: Opening | null
@@ -14,7 +16,7 @@ type Props = {
 const fmt = (a: number | null) => (a === null ? '–' : a.toFixed(1))
 const notation = (ply: number, san: string) => `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'} ${san}`
 
-export function Summary({ moves, accuracy, opening, leftTheoryPly, onSelect }: Props) {
+export function Summary({ white, black, moves, accuracy, opening, leftTheoryPly, onSelect }: Props) {
   const counts = labelCounts(moves)
   const moments = keyMoments(moves)
   return (
@@ -39,7 +41,7 @@ export function Summary({ moves, accuracy, opening, leftTheoryPly, onSelect }: P
       <div className="card">
         <table aria-label="Ringkasan label dan akurasi per pemain">
           <thead>
-            <tr><th scope="col">Label</th><th scope="col">Putih</th><th scope="col">Hitam</th></tr>
+            <tr><th scope="col">Label</th><th scope="col">{white}</th><th scope="col">{black}</th></tr>
           </thead>
           <tbody>
             <tr><th scope="row">Akurasi</th><td className="mono">{fmt(accuracy.white)}</td><td className="mono">{fmt(accuracy.black)}</td></tr>

@@ -164,23 +164,8 @@ progress::-moz-progress-bar { background: var(--color-ink); border-radius: 999px
 .summary th, .summary td { border: 2px solid var(--color-ink); padding: 0.3rem 0.6rem; text-align: left; }
 .moments { list-style: none; padding: 0 0 var(--lip-sm); display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-/* Label langkah: simbol + warna. Teks selalu hitam (kontras diverifikasi di tugas kalibrasi). */
-.label {
-  display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.6rem; padding: 0 0.25rem;
-  border: 2px solid var(--color-ink); border-radius: var(--radius-xs);
-  box-shadow: 0 var(--lip-xs) 0 0 var(--color-ink);
-  font-family: var(--font-mono); font-weight: 800; color: var(--color-ink);
-}
-.label-brilliant { background: #2dd4bf; }
-.label-great { background: #60a5fa; }
-.label-best { background: #4ade80; }
-.label-excellent { background: #bbf7d0; }
-.label-good { background: #e5e7eb; }
-.label-book { background: #d6c7a1; }
-.label-inaccuracy { background: #fde047; }
-.label-mistake { background: #fb923c; }
-.label-miss { background: #f9a8d4; }
-.label-blunder { background: #f87171; }
+/* Label langkah: lencana bulat SVG (warna dan gambar ada di labelMeta.ts). */
+.label { display: inline-block; width: 1.6rem; height: 1.6rem; vertical-align: middle; flex: none; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -445,3 +430,15 @@ input, textarea, select, .picker legend, .level-picker, .coach-panel { color: va
 .board.orientation-black :is(.ranks, .files) :nth-child(even) { color: #eeeed2; }
 .board.orientation-white :is(.ranks, .files) :nth-child(even),
 .board.orientation-black :is(.ranks, .files) :nth-child(odd) { color: #769656; }
+
+.players { margin: 0; font-weight: 700; }
+
+.board-row { display: flex; gap: 0.5rem; width: min(100%, 560px); align-items: stretch; }
+.board-row .board-frame { flex: 1; width: auto; min-width: 0; }
+.eval-bar { position: relative; flex: none; width: 1.5rem; display: flex; flex-direction: column-reverse; background: #403d39; border-radius: 4px; overflow: hidden; }
+.eval-bar[data-flipped='true'] { flex-direction: column; }
+.eval-bar-white { background: #fff; transition: height 0.3s ease; }
+.eval-bar-label { position: absolute; left: 0; right: 0; text-align: center; font-size: 0.65rem; font-weight: 700; }
+.variation ol { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; margin: 0.5rem 0; }
+.variation .move-btn[aria-current='true'] { font-weight: 800; text-decoration: underline; }
+.variation { padding: 1rem; }

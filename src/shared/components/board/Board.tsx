@@ -23,7 +23,7 @@ type Props = {
   /** Naikkan nilainya untuk memaksa papan memulihkan posisi dari `fen` (mis. setelah langkah ditolak). */
   resetKey?: number
   /** Lencana hasil langkah di pojok kanan-atas petak, ala chess.com: ✓ hijau atau ✗ merah. */
-  mark?: { square: string; ok: boolean }
+  mark?: { square: string; ok: boolean; /** Bila ada, isi SVG lencana (berpusat di 0,0, jari-jari 14) menggantikan ✓/✗. */ svg?: string }
 }
 
 let audio: AudioContext | undefined
@@ -67,7 +67,8 @@ function knightArrow([a, b]: [Key, Key], orientation: 'white' | 'black'): DrawSh
   return { orig: a, customSvg: { html } }
 }
 
-function markBadge(orig: Key, ok: boolean): DrawShape {
+function markBadge(orig: Key, ok: boolean, svg?: string): DrawShape {
+  if (svg) return { orig, customSvg: { html: `<g transform="translate(86 14) scale(1.05)"><circle r="14" fill="#fff" transform="scale(1.12)"/>${svg}</g>` } }
   const c = ok ? '#16a34a' : '#dc2626'
   const glyph = ok ? 'M-6 0L-2 5L7 -5' : 'M-5 -5L5 5M5 -5L-5 5'
   const html = `<g transform="translate(86 14)"><circle r="14" fill="${c}" stroke="#fff" stroke-width="3"/><path d="${glyph}" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`
@@ -113,7 +114,7 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
     const best = bestMove ? squares(bestMove) : null
     const shapes: DrawShape[] = []
     if (best) shapes.push(isKnightMove(best) ? knightArrow(best, orientation) : { orig: best[0], dest: best[1], brush: 'green' })
-    if (mark) shapes.push(markBadge(mark.square as Key, mark.ok))
+    if (mark) shapes.push(markBadge(mark.square as Key, mark.ok, mark.svg))
     if (highlight) shapes.push({ orig: highlight as Key, brush: 'yellow' })
     api.current?.set({
       fen,
@@ -123,7 +124,7 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
       lastMove: lastMove ? squares(lastMove) : undefined,
       drawable: { autoShapes: shapes },
     })
-  }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey, mark?.square, mark?.ok])
+  }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey, mark?.square, mark?.ok, mark?.svg])
 
   return (
     <div className="board-frame">

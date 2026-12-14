@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createBrowserEngine } from '@/shared/engine/browser'
 import { loadEco } from '@/features/openings'
 import type { Engine } from '@/shared/engine/engine'
+import type { PositionEval } from '@/shared/types/chess'
 import { whenVisible } from '@/shared/lib/visibility'
 import { browserStorage, makeSavedGame, saveGame, type SavedGame } from '../lib/history'
 import { reviewGame, type ReviewResult } from '../lib/review'
@@ -57,6 +58,12 @@ export function useGameReview(onSaved?: (game: SavedGame) => void) {
     }
   }, [])
 
+  /** Menganalisis satu posisi bebas (variasi buatan pengguna) dengan engine yang sama. */
+  const analyze = useCallback(async (fen: string, depth: number): Promise<PositionEval> => {
+    engine.current ??= await createBrowserEngine()
+    return engine.current.analyze({ fen, depth, multiPv: 1 })
+  }, [])
+
   const cancel = useCallback(() => controller.current?.abort(), [])
 
   /** Menampilkan hasil tersimpan: tanpa engine, tanpa menyimpan ulang. */
@@ -74,5 +81,5 @@ export function useGameReview(onSaved?: (game: SavedGame) => void) {
     [],
   )
 
-  return { state, start, cancel, show }
+  return { state, start, cancel, show, analyze }
 }

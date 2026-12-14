@@ -1,12 +1,13 @@
 import type { MoveLabel } from '@/shared/types/chess'
-import { LABEL_META } from '../lib/labelMeta'
+import { LABEL_META, labelBadgeSvg } from '../lib/labelMeta'
 
-/** Simbol + warna. Nama label tersedia untuk pembaca layar dan tooltip. */
+/** Lencana bulat ala chess.com. Nama label tersedia untuk pembaca layar dan tooltip. */
 export function LabelBadge({ label }: { label: MoveLabel }) {
-  const { symbol, name } = LABEL_META[label]
+  const { name } = LABEL_META[label]
   return (
-    <span className={`label label-${label}`} role="img" aria-label={name} title={name}>
-      {symbol}
-    </span>
+    <svg className="label" viewBox="-14 -14 28 28" role="img" aria-label={name}>
+      <title>{name}</title>
+      <g dangerouslySetInnerHTML={{ __html: labelBadgeSvg(label) }} />
+    </svg>
   )
 }
