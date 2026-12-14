@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { LabelBadge, LABEL_META } from '@/features/game-review'
+import { LabelBadge, LABEL_META, PENDING_PGN_KEY } from '@/features/game-review'
 import { OpeningBadge } from '@/features/openings'
 import { Button } from '@/shared/components/ui/button'
 import type { Color, MoveLabel, Opening } from '@/shared/types/chess'
@@ -11,21 +11,12 @@ type Props = { end: GameEnd; moves: string[]; userColor: Color; labels: MoveLabe
 
 export function PlaySummary({ end, moves, userColor, labels, opening, onAgain }: Props) {
   const navigate = useNavigate()
-  const box = useRef<HTMLTextAreaElement>(null)
-  const [note, setNote] = useState('')
   const pgn = useMemo(() => pgnOf(moves, end, userColor), [moves, end, userColor])
   const counts = useMemo(() => tally(labels), [labels])
   const shown = (Object.keys(counts) as MoveLabel[]).filter((l) => counts[l] > 0)
 
-  async function copyAndOpen() {
-    try {
-      await navigator.clipboard.writeText(pgn)
-    } catch {
-      // Clipboard ditolak atau tidak ada: tetap di halaman agar PGN tidak hilang.
-      setNote('Clipboard ditolak. Salin PGN dari kotak di atas, lalu tempel di halaman Review.')
-      box.current?.select()
-      return
-    }
+  function openReview() {
+    try { sessionStorage.setItem(PENDING_PGN_KEY, pgn) } catch { /* penyimpanan ditolak: PGN tetap ada di kotak di atas */ }
     navigate({ to: '/review' })
   }
 
@@ -45,10 +36,9 @@ export function PlaySummary({ end, moves, userColor, labels, opening, onAgain }:
           </tbody>
         </table>
       )}
-      <textarea ref={box} className="pgn-box" readOnly value={pgn} aria-label="PGN game" />
-      {note && <p role="status" className="coach-sub">{note}</p>}
+      <textarea className="pgn-box" readOnly value={pgn} aria-label="PGN game" />
       <div className="coach-actions">
-        <Button onClick={copyAndOpen}>Salin PGN &amp; buka Review</Button>
+        <Button onClick={openReview}>Buka di Review</Button>
         <Button variant="outline" onClick={onAgain}>Main lagi</Button>
         <Button variant="outline" asChild><Link to="/latihan">Pilih bukaan lain</Link></Button>
       </div>

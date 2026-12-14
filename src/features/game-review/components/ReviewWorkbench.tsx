@@ -7,7 +7,7 @@ import { useGameReview } from '../hooks/useGameReview'
 import { browserStorage, getGame } from '../lib/history'
 import { defaultDepth, clampDepth, CONFIG } from '../lib/config'
 import { formatEval } from '../lib/labelMeta'
-import { SAMPLE_PGN } from '../lib/sample'
+import { SAMPLE_PGN, PENDING_PGN_KEY } from '../lib/sample'
 import { EvalGraph } from './EvalGraph'
 import { LabelBadge } from './LabelBadge'
 import { MoveList } from './MoveList'
@@ -26,6 +26,14 @@ export function ReviewWorkbench({ gameId }: { gameId?: string }) {
   // Depth bawaan bergantung perangkat; dibaca setelah mount agar HTML awal sama di semua perangkat.
   useEffect(() => setDepth(defaultDepth(window.matchMedia('(pointer: coarse)').matches)), [])
   useEffect(() => setPly(0), [result])
+
+  // PGN dari halaman lain (mis. ringkasan Latihan): diisi sekali ke kolom, tidak dianalisis otomatis.
+  useEffect(() => {
+    try {
+      const p = sessionStorage.getItem(PENDING_PGN_KEY)
+      if (p) { sessionStorage.removeItem(PENDING_PGN_KEY); setPgn(p) }
+    } catch { /* abaikan */ }
+  }, [])
 
   // Membuka game tersimpan (?game=<id>) tanpa menjalankan engine.
   useEffect(() => {
