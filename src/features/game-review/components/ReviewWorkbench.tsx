@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { Board } from '@/shared/components/board/Board'
 import { playMoveSound } from '@/shared/lib/sound'
 import { Button } from '@/shared/components/ui/button'
 import { useGameReview } from '../hooks/useGameReview'
+import { browserStorage, getGame } from '../lib/history'
 import { defaultDepth, clampDepth, CONFIG } from '../lib/config'
 import { formatEval } from '../lib/labelMeta'
 import { SAMPLE_PGN } from '../lib/sample'
@@ -11,17 +13,37 @@ import { LabelBadge } from './LabelBadge'
 import { MoveList } from './MoveList'
 import { Summary } from './Summary'
 
-export function ReviewWorkbench() {
+export function ReviewWorkbench({ gameId }: { gameId?: string }) {
   const [pgn, setPgn] = useState('')
   const [depth, setDepth] = useState<number>(CONFIG.depth.desktop)
   const [ply, setPly] = useState(0)
-  const { state, start, cancel } = useGameReview()
+  const [missing, setMissing] = useState(false)
+  const navigate = useNavigate()
+  const { state, start, cancel, show } = useGameReview()
   const result = state.status === 'done' ? state.result : null
   const running = state.status === 'running'
 
   // Depth bawaan bergantung perangkat; dibaca setelah mount agar HTML awal sama di semua perangkat.
   useEffect(() => setDepth(defaultDepth(window.matchMedia('(pointer: coarse)').matches)), [])
   useEffect(() => setPly(0), [result])
+
+  // Membuka game tersimpan (?game=<id>) tanpa menjalankan engine.
+  useEffect(() => {
+    if (!gameId) {
+      setMissing(false)
+      return
+    }
+    const store = browserStorage()
+    const saved = store ? getGame(store, gameId) : undefined
+    if (!saved) {
+      setMissing(true)
+      return
+    }
+    setMissing(false)
+    setPgn(saved.pgn)
+    setDepth(saved.depth)
+    show(saved.result)
+  }, [gameId, show])
 
   useEffect(() => {
     if (!result) return
@@ -46,7 +68,8 @@ export function ReviewWorkbench() {
 
   return (
     <main className="page">
-      <h1>le-chess</h1>
+      <h1>Review game</h1>
+      {missing && <p role="alert" className="error">Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.</p>}
 
       <section className="panel" aria-label="Masukkan game">
         <label htmlFor="pgn">PGN</label>
@@ -54,7 +77,7 @@ export function ReviewWorkbench() {
         <div className="row">
           <label htmlFor="depth">Depth</label>
           <input id="depth" type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
-          <Button onClick={() => { const d = clampDepth(depth); setDepth(d); start(pgn, d) }} disabled={running || !pgn.trim()}>Analisis</Button>
+          <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>Analisis</Button>
           {running && <Button variant="outline" onClick={cancel}>Batal</Button>}
           <Button variant="outline" onClick={() => setPgn(SAMPLE_PGN)} disabled={running}>Contoh</Button>
         </div>
@@ -89,7 +112,7 @@ export function ReviewWorkbench() {
           </div>
           <div className="side-col">
             <MoveList moves={result.moves} ply={ply} onSelect={setPly} />
-            <Summary moves={result.moves} accuracy={result.accuracy} onSelect={setPly} />
+            <Summary moves={result.moves} accuracy={result.accuracy} opening={result.opening} leftTheoryPly={result.leftTheoryPly} onSelect={setPly} />
           </div>
         </section>
       )}

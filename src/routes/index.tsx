@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ReviewWorkbench } from '@/features/game-review'
+import { Home } from '@/features/home'
 
-export const Route = createFileRoute('/')({ component: ReviewWorkbench })
+export const Route = createFileRoute('/')({ component: Home })

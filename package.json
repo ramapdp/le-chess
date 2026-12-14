@@ -13,6 +13,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "copy-engine": "node scripts/copy-engine.mjs",
+    "build-eco": "node scripts/build-eco.mjs",
     "postinstall": "node scripts/copy-engine.mjs"
   },
   "dependencies": {

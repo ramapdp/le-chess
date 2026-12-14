@@ -102,3 +102,37 @@ describe('reviewGame', () => {
     expect(n).toBe(5)
   })
 })
+
+describe('bukaan', () => {
+  const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+
+  it('tanpa identify: opening dan leftTheoryPly null', async () => {
+    const r = await reviewGame({ pgn: FOOLS_MATE, engine: fakeEngine(), depth: 8 })
+    expect(r.opening).toBeNull()
+    expect(r.leftTheoryPly).toBeNull()
+  })
+
+  it('identify menerima langkah UCI dan hasilnya masuk ke ReviewResult', async () => {
+    const seen: string[][] = []
+    const r = await reviewGame({
+      pgn: FOOLS_MATE,
+      engine: fakeEngine(),
+      depth: 8,
+      identify: (moves) => (seen.push(moves), { opening: { eco: 'A00', name: "Barnes Opening: Fool's Mate" }, leftTheoryPly: 3 }),
+    })
+    expect(seen).toEqual([['f2f3', 'e7e5', 'g2g4', 'd8h4']])
+    expect(r.opening).toEqual({ eco: 'A00', name: "Barnes Opening: Fool's Mate" })
+    expect(r.leftTheoryPly).toBe(3)
+  })
+
+  it('isBook terisi: langkah teori berlabel Book, setelah keluar teori tidak lagi', async () => {
+    const theory = new Set(parseGame(FOOLS_MATE, () => false).fens.slice(1, 3).map(epd)) // posisi setelah ply 1 dan 2
+    const r = await reviewGame({
+      pgn: FOOLS_MATE,
+      engine: fakeEngine(),
+      depth: 8,
+      isBook: (e) => theory.has(e),
+    })
+    expect(r.moves.map((m) => m.label === 'book')).toEqual([true, true, false, false])
+  })
+})

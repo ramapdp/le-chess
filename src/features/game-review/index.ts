@@ -1,1 +1,7 @@
 export { ReviewWorkbench } from './components/ReviewWorkbench'
+export { baseLabel, moveLoss } from './lib/classify'
+export { CONFIG } from './lib/config'
+export { browserStorage, listGames, removeGame } from './lib/history'
+export type { SavedGame } from './lib/history'
+export { LABEL_META } from './lib/labelMeta'
+export { LabelBadge } from './components/LabelBadge'

@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { abortError, type Engine } from '@/shared/engine/engine'
-import type { PositionEval } from '@/shared/types/chess'
+import type { Opening, PositionEval } from '@/shared/types/chess'
 import { CONFIG } from './config'
 import { classifyGame, type GameClassification, type MoveInfo } from './classifyGame'
 
@@ -15,8 +15,10 @@ export type ReviewOptions = {
   pgn: string
   engine: Engine
   depth: number
-  /** Posisi (EPD) ada di data teori? Bawaan: tidak pernah. Akan diisi fitur `openings` nanti. */
+  /** Posisi (EPD) ada di data teori? Bawaan: tidak pernah. Diisi `Eco.isBookPosition`. */
   isBook?: (epd: string) => boolean
+  /** Bukaan terdalam dan ply pertama di luar teori. Bawaan: tidak ada. Diisi `Eco.identify`. */
+  identify?: (uciMoves: string[]) => { opening: Opening | null; leftTheoryPly: number | null }
   onProgress?: (done: number, total: number) => void
   signal?: AbortSignal
   /** Dipanggil sebelum tiap posisi; dipakai untuk menjeda saat tab tersembunyi. */
@@ -27,6 +29,9 @@ export type ReviewResult = GameClassification & {
   /** fens[i] = posisi setelah i ply (fens[0] = posisi awal). */
   fens: string[]
   evals: PositionEval[]
+  opening: Opening | null
+  /** Ply pertama (1-based) di luar teori; null bila seluruh game masih teori atau data bukaan tidak ada. */
+  leftTheoryPly: number | null
 }
 
 const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
@@ -82,7 +87,8 @@ export async function reviewGame(o: ReviewOptions): Promise<ReviewResult> {
       }
       o.onProgress?.(i + 1, fens.length)
     }
-    return { fens, evals, ...classifyGame(infos, evals) }
+    const book = o.identify?.(infos.map((m) => m.uci)) ?? { opening: null, leftTheoryPly: null }
+    return { fens, evals, ...classifyGame(infos, evals), opening: book.opening, leftTheoryPly: book.leftTheoryPly }
   } finally {
     o.signal?.removeEventListener('abort', stop)
   }

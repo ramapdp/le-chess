@@ -65,10 +65,11 @@ createEco(data): {
   isBookPosition(epd: string): boolean
   openingAt(epd: string): Opening | null
   nextMoves(epd: string): string[]
-  findPositionByName(name: string): string | null
 }
 loadEco(): Promise<Eco>   // fetch '/eco.json' sekali per sesi; promise yang sama untuk pemanggil berikutnya
 ```
+
+`findPositionByName` ditunda bersama tab "Bukaan saya", satu-satunya pemakainya.
 
 `identify` berjalan sepanjang game dan mengambil nama non-null **terakhir** yang ditemui selama posisi masih ada di data. Begitu posisi keluar dari data, `leftTheoryPly` ditetapkan (ply pertama di luar data) dan nama tidak berubah lagi. `null` bila seluruh game masih teori. Bila gagal dimuat, `loadEco` menolak dan tidak menyimpan hasil gagal, jadi pemanggilan berikutnya mencoba lagi.
 
@@ -85,6 +86,7 @@ loadEco(): Promise<Eco>   // fetch '/eco.json' sekali per sesi; promise yang sam
 - Panel: nama dan ECO di posisi sekarang (`openingAt`), lalu daftar langkah lanjutan dari `nextMoves` dalam SAN. Tiap baris menampilkan nama bukaan yang dicapai langkah itu (bila ada). Klik baris atau mainkan langkah di papan menambah ke `path`.
 - Tombol: mundur satu langkah, ke awal.
 - Langkah legal di luar data ECO tetap boleh. Daftar kosong dengan keterangan "Di luar teori ECO". Mundur tetap berfungsi.
+- Promosi di papan selalu menjadi ratu (data ECO tidak memuat promosi bawah). Daftar langkah diurut menurut SAN.
 - Bila `loadEco` gagal: pesan galat singkat dengan tombol "Coba lagi"; papan tidak terblokir.
 - Di HP, daftar langkah berupa blok di bawah papan. Target sentuh minimal 44px. Keadaan memuat, kosong, dan galat punya tampilan sendiri.
 
@@ -94,7 +96,7 @@ loadEco(): Promise<Eco>   // fetch '/eco.json' sekali per sesi; promise yang sam
 - Fungsi: `listGames`, `getGame(id)`, `saveGame`, `removeGame`. Menerima objek bergaya `Storage` agar bisa dites tanpa browser.
 - Maksimal 10, terbaru di depan. PGN dan depth yang sama menggantikan entri lama.
 - JSON rusak atau versi tidak cocok dibaca sebagai daftar kosong.
-- Kuota penuh: buang entri tertua, coba simpan sekali lagi. Bila tetap gagal, game tidak disimpan dan review tetap tampil tanpa galat yang mengganggu.
+- Kuota penuh: entri tertua dibuang berulang sampai muat. Bila game itu sendirian pun tidak muat, game tidak disimpan dan penyimpanan tidak berubah; review tetap tampil tanpa galat yang mengganggu.
 - Disimpan sekali saat status review menjadi `done`. Game yang dimuat dari `?game=<id>` tidak disimpan ulang dan tidak menjalankan engine. Id yang tidak ditemukan menampilkan pesan dan form PGN biasa.
 
 ## 8. Struktur berkas
@@ -124,6 +126,6 @@ src/routes/index.tsx (beranda), review.tsx, openings.tsx, __root.tsx (header, ti
 ## 10. Risiko
 
 1. **Lisensi dan format data ECO:** diverifikasi sebelum komit (bagian 4).
-2. **Ukuran nyata `eco.json`** dan waktu muat di HP. Bila terlalu besar, `next` dipisah ke berkas yang dimuat saat explorer dibuka.
-3. **Ukuran `ReviewResult` di localStorage:** diperkirakan puluhan KB per game (batas 5 MB). Diukur saat implementasi; penanganan kuota ada di bagian 7.
+2. **Ukuran `eco.json`:** terukur 1,2 MB mentah dan sekitar 163 KB setelah gzip (7.983 posisi), dimuat sekali per sesi. Tidak perlu dipisah. Waktu muat di HP nyata belum diukur.
+3. **Ukuran `ReviewResult` di localStorage:** terukur 16.563 karakter untuk satu game Opera (33 ply, depth 14). Sepuluh game sekitar 165 KB, jauh di bawah batas sekitar 5 MB. Penanganan kuota ada di bagian 7.
 4. **Cakupan ECO untuk varian modern:** bukaan di luar data tidak bernama dan tidak berlabel Book. Diterima.

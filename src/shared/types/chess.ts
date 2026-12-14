@@ -1,5 +1,7 @@
 export type Color = 'w' | 'b'
 
+export type Opening = { eco: string; name: string }
+
 export type MoveLabel =
   | 'brilliant' | 'great' | 'best' | 'excellent' | 'good'
   | 'book' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder'

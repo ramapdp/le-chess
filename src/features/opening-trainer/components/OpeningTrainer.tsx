@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { loadEco, type Eco } from '@/features/openings'
+import { Button } from '@/shared/components/ui/button'
+import type { Color } from '@/shared/types/chess'
+import { loadEcoLines, resolveColor, type EcoLine } from '../lib/lines'
+import { LinePicker } from './LinePicker'
+import { TrainingSession } from './TrainingSession'
+
+type Props = { lineId?: number; color?: Color }
+
+export function OpeningTrainer({ lineId, color }: Props) {
+  const [data, setData] = useState<{ lines: EcoLine[]; eco: Eco } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let live = true
+    setFailed(false)
+    Promise.all([loadEcoLines(), loadEco()]).then(
+      ([lines, eco]) => live && setData({ lines, eco }),
+      () => live && setFailed(true),
+    )
+    return () => {
+      live = false
+    }
+  }, [attempt])
+
+  if (failed) {
+    return (
+      <main className="page">
+        <h1>Latihan bukaan</h1>
+        <p role="alert" className="error">Data bukaan gagal dimuat.</p>
+        <div><Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button></div>
+      </main>
+    )
+  }
+  if (!data) {
+    return (
+      <main className="page">
+        <h1>Latihan bukaan</h1>
+        <p>Memuat data bukaan…</p>
+      </main>
+    )
+  }
+  if (lineId === undefined) return <LinePicker lines={data.lines} />
+
+  const line = data.lines[lineId]
+  if (!line) {
+    return (
+      <main className="page">
+        <h1>Latihan bukaan</h1>
+        <p role="alert" className="error">Bukaan tidak ditemukan.</p>
+        <div><Button asChild><Link to="/latihan">Pilih bukaan</Link></Button></div>
+      </main>
+    )
+  }
+  const chosen = resolveColor(line.plies, color)
+  return <TrainingSession key={`${line.id}-${chosen}`} line={line} color={chosen} eco={data.eco} />
+}

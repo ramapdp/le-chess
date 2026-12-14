@@ -16,6 +16,12 @@ type Props = {
   orientation?: 'white' | 'black'
   /** Sisi yang sedang diskak (raja disorot merah dan bergetar). */
   check?: boolean
+  /** Bila ada, papan bisa dimainkan: `dests` = langkah legal per petak asal, `onMove` menerima UCI tanpa promosi. */
+  interactive?: { dests: Map<Key, Key[]>; onMove: (uci: string) => void }
+  /** Petak yang disorot sebagai petunjuk (lingkaran kuning). */
+  highlight?: string
+  /** Naikkan nilainya untuk memaksa papan memulihkan posisi dari `fen` (mis. setelah langkah ditolak). */
+  resetKey?: number
 }
 
 const squares = (uci: string) => [uci.slice(0, 2), uci.slice(2, 4)] as [Key, Key]
@@ -39,13 +45,24 @@ function knightArrow([a, b]: [Key, Key], orientation: 'white' | 'black'): DrawSh
   return { orig: a, customSvg: { html } }
 }
 
-/** Papan hanya-lihat. Satu-satunya berkas yang menyentuh Chessground (GPL-3.0), jadi mudah diganti. */
-export function Board({ fen, lastMove, bestMove, orientation = 'white', check }: Props) {
+/** Papan hanya-lihat, atau bisa dimainkan bila `interactive` diberikan. Satu-satunya berkas yang menyentuh Chessground (GPL-3.0), jadi mudah diganti. */
+export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
+  const onMove = useRef(interactive?.onMove)
+  onMove.current = interactive?.onMove
+  const dests = interactive?.dests
 
   useEffect(() => {
-    api.current = Chessground(el.current!, { viewOnly: true, coordinates: true, animation: { enabled: false } })
+    api.current = Chessground(el.current!, {
+      // Chessground memasang event papan hanya saat dibuat, jadi `viewOnly` tidak bisa diubah lewat set().
+      // Papan interaktif atau tidak tetap sepanjang hidup komponen.
+      viewOnly: !onMove.current,
+      coordinates: true,
+      animation: { enabled: false },
+      premovable: { enabled: false },
+      movable: { free: false, color: 'both', events: { after: (orig, dest) => onMove.current?.(orig + dest) } },
+    })
     return () => {
       api.current?.destroy()
       api.current = null
@@ -56,14 +73,18 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check }:
 
   useEffect(() => {
     const best = bestMove ? squares(bestMove) : null
+    const shapes: DrawShape[] = []
+    if (best) shapes.push(isKnightMove(best) ? knightArrow(best, orientation) : { orig: best[0], dest: best[1], brush: 'green' })
+    if (highlight) shapes.push({ orig: highlight as Key, brush: 'yellow' })
     api.current?.set({
       fen,
       orientation,
       check: checked,
+      movable: { dests: dests ?? new Map() },
       lastMove: lastMove ? squares(lastMove) : undefined,
-      drawable: { autoShapes: !best ? [] : isKnightMove(best) ? [knightArrow(best, orientation)] : [{ orig: best[0], dest: best[1], brush: 'green' }] },
+      drawable: { autoShapes: shapes },
     })
-  }, [fen, lastMove, bestMove, orientation, checked])
+  }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey])
 
   return (
     <div className="board-frame">

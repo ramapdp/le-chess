@@ -1,20 +1,40 @@
-import type { AnalyzedMove } from '@/shared/types/chess'
+import { OpeningBadge } from '@/features/openings'
+import type { AnalyzedMove, Opening } from '@/shared/types/chess'
 import { keyMoments, LABEL_META, LABEL_ORDER, labelCounts } from '../lib/labelMeta'
 import { LabelBadge } from './LabelBadge'
 
 type Props = {
   moves: AnalyzedMove[]
   accuracy: { white: number | null; black: number | null }
+  opening: Opening | null
+  leftTheoryPly: number | null
   onSelect: (ply: number) => void
 }
 
 const fmt = (a: number | null) => (a === null ? '–' : a.toFixed(1))
+const notation = (ply: number, san: string) => `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'} ${san}`
 
-export function Summary({ moves, accuracy, onSelect }: Props) {
+export function Summary({ moves, accuracy, opening, leftTheoryPly, onSelect }: Props) {
   const counts = labelCounts(moves)
   const moments = keyMoments(moves)
   return (
     <div className="summary">
+      <h3>Bukaan</h3>
+      <p>
+        <OpeningBadge opening={opening} />
+      </p>
+      {leftTheoryPly !== null && (
+        <>
+          <p>Keluar teori di:</p>
+          <ul className="moments">
+            <li>
+              <button type="button" className="move-btn" onClick={() => onSelect(leftTheoryPly)}>
+                <span className="mono">{notation(leftTheoryPly, moves[leftTheoryPly - 1].san)}</span>
+              </button>
+            </li>
+          </ul>
+        </>
+      )}
       <h3>Ringkasan</h3>
       <div className="card">
         <table aria-label="Ringkasan label dan akurasi per pemain">
@@ -41,7 +61,7 @@ export function Summary({ moves, accuracy, onSelect }: Props) {
           {moments.map((m) => (
             <li key={m.ply}>
               <button type="button" className="move-btn" onClick={() => onSelect(m.ply)}>
-                <span className="mono">{Math.ceil(m.ply / 2)}{m.ply % 2 === 1 ? '.' : '...'} {m.san}</span>
+                <span className="mono">{notation(m.ply, m.san)}</span>
                 <LabelBadge label={m.label} />
               </button>
             </li>

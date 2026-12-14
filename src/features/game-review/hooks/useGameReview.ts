@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createBrowserEngine } from '@/shared/engine/browser'
+import { loadEco } from '@/features/openings'
 import type { Engine } from '@/shared/engine/engine'
 import { whenVisible } from '@/shared/lib/visibility'
+import { browserStorage, makeSavedGame, saveGame } from '../lib/history'
 import { reviewGame, type ReviewResult } from '../lib/review'
 
 export type ReviewState =
@@ -23,15 +25,23 @@ export function useGameReview() {
     setState({ status: 'running', done: 0, total: 0 })
     try {
       engine.current ??= await createBrowserEngine()
+      // Gagal memuat data bukaan tidak boleh menggagalkan review: lanjut tanpa label Book dan badge.
+      const eco = await loadEco().catch(() => null)
       const result = await reviewGame({
         pgn,
         engine: engine.current,
         depth,
         signal: mine.signal,
+        isBook: eco?.isBookPosition,
+        identify: eco?.identify,
         beforeEach: whenVisible,
         onProgress: (done, total) => isCurrent() && setState({ status: 'running', done, total }),
       })
-      if (isCurrent()) setState({ status: 'done', result })
+      if (isCurrent()) {
+        setState({ status: 'done', result })
+        const store = browserStorage()
+        if (store) saveGame(store, makeSavedGame(pgn, depth, result)) // gagal simpan tidak mengganggu review
+      }
     } catch (e) {
       if (!isCurrent()) return // sudah digantikan analisis lain
       if (mine.signal.aborted || (e as Error).name === 'AbortError') setState({ status: 'idle' })
@@ -41,6 +51,13 @@ export function useGameReview() {
 
   const cancel = useCallback(() => controller.current?.abort(), [])
 
+  /** Menampilkan hasil tersimpan: tanpa engine, tanpa menyimpan ulang. */
+  const show = useCallback((result: ReviewResult) => {
+    controller.current?.abort()
+    controller.current = null // analisis yang sedang jalan dianggap usang dan tidak mengubah state lagi
+    setState({ status: 'done', result })
+  }, [])
+
   useEffect(
     () => () => {
       controller.current?.abort()
@@ -49,5 +66,5 @@ export function useGameReview() {
     [],
   )
 
-  return { state, start, cancel }
+  return { state, start, cancel, show }
 }
