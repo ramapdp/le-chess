@@ -10,6 +10,7 @@ import { formatEval } from '../lib/labelMeta'
 import { SAMPLE_PGN, PENDING_PGN_KEY } from '../lib/sample'
 import { EvalGraph } from './EvalGraph'
 import { LabelBadge } from './LabelBadge'
+import { GameImport } from './GameImport'
 import { MoveList } from './MoveList'
 import { Summary } from './Summary'
 
@@ -78,6 +79,8 @@ export function ReviewWorkbench({ gameId }: { gameId?: string }) {
     <main className="page">
       <h1>Review game</h1>
       {missing && <p role="alert" className="error">Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.</p>}
+
+      <GameImport onPick={setPgn} disabled={running} />
 
       <section className="panel" aria-label="Masukkan game">
         <label htmlFor="pgn">PGN</label>
