@@ -1,6 +1,7 @@
 import { LABEL_META } from '@/features/game-review'
 import type { Deviation } from './evaluate'
 import type { GameEnd } from './play'
+import { tr, type Msg } from '@/shared/i18n'
 
 export type CoachEvent =
   | { kind: 'start'; name: string; steps: number }
@@ -17,7 +18,7 @@ export type CoachEvent =
   | { kind: 'ended'; end: GameEnd }
   | { kind: 'engineDown' }
 
-const END_REASON: Record<GameEnd['reason'], string> = {
+const END_REASON: Record<GameEnd['reason'], Msg> = {
   skakmat: 'skakmat',
   pat: 'pat',
   material: 'material tak cukup',
@@ -30,41 +31,41 @@ const END_REASON: Record<GameEnd['reason'], string> = {
 export function coachMessage(e: CoachEvent): string {
   switch (e.kind) {
     case 'start':
-      return `Latihan ${e.name}: ${e.steps} langkah untukmu.`
+      return tr('Latihan {name}: {steps} langkah untukmu.', { name: e.name, steps: e.steps })
     case 'correct':
-      return `Benar: ${e.san}.`
+      return tr('Benar: {san}.', { san: e.san })
     case 'alternate':
-      return `${e.san} juga langkah teori${e.opening ? ` (${e.opening})` : ''}, tetapi bukan jalur ini. Coba lagi.`
+      return tr('{san} juga langkah teori{opening}, tetapi bukan jalur ini. Coba lagi.', { san: e.san, opening: e.opening ? ` (${e.opening})` : '' })
     case 'judging':
-      return 'Coach sedang menilai…'
+      return tr('Coach sedang menilai…')
     case 'offTheory': {
       const d = e.deviation
-      if (!d) return `${e.san} bukan langkah teori. Coba lagi.`
-      if (d.isBest) return `${e.san} keluar dari teori. Langkah kuat menurut Stockfish, tetapi bukan teori jalur ini. Coba lagi.`
-      return `${e.san} keluar dari teori. Stockfish menilainya ${LABEL_META[d.label].name} (peluang menang turun ±${Math.round(d.loss)}%). Langkah yang lebih baik: ${d.best}. Coba lagi.`
+      if (!d) return tr('{san} bukan langkah teori. Coba lagi.', { san: e.san })
+      if (d.isBest) return tr('{san} keluar dari teori. Langkah kuat menurut Stockfish, tetapi bukan teori jalur ini. Coba lagi.', { san: e.san })
+      return tr('{san} keluar dari teori. Stockfish menilainya {label} (peluang menang turun ±{loss}%). Langkah yang lebih baik: {best}. Coba lagi.', { san: e.san, label: tr(LABEL_META[d.label].name), loss: Math.round(d.loss), best: d.best })
     }
     case 'hint':
-      return e.level === 1 ? 'Coba gerakkan bidak di petak yang disorot.' : 'Langkahnya ditunjukkan panah.'
+      return e.level === 1 ? tr('Coba gerakkan bidak di petak yang disorot.') : tr('Langkahnya ditunjukkan panah.')
     case 'reveal':
-      return `Langkah jalur ini: ${e.san}.`
+      return tr('Langkah jalur ini: {san}.', { san: e.san })
     case 'finished':
-      return `Jalur selesai${e.opening ? `: ${e.opening}` : ''}. ${e.bersih} dari ${e.total} langkah benar tanpa bantuan.`
+      return tr('Jalur selesai{opening}. {clean} dari {total} langkah benar tanpa bantuan.', { opening: e.opening ? `: ${e.opening}` : '', clean: e.bersih, total: e.total })
     case 'graded': {
       const d = e.deviation
-      const head = `${e.san}: ${LABEL_META[d.label].name}.`
+      const head = `${e.san}: ${tr(LABEL_META[d.label].name)}.`
       return d.label === 'inaccuracy' || d.label === 'mistake' || d.label === 'blunder'
-        ? `${head} Peluang menang turun ±${Math.round(d.loss)}%. Langkah yang lebih baik: ${d.best}.`
+        ? `${head} ${tr('Peluang menang turun ±{loss}%. Langkah yang lebih baik: {best}.', { loss: Math.round(d.loss), best: d.best })}`
         : head
     }
     case 'opponent':
-      return `Lawan memainkan ${e.san}.`
+      return tr('Lawan memainkan {san}.', { san: e.san })
     case 'undo':
-      return 'Langkah dibatalkan. Giliranmu lagi.'
+      return tr('Langkah dibatalkan. Giliranmu lagi.')
     case 'engineDown':
-      return 'Stockfish tidak tersedia, lawan tidak bisa melangkah.'
+      return tr('Stockfish tidak tersedia, lawan tidak bisa melangkah.')
     case 'ended':
-      if (e.end.reason === 'menyerah') return 'Kamu menyerah.'
-      if (e.end.reason === 'skakmat') return e.end.result === 'menang' ? 'Skakmat, kamu menang.' : 'Skakmat, kamu kalah.'
-      return `Remis karena ${END_REASON[e.end.reason]}.`
+      if (e.end.reason === 'menyerah') return tr('Kamu menyerah.')
+      if (e.end.reason === 'skakmat') return e.end.result === 'menang' ? tr('Skakmat, kamu menang.') : tr('Skakmat, kamu kalah.')
+      return tr('Remis karena {reason}.', { reason: tr(END_REASON[e.end.reason]) })
   }
 }

@@ -1,11 +1,12 @@
 import { Chess } from 'chess.js'
 import type { Puzzle } from './puzzles'
+import { type Msg } from '@/shared/i18n'
 
 /** Baris di public/puzzles.json: [id, fen sebelum langkah lawan, langkah UCI dipisah spasi, rating, indeks tema]. */
 export type Row = [string, string, string, number, number[]]
 export type PuzzleDb = { themes: string[]; puzzles: Puzzle[] }
 
-export const THEME_LABELS: Record<string, string> = {
+export const THEME_LABELS: Record<string, Msg> = {
   mateIn1: 'Mat 1 langkah', mateIn2: 'Mat 2 langkah', mateIn3: 'Mat 3 langkah', fork: 'Garpu', pin: 'Pin', skewer: 'Skewer',
   discoveredAttack: 'Serangan tersingkap', hangingPiece: 'Bidak menggantung', backRankMate: 'Mat baris belakang',
   sacrifice: 'Korban', deflection: 'Pengalihan', trappedPiece: 'Bidak terperangkap', promotion: 'Promosi',

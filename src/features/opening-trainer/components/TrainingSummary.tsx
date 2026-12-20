@@ -9,6 +9,7 @@ import type { EcoLine } from '../lib/lines'
 import { coachMessage } from '../lib/coach'
 import { LEVEL_NAMES, LEVEL_ORDER, type Level } from '../lib/play'
 import { sanAt, summary, userStepPly, type TrainerState } from '../lib/trainer'
+import { tr } from '@/shared/i18n'
 
 type Props = {
   state: TrainerState
@@ -34,16 +35,16 @@ export function TrainingSummary({ state, opening, canContinue, longer, color, on
       <p className={coachText} aria-live="polite">
         {coachMessage({ kind: 'finished', bersih: sum.bersih, total: sum.total, opening: opening?.name ?? null })}
       </p>
-      <table className={`${dataTable} w-full`} aria-label="Hasil latihan">
+      <table className={`${dataTable} w-full`} aria-label={tr('Hasil latihan')}>
         <tbody>
-          <tr><th scope="row">Bersih</th><td className="font-mono">{sum.bersih}</td></tr>
-          <tr><th scope="row">Dengan petunjuk</th><td className="font-mono">{sum.petunjuk}</td></tr>
-          <tr><th scope="row">Salah</th><td className="font-mono">{sum.salah}</td></tr>
+          <tr><th scope="row">{tr('Bersih')}</th><td className="font-mono">{sum.bersih}</td></tr>
+          <tr><th scope="row">{tr('Dengan petunjuk')}</th><td className="font-mono">{sum.petunjuk}</td></tr>
+          <tr><th scope="row">{tr('Salah')}</th><td className="font-mono">{sum.salah}</td></tr>
         </tbody>
       </table>
       {sum.wrongSteps.length > 0 && (
         <>
-          <p className="font-bold">Langkah yang salah:</p>
+          <p className="font-bold">{tr('Langkah yang salah:')}</p>
           <ul className={momentList}>
             {sum.wrongSteps.map((i) => {
               const ply = userStepPly(state, i)
@@ -58,7 +59,7 @@ export function TrainingSummary({ state, opening, canContinue, longer, color, on
       )}
       {longer.length > 0 && (
         <div className="grid gap-2">
-          <p className="font-bold">Perpanjang jalur:</p>
+          <p className="font-bold">{tr('Perpanjang jalur:')}</p>
           <ul className="grid gap-2">
             {longer.map((l) => (
               <li key={l.id}>
@@ -72,19 +73,19 @@ export function TrainingSummary({ state, opening, canContinue, longer, color, on
       )}
       {canContinue && (
         <fieldset className="m-0 flex flex-wrap gap-x-4 rounded-sm border-2 border-line px-3 py-1 text-ink">
-          <legend className="px-1 font-bold">Level lawan</legend>
+          <legend className="px-1 font-bold">{tr('Level lawan')}</legend>
           {LEVEL_ORDER.map((l) => (
             <label key={l} className="inline-flex min-h-11 cursor-pointer items-center gap-[.4rem] font-bold">
               <input type="radio" name="level" value={l} checked={level === l} onChange={() => setLevel(l)} />
-              {LEVEL_NAMES[l]}
+              {tr(LEVEL_NAMES[l])}
             </label>
           ))}
         </fieldset>
       )}
       <div className={coachActions}>
-        {canContinue && <Button onClick={() => onPlay(level)}>Lanjut bermain</Button>}
-        <Button variant={canContinue ? 'outline' : 'default'} onClick={onRestart}>Latih lagi</Button>
-        <Button variant="outline" asChild><Link to="/coaching/opening">Pilih bukaan lain</Link></Button>
+        {canContinue && <Button onClick={() => onPlay(level)}>{tr('Lanjut bermain')}</Button>}
+        <Button variant={canContinue ? 'outline' : 'default'} onClick={onRestart}>{tr('Latih lagi')}</Button>
+        <Button variant="outline" asChild><Link to="/coaching/opening">{tr('Pilih bukaan lain')}</Link></Button>
       </div>
     </div>
   )

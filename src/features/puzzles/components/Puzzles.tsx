@@ -7,6 +7,8 @@ import { loadPuzzleDb, type PuzzleDb } from '../lib/lichess'
 import { OwnMistakes } from './OwnMistakes'
 import { Rated } from './Rated'
 import { Rush } from './Rush'
+import { PageLoader } from '@/shared/components/KnightLoader'
+import { tr } from '@/shared/i18n'
 
 const MODES = [
   { id: 'rated', label: 'Puzzle' },
@@ -30,22 +32,22 @@ export function Puzzles({ mode: initial, phase, kind }: { mode?: Mode; phase?: P
 
   return (
     <main className={fullPage}>
-      <h1 className="sr-only">Puzzle</h1>
-      <div className={chips} role="tablist" aria-label="Mode puzzle">
+      <h1 className="sr-only">{tr('Puzzle')}</h1>
+      <div className={chips} role="tablist" aria-label={tr('Mode puzzle')}>
         {MODES.map((m) => (
           <Button key={m.id} role="tab" aria-selected={mode === m.id} variant={mode === m.id ? 'selected' : 'outline'} onClick={() => setMode(m.id)}>
-            {m.label}
+            {tr(m.label)}
           </Button>
         ))}
       </div>
       {mode === 'own' ? <OwnMistakes phase={phase} kind={kind} />
         : failed ? (
           <div className={panel}>
-            <p role="alert" className={errorBox}>Database puzzle gagal dimuat.</p>
-            <div><Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button></div>
+            <p role="alert" className={errorBox}>{tr('Database puzzle gagal dimuat.')}</p>
+            <div><Button onClick={() => setAttempt((a) => a + 1)}>{tr('Coba lagi')}</Button></div>
           </div>
         )
-        : !db ? <p>Memuat puzzle…</p>
+        : !db ? <PageLoader label={tr('Memuat puzzle…')} />
         : mode === 'rated' ? <Rated db={db} /> : <Rush db={db} />}
     </main>
   )

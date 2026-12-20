@@ -3,6 +3,7 @@ import type { AnalyzedMove, Opening } from '@/shared/types/chess'
 import { keyMoments, LABEL_META, LABEL_ORDER, labelCounts } from '../lib/labelMeta'
 import { LabelBadge } from './LabelBadge'
 import { card, dataTable, momentList, moveBtn } from '@/shared/lib/ui'
+import { displayName, tr } from '@/shared/i18n'
 
 type Props = {
   white: string
@@ -22,13 +23,13 @@ export function Summary({ white, black, moves, accuracy, opening, leftTheoryPly,
   const moments = keyMoments(moves)
   return (
     <div className="grid gap-[.9rem]">
-      <h3>Bukaan</h3>
+      <h3>{tr('Bukaan')}</h3>
       <p>
         <OpeningBadge opening={opening} />
       </p>
       {leftTheoryPly !== null && (
         <>
-          <p>Keluar teori di:</p>
+          <p>{tr('Keluar teori di:')}</p>
           <ul className={momentList}>
             <li>
               <button type="button" className={moveBtn} onClick={() => onSelect(leftTheoryPly)}>
@@ -38,17 +39,17 @@ export function Summary({ white, black, moves, accuracy, opening, leftTheoryPly,
           </ul>
         </>
       )}
-      <h3>Ringkasan</h3>
+      <h3>{tr('Ringkasan')}</h3>
       <div className={card}>
-        <table className={`${dataTable} -m-0.5 w-[calc(100%+4px)]`} aria-label="Ringkasan label dan akurasi per pemain">
+        <table className={`${dataTable} -m-0.5 w-[calc(100%+4px)]`} aria-label={tr('Ringkasan label dan akurasi per pemain')}>
           <thead>
-            <tr><th scope="col">Label</th><th scope="col">{white}</th><th scope="col">{black}</th></tr>
+            <tr><th scope="col">{tr('Label')}</th><th scope="col">{displayName(white)}</th><th scope="col">{displayName(black)}</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Akurasi</th><td className="font-mono">{fmt(accuracy.white)}</td><td className="font-mono">{fmt(accuracy.black)}</td></tr>
+            <tr><th scope="row">{tr('Akurasi')}</th><td className="font-mono">{fmt(accuracy.white)}</td><td className="font-mono">{fmt(accuracy.black)}</td></tr>
             {LABEL_ORDER.map((l) => (
               <tr key={l}>
-                <th scope="row"><LabelBadge label={l} /> {LABEL_META[l].name}</th>
+                <th scope="row"><LabelBadge label={l} /> {tr(LABEL_META[l].name)}</th>
                 <td className="font-mono">{counts.white[l]}</td>
                 <td className="font-mono">{counts.black[l]}</td>
               </tr>
@@ -56,9 +57,9 @@ export function Summary({ white, black, moves, accuracy, opening, leftTheoryPly,
           </tbody>
         </table>
       </div>
-      <h3>Momen kunci</h3>
+      <h3>{tr('Momen kunci')}</h3>
       {moments.length === 0 ? (
-        <p>Tidak ada kesalahan besar.</p>
+        <p>{tr('Tidak ada kesalahan besar.')}</p>
       ) : (
         <ul className={momentList}>
           {moments.map((m) => (

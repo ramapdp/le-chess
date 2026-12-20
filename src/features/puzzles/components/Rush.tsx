@@ -5,6 +5,7 @@ import { browserStorage } from '@/features/game-review'
 import { pickNear, type PuzzleDb } from '../lib/lichess'
 import type { Puzzle } from '../lib/puzzles'
 import { Solver } from './Solver'
+import { tr } from '@/shared/i18n'
 
 const SECONDS = 180
 const LIVES = 3
@@ -64,20 +65,20 @@ export function Rush({ db }: { db: PuzzleDb }) {
   if (phase !== 'run') {
     return (
       <div className={panel}>
-        {phase === 'over' && <p className="text-2xl">Skor: <strong>{score}</strong></p>}
-        <p>3 menit, 3 nyawa. Puzzle makin sulit tiap kamu benar; salah satu langkah = kehilangan nyawa. Rekor: <strong>{best}</strong></p>
-        <div><Button onClick={start}>{phase === 'over' ? 'Main lagi' : 'Mulai'}</Button></div>
+        {phase === 'over' && <p className="text-2xl">{tr('Skor:')} <strong>{score}</strong></p>}
+        <p>{tr('3 menit, 3 nyawa. Puzzle makin sulit tiap kamu benar; salah satu langkah = kehilangan nyawa. Rekor:')} <strong>{best}</strong></p>
+        <div><Button onClick={start}>{phase === 'over' ? tr('Main lagi') : tr('Mulai')}</Button></div>
       </div>
     )
   }
   const top = (
     <div className={statsPanel} aria-label="Rush">
-      <div><span>Waktu</span><strong>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong></div>
-      <div><span>Nyawa</span><strong>{'♥'.repeat(Math.max(lives, 0))}</strong></div>
-      <div><span>Skor</span><strong>{score}</strong></div>
+      <div><span>{tr('Waktu')}</span><strong>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong></div>
+      <div><span>{tr('Nyawa')}</span><strong>{'♥'.repeat(Math.max(lives, 0))}</strong></div>
+      <div><span>{tr('Skor')}</span><strong>{score}</strong></div>
     </div>
   )
   return puzzle
     ? <Solver key={puzzle.id} puzzle={puzzle} auto top={top} onScore={onScore} onNext={draw} />
-    : <div className={panel}><p><strong>Puzzle habis.</strong></p><div><Button onClick={finish}>Selesai</Button></div></div>
+    : <div className={panel}><p><strong>{tr('Puzzle habis.')}</strong></p><div><Button onClick={finish}>{tr('Selesai')}</Button></div></div>
 }

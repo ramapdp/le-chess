@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { BookOpen, Crown, Swords } from 'lucide-react'
 import { card, page, press } from '@/shared/lib/ui'
 import { cn } from '@/shared/lib/utils'
+import { tr } from '@/shared/i18n'
 
 const AREAS = [
   { to: '/coaching/opening', title: 'Opening', Icon: BookOpen, text: 'Hafalkan jalur bukaan langkah demi langkah dari ribuan varian. Coach memberi petunjuk dan koreksi.' },
@@ -12,15 +13,15 @@ const AREAS = [
 export function CoachingHome() {
   return (
     <main className={page}>
-      <h1>Coaching</h1>
-      <p className="font-bold">Pilih fase permainan yang ingin dilatih.</p>
+      <h1>{tr('Coaching')}</h1>
+      <p className="font-bold">{tr('Pilih fase permainan yang ingin dilatih.')}</p>
       <ul className="grid gap-5 min-[760px]:grid-cols-3">
         {AREAS.map(({ to, title, Icon, text }) => (
           <li key={to}>
             <Link to={to} className={cn(card, press, 'grid h-full content-start gap-2 p-5 text-ink shadow-lip-sm hover:bg-soft')}>
               <Icon size={32} strokeWidth={2.5} aria-hidden="true" />
-              <strong className="text-2xl font-black">{title}</strong>
-              <span className="font-bold">{text}</span>
+              <strong className="text-2xl font-black">{tr(title)}</strong>
+              <span className="font-bold">{tr(text)}</span>
             </Link>
           </li>
         ))}

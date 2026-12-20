@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import type { Engine } from './engine'
 import { createStockfish, type WorkerLike } from './stockfish'
 
@@ -11,7 +12,7 @@ export async function createBrowserEngine(): Promise<Engine> {
     const res = await fetch('/engine/engine.json')
     js = ((await res.json()) as { js: string }).js
   } catch {
-    throw new Error('Berkas engine tidak ditemukan. Jalankan: npm run copy-engine')
+    throw new Error(tr('Berkas engine tidak ditemukan. Jalankan: npm run copy-engine'))
   }
   const isTouch = window.matchMedia('(pointer: coarse)').matches
   return createStockfish({

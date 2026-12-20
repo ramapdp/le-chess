@@ -1,7 +1,8 @@
 import type { AnalyzedMove, MoveLabel } from '@/shared/types/chess'
+import { type Msg } from '@/shared/i18n'
 
 /** Simbol dan nama tiap label. Warna ada di theme.css (`.label-<nama>`); simbol memastikan label tidak bergantung warna saja. */
-export const LABEL_META: Record<MoveLabel, { symbol: string; name: string }> = {
+export const LABEL_META: Record<MoveLabel, { symbol: string; name: Msg }> = {
   brilliant: { symbol: '!!', name: 'Brilliant' },
   great: { symbol: '!', name: 'Great' },
   best: { symbol: '★', name: 'Best' },

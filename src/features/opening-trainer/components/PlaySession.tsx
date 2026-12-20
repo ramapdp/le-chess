@@ -15,6 +15,7 @@ import { fenOf, gameStatus, pickMove, queenPromo, type GameEnd, type Level } fro
 import { sanOf } from '../lib/trainer'
 import { PlayPanel } from './PlayPanel'
 import { PlaySummary } from './PlaySummary'
+import { tr } from '@/shared/i18n'
 
 /** Engine milik TrainingSession yang dipinjamkan ke fase main. */
 export type EngineHandle = { get: () => Promise<Engine>; stop: () => void; reset: () => void }
@@ -218,7 +219,7 @@ export function PlaySession({ name, startMoves, color, level, eco, startFen, goa
   return (
     <main className={fullPage}>
       <h1 className="sr-only">{name}</h1>
-      <section className={fullGrid} aria-label="Sesi bermain">
+      <section className={fullGrid} aria-label={tr('Sesi bermain')}>
         <div className={boardCol}>
           <div className="flex flex-col gap-1.5 desk:flex-row desk:gap-2 [&_.board-frame]:min-w-0 desk:[&_.board-frame]:flex-1">
             <EvalBar value={evalNow} flipped={color === 'b'} />
@@ -250,8 +251,8 @@ export function PlaySession({ name, startMoves, color, level, eco, startFen, goa
             <div className={coachPanel}>
               <p role="alert" className={errorBox}>{coachMessage({ kind: 'engineDown' })}</p>
               <div className={coachActions}>
-                <Button onClick={onRetry}>Coba lagi</Button>
-                <Button variant="outline" onClick={onBack}>Kembali ke ringkasan latihan</Button>
+                <Button onClick={onRetry}>{tr('Coba lagi')}</Button>
+                <Button variant="outline" onClick={onBack}>{tr('Kembali ke ringkasan latihan')}</Button>
               </div>
             </div>
           ) : (

@@ -21,6 +21,8 @@ import { LabelBadge } from './LabelBadge'
 import { GameImport } from './GameImport'
 import { MoveList } from './MoveList'
 import { Summary } from './Summary'
+import { displayName, tr } from '@/shared/i18n'
+import { KnightLoader } from '@/shared/components/KnightLoader'
 
 export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?: (game: SavedGame) => void }) {
   const [pgn, setPgn] = useState('')
@@ -155,23 +157,24 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
 
   return (
     <main className={fullPage}>
-      <h1 className={result ? 'sr-only' : undefined}>Review game</h1>
-      {missing && <p role="alert" className={errorBox}>Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.</p>}
+      <h1 className={result ? 'sr-only' : undefined}>{tr('Review game')}</h1>
+      {missing && <p role="alert" className={errorBox}>{tr('Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.')}</p>}
 
       <div className={cn('grid gap-5', result && 'order-last')}>
       <GameImport onPick={setPgn} disabled={running} />
 
-      <section className={panel} aria-label="Masukkan game">
+      <section className={panel} aria-label={tr('Masukkan game')}>
         <label htmlFor="pgn">PGN</label>
-        <textarea id="pgn" className={field} rows={6} maxLength={50_000} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder="Tempel PGN di sini" />
+        <textarea id="pgn" className={field} rows={6} maxLength={50_000} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder={tr('Tempel PGN di sini')} />
         <div className={row}>
-          <label htmlFor="depth">Depth</label>
+          <label htmlFor="depth">{tr('Depth')}</label>
           <input id="depth" className={cn(field, 'w-24')} type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
-          <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>Analisis</Button>
-          {running && <Button variant="outline" onClick={cancel}>Batal</Button>}
+          <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>{tr('Analisis')}</Button>
+          {running && <Button variant="outline" onClick={cancel}>{tr('Batal')}</Button>}
         </div>
         {state.status === 'running' && (
-          <p>
+          <p className="flex items-center gap-2">
+            <KnightLoader />
             <progress className={progressBar} max={state.total || 1} value={state.done} /> <span className="font-mono">{state.done}/{state.total}</span>
           </p>
         )}
@@ -183,19 +186,19 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
         <>
         {/* Desktop/tablet: papan sebesar tinggi layar di kiri; kolom kanan terkunci setinggi layar (pelatih, kontrol, daftar langkah yang menggulir sendiri, grafik).
             Ponsel: pelatih di atas, papan penuh lebar, bilah kontrol menempel di atas dock. */}
-        <section className="grid gap-3 desk:h-[calc(100dvh-2rem)] desk:grid-cols-[minmax(0,1fr)_clamp(300px,26vw,380px)] desk:grid-rows-[auto_auto_minmax(0,1fr)] desk:gap-x-5 desk:gap-y-3" aria-label="Hasil analisis">
+        <section className="grid gap-3 desk:h-[calc(100dvh-2rem)] desk:grid-cols-[minmax(0,1fr)_clamp(300px,26vw,380px)] desk:grid-rows-[auto_auto_minmax(0,1fr)] desk:gap-x-5 desk:gap-y-3" aria-label={tr('Hasil analisis')}>
           <div className={`${card} order-1 flex flex-col gap-1 p-3 max-desk:h-36 desk:col-start-2 desk:row-start-1`} aria-live="polite">
             <p className="flex flex-none items-center gap-2 font-bold">
-              {san ? (<><span className="font-mono">{san}</span> {!variation && mainMove && <LabelBadge label={mainMove.label} />}{varRating && <LabelBadge label={varRating.label} />} </>) : 'Posisi awal '}
-              <span className="font-mono">{curEval ? formatEval(curEval.lines[0].eval) : varError ? 'engine gagal' : '…'}</span>
-              {variation ? <Button variant="outline" className="ml-auto h-6 min-h-0 px-2 text-[.65rem] [--lip:2px] [--radius-ui:8px]" onClick={() => { setPly(variation.base); exitVariation() }}>Kembali ke game</Button> : players.timeControl && <span className="ml-auto font-mono text-sm opacity-70">{players.timeControl}</span>}
+              {san ? (<><span className="font-mono">{san}</span> {!variation && mainMove && <LabelBadge label={mainMove.label} />}{varRating && <LabelBadge label={varRating.label} />} </>) : `${tr('Posisi awal')} `}
+              <span className="font-mono">{curEval ? formatEval(curEval.lines[0].eval) : varError ? tr('engine gagal') : '…'}</span>
+              {variation ? <Button variant="outline" className="ml-auto h-6 min-h-0 px-2 text-[.65rem] [--lip:2px] [--radius-ui:8px]" onClick={() => { setPly(variation.base); exitVariation() }}>{tr('Kembali ke game')}</Button> : players.timeControl && <span className="ml-auto font-mono text-sm opacity-70">{players.timeControl}</span>}
             </p>
             {!variation && mainMove && result && (
               <p className="min-h-0 overflow-y-auto text-[.95rem] leading-snug font-semibold">{explainMove(mainMove, result.fens[ply - 1], result.evals[ply - 1], result.evals[ply])}</p>
             )}
             {variation && (
               <p className="min-h-0 overflow-y-auto text-[.95rem] leading-snug font-semibold">
-                {varRating ? varRating.text : vply === 0 ? 'Coba langkah lain di papan.' : 'Menilai langkahmu…'}
+                {varRating ? varRating.text : vply === 0 ? tr('Coba langkah lain di papan.') : <span className="flex items-center gap-2"><KnightLoader />{tr('Menilai langkahmu…')}</span>}
               </p>
             )}
           </div>
@@ -221,13 +224,13 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
           </div>
 
           <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-5 gap-2 bg-paper p-2 desk:static desk:bg-transparent desk:col-start-2 desk:row-start-2 desk:mx-0 desk:p-0">
-            <Button variant="outline" className="h-12 text-xl" aria-label="Ke awal" onClick={nav.start}>⏮</Button>
-            <Button variant="outline" className="h-12 text-xl" aria-label="Mundur" onClick={nav.back}>◀</Button>
-            <Button variant="outline" className="h-12 text-xl" aria-label="Maju" onClick={nav.next}>▶</Button>
-            <Button variant="outline" className="h-12 text-xl" aria-label="Ke akhir" onClick={nav.end}>⏭</Button>
-            <Button variant="outline" className="h-12 text-xl" aria-label="Putar papan" onClick={() => setFlipped((f) => !f)}>⇅</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label={tr('Ke awal')} onClick={nav.start}>⏮</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label={tr('Mundur')} onClick={nav.back}>◀</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label={tr('Maju')} onClick={nav.next}>▶</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label={tr('Ke akhir')} onClick={nav.end}>⏭</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label={tr('Putar papan')} onClick={() => setFlipped((f) => !f)}>⇅</Button>
             <Button variant="outline" className="col-span-5 h-12 text-base" onClick={() => setShowBest((v) => !v)} disabled={!bestUci} aria-pressed={showBest}>
-              {showBest && bestUci ? <><span className="font-mono">{uciToSan(fen, bestUci)}</span>&nbsp;(sembunyikan)</> : 'Langkah terbaik'}
+              {showBest && bestUci ? <><span className="font-mono">{uciToSan(fen, bestUci)}</span>&nbsp;{tr('(sembunyikan)')}</> : tr('Langkah terbaik')}
             </Button>
           </div>
 
@@ -249,7 +252,7 @@ function PlayerLine({ p, side, ply }: { p: PlayerInfo; side: 'white' | 'black'; 
   const c = clockAt(p, ply, side)
   return (
     <p className="flex h-7 items-center gap-x-2 font-bold whitespace-nowrap max-desk:px-4">
-      <span className="min-w-0 truncate"><span className={`mr-2 inline-block size-3 rounded-full border-2 border-ink ${w ? 'bg-white' : 'bg-ink'}`} role="img" aria-label={w ? 'Putih' : 'Hitam'} /><strong>{w ? p.white : p.black}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · Kamu</span>}</span>
+      <span className="min-w-0 truncate"><span className={`mr-2 inline-block size-3 rounded-full border-2 border-ink ${w ? 'bg-white' : 'bg-ink'}`} role="img" aria-label={w ? tr('Putih') : tr('Hitam')} /><strong>{displayName(w ? p.white : p.black)}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · {tr('Kamu')}</span>}</span>
       {c && <span className="ml-auto flex-none font-mono tabular-nums">⏱ {fmtClock(c.left)}{c.used !== null && <span className="inline-block w-[6ch] text-right text-sm opacity-70">−{c.used.toFixed(1)}s</span>}</span>}
     </p>
   )

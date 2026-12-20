@@ -5,6 +5,7 @@ import { Board } from '@/shared/components/board/Board'
 import { Button } from '@/shared/components/ui/button'
 import { chips, wrap } from '@/shared/lib/ui'
 import { RecentGames } from './RecentGames'
+import { tr } from '@/shared/i18n'
 
 // Opera Game, posisi setelah 16. Qb8+: contoh nyata dari yang ditandai review.
 const OPERA = '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+'
@@ -18,7 +19,7 @@ const SHOWCASE = (() => {
 // Contoh jalur, hanya ilustrasi: bukan progres latihanmu.
 const SAMPLE_LINE = ['e4', 'c5', 'Nf3', 'd6']
 
-const PUZZLE_MODES = ['Berating', 'Rush', 'Kesalahanku']
+const PUZZLE_MODES = ['Berating', 'Rush', 'Kesalahanku'] as const
 
 const tile =
   'grid content-start gap-3 rounded-[18px] border-2 border-line bg-white p-5 shadow-lip'
@@ -36,12 +37,12 @@ export function Home() {
             id="hero-title"
             className="max-w-[13ch] text-[length:clamp(2.5rem,7vw,4.75rem)] leading-[.95] font-black tracking-[-.05em] text-title text-balance"
           >
-            Salah itu bagian dari belajar.
+            {tr('Salah itu bagian dari belajar.')}
           </h1>
-          <p className="mt-5 max-w-lg text-[1.1rem] leading-normal font-medium">Tempel PGN dan Stockfish menandai tiap langkahmu. Latih bukaan dan pecahkan puzzle sampai tak ada lagi langkah yang salah.</p>
+          <p className="mt-5 max-w-lg text-[1.1rem] leading-normal font-medium">{tr('Tempel PGN dan Stockfish menandai tiap langkahmu. Latih bukaan dan pecahkan puzzle sampai tak ada lagi langkah yang salah.')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button asChild size="lg"><Link to="/review">Tempel PGN</Link></Button>
-            <Link to="/coaching/opening" className="py-3 font-bold text-accent hover:underline">Atau latih bukaan</Link>
+            <Button asChild size="lg"><Link to="/review">{tr('Tempel PGN')}</Link></Button>
+            <Link to="/coaching/opening" className="py-3 font-bold text-accent hover:underline">{tr('Atau latih bukaan')}</Link>
           </div>
         </div>
         <figure className="grid gap-3 rounded-3xl border-2 border-line bg-white p-4 shadow-lip">
@@ -51,7 +52,7 @@ export function Home() {
               className="relative grid aspect-[5/4] w-16 shrink-0 animate-stamp place-items-center rounded-[18px] border-2 border-line bg-teal font-mono text-[1.7rem] font-black tracking-tight text-ink shadow-lip [transform:rotate(-5deg)] before:absolute before:inset-0 before:grid before:animate-stamp-out before:place-items-center before:rounded-[14px] before:bg-danger before:content-['??'] after:content-['!!']"
               aria-hidden="true"
             />
-            <span><strong>16. Qb8+</strong> ratu dikorbankan, mat dua langkah kemudian. Review menandai langkah seperti ini di gamemu.</span>
+            <span><strong>16. Qb8+</strong> {tr('ratu dikorbankan, mat dua langkah kemudian. Review menandai langkah seperti ini di gamemu.')}</span>
           </figcaption>
         </figure>
       </section>
@@ -60,24 +61,24 @@ export function Home() {
         <RecentGames />
         <div className="grid gap-5 min-[760px]:grid-cols-2 min-[760px]:gap-6">
           <section className={tile} aria-labelledby="train-title">
-            <h2 id="train-title" className={tileTitle}><Dumbbell size={22} strokeWidth={2.5} aria-hidden="true" /> Latih bukaan</h2>
-            <p className={tileText}>Mainkan jalur bukaan langkah demi langkah. Coach memberi petunjuk dan koreksi, lalu Stockfish menilai.</p>
-            <ul className={chips} aria-label="Contoh jalur bukaan">
+            <h2 id="train-title" className={tileTitle}><Dumbbell size={22} strokeWidth={2.5} aria-hidden="true" /> {tr('Latih bukaan')}</h2>
+            <p className={tileText}>{tr('Mainkan jalur bukaan langkah demi langkah. Coach memberi petunjuk dan koreksi, lalu Stockfish menilai.')}</p>
+            <ul className={chips} aria-label={tr('Contoh jalur bukaan')}>
               {SAMPLE_LINE.map((m) => <li key={m} className={`${chip} bg-soft`}>{m}</li>)}
               <li className={`${chip} border-dashed bg-white opacity-60 shadow-none`} aria-hidden="true">…</li>
             </ul>
             <div className={tileActions}>
-              <Button asChild size="lg"><Link to="/coaching/opening">Pilih bukaan</Link></Button>
+              <Button asChild size="lg"><Link to="/coaching/opening">{tr('Pilih bukaan')}</Link></Button>
             </div>
           </section>
           <section className={tile} aria-labelledby="puzzle-title">
-            <h2 id="puzzle-title" className={tileTitle}><Puzzle size={22} strokeWidth={2.5} aria-hidden="true" /> Puzzle</h2>
-            <p className={tileText}>Cari langkah terbaik dari posisi nyata. Pilih puzzle berating, adu cepat di Rush, atau ulangi kesalahan dari gamemu sendiri.</p>
-            <ul className={chips} aria-label="Mode puzzle">
-              {PUZZLE_MODES.map((m) => <li key={m} className={`${chip} bg-white`}>{m}</li>)}
+            <h2 id="puzzle-title" className={tileTitle}><Puzzle size={22} strokeWidth={2.5} aria-hidden="true" /> {tr('Puzzle')}</h2>
+            <p className={tileText}>{tr('Cari langkah terbaik dari posisi nyata. Pilih puzzle berating, adu cepat di Rush, atau ulangi kesalahan dari gamemu sendiri.')}</p>
+            <ul className={chips} aria-label={tr('Mode puzzle')}>
+              {PUZZLE_MODES.map((m) => <li key={m} className={`${chip} bg-white`}>{tr(m)}</li>)}
             </ul>
             <div className={tileActions}>
-              <Button asChild size="lg"><Link to="/puzzle">Mulai puzzle</Link></Button>
+              <Button asChild size="lg"><Link to="/puzzle">{tr('Mulai puzzle')}</Link></Button>
             </div>
           </section>
         </div>

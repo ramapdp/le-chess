@@ -3,6 +3,7 @@ import { abortError, type Engine } from '@/shared/engine/engine'
 import type { Opening, PositionEval } from '@/shared/types/chess'
 import { CONFIG } from './config'
 import { classifyGame, type GameClassification, type MoveInfo } from './classifyGame'
+import { tr } from '@/shared/i18n'
 
 export class ReviewError extends Error {
   constructor(message: string) {
@@ -41,11 +42,11 @@ export function parseGame(pgn: string, isBook: (epd: string) => boolean) {
   try {
     chess.loadPgn(pgn)
   } catch {
-    throw new ReviewError('PGN tidak valid')
+    throw new ReviewError(tr('PGN tidak valid'))
   }
   const history = chess.history({ verbose: true })
-  if (history.length === 0) throw new ReviewError('PGN tidak berisi langkah')
-  if (history.length > CONFIG.maxPly) throw new ReviewError(`Game terlalu panjang (maks ${CONFIG.maxPly} ply)`)
+  if (history.length === 0) throw new ReviewError(tr('PGN tidak berisi langkah'))
+  if (history.length > CONFIG.maxPly) throw new ReviewError(tr('Game terlalu panjang (maks {n} ply)', { n: CONFIG.maxPly }))
 
   const infos: MoveInfo[] = history.map((m, i) => ({
     ply: i + 1,

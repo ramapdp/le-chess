@@ -19,6 +19,7 @@ import {
 import { CoachPanel } from './CoachPanel'
 import { PlaySession, type EngineHandle } from './PlaySession'
 import { TrainingSummary } from './TrainingSummary'
+import { tr } from '@/shared/i18n'
 
 const OPPONENT_DELAY_MS = 600
 const epdOf = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
@@ -148,7 +149,7 @@ export function TrainingSession({ line, color, eco, stopAt, lines }: Props) {
 
   function onReveal() {
     if (!canAct || !expected) return
-    setMessage('Menampilkan seluruh jalur…')
+    setMessage(tr('Menampilkan seluruh jalur…'))
     setShowAll(true)
   }
 
@@ -181,7 +182,7 @@ export function TrainingSession({ line, color, eco, stopAt, lines }: Props) {
   return (
     <main className={fullPage}>
       <h1 className="sr-only">{line.name}</h1>
-      <section className={fullGrid} aria-label="Sesi latihan">
+      <section className={fullGrid} aria-label={tr('Sesi latihan')}>
         <div className={boardCol}>
           <Board
             fen={fen}

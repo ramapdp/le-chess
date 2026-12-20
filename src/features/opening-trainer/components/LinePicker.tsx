@@ -3,6 +3,7 @@ import { field, moveBtn, page, press, surface } from '@/shared/lib/ui'
 import { Link } from '@tanstack/react-router'
 import type { Color } from '@/shared/types/chess'
 import { autoColor, groupFamilies, searchLines, userSteps, type EcoLine } from '../lib/lines'
+import { tr } from '@/shared/i18n'
 
 const lineRow = 'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border-2 border-line bg-paper px-3 py-[.4rem] text-ink'
 const lineList = 'mt-[.6rem] grid gap-2 pb-[3px] pl-3'
@@ -23,7 +24,7 @@ function LineRow({ line, choice }: { line: EcoLine; choice: Choice }) {
     return (
       <span className={`${lineRow} opacity-50`} aria-disabled="true">
         {content}
-        <small>Tidak ada langkah untuk warna ini</small>
+        <small>{tr('Tidak ada langkah untuk warna ini')}</small>
       </span>
     )
   }
@@ -44,34 +45,34 @@ export function LinePicker({ lines }: { lines: EcoLine[] }) {
 
   return (
     <main className={page}>
-      <h1>Latihan bukaan</h1>
+      <h1>{tr('Latihan bukaan')}</h1>
       <div className="grid gap-4">
         <fieldset className={`${surface} m-0 flex flex-wrap gap-x-5 gap-y-1 bg-white px-4 pt-2 pb-3`}>
-          <legend className="rounded-sm border-2 border-line bg-soft px-3 py-[.1rem] font-extrabold text-ink">Warna</legend>
+          <legend className="rounded-sm border-2 border-line bg-soft px-3 py-[.1rem] font-extrabold text-ink">{tr('Warna')}</legend>
           {(['auto', 'w', 'b'] as const).map((c) => (
             <label key={c} className="inline-flex min-h-11 items-center gap-[.4rem] font-bold">
               <input className="size-5 min-h-0 accent-ink" type="radio" name="color" checked={choice === c} onChange={() => setChoice(c)} />
-              {c === 'auto' ? 'Otomatis' : c === 'w' ? 'Putih' : 'Hitam'}
+              {c === 'auto' ? tr('Otomatis') : c === 'w' ? tr('Putih') : tr('Hitam')}
             </label>
           ))}
         </fieldset>
-        <label htmlFor="search" className="text-base font-extrabold text-paper">Cari bukaan atau kode ECO</label>
+        <label htmlFor="search" className="text-base font-extrabold text-paper">{tr('Cari bukaan atau kode ECO')}</label>
         <input
           id="search"
           className={field}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="mis. Ruy Lopez atau C60"
+          placeholder={tr('mis. Ruy Lopez atau C60')}
           autoComplete="off"
         />
 
         {searching ? (
           found.length === 0 ? (
-            <p className="font-bold">Tidak ada bukaan yang cocok.</p>
+            <p className="font-bold">{tr('Tidak ada bukaan yang cocok.')}</p>
           ) : (
             <>
-              <p className="font-mono font-bold">{found.length > MAX_RESULTS ? `Menampilkan ${MAX_RESULTS} dari ${found.length} hasil` : `${found.length} hasil`}</p>
+              <p className="font-mono font-bold">{found.length > MAX_RESULTS ? tr('Menampilkan {shown} dari {total} hasil', { shown: MAX_RESULTS, total: found.length }) : tr('{n} hasil', { n: found.length })}</p>
               <ul className={lineList}>
                 {found.slice(0, MAX_RESULTS).map((l) => (
                   <li key={l.id}><LineRow line={l} choice={choice} /></li>

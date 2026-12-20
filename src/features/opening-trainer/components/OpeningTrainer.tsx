@@ -7,6 +7,8 @@ import type { Color } from '@/shared/types/chess'
 import { loadEcoLines, resolveColor, type EcoLine } from '../lib/lines'
 import { LinePicker } from './LinePicker'
 import { TrainingSession } from './TrainingSession'
+import { PageLoader } from '@/shared/components/KnightLoader'
+import { tr } from '@/shared/i18n'
 
 type Props = { lineId?: number; color?: Color; stop?: number }
 
@@ -30,17 +32,17 @@ export function OpeningTrainer({ lineId, color, stop }: Props) {
   if (failed) {
     return (
       <main className={page}>
-        <h1>Latihan bukaan</h1>
-        <p role="alert" className={errorBox}>Data bukaan gagal dimuat.</p>
-        <div><Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button></div>
+        <h1>{tr('Latihan bukaan')}</h1>
+        <p role="alert" className={errorBox}>{tr('Data bukaan gagal dimuat.')}</p>
+        <div><Button onClick={() => setAttempt((a) => a + 1)}>{tr('Coba lagi')}</Button></div>
       </main>
     )
   }
   if (!data) {
     return (
       <main className={page}>
-        <h1>Latihan bukaan</h1>
-        <p>Memuat data bukaan…</p>
+        <h1>{tr('Latihan bukaan')}</h1>
+        <PageLoader label={tr('Memuat data bukaan…')} />
       </main>
     )
   }
@@ -50,9 +52,9 @@ export function OpeningTrainer({ lineId, color, stop }: Props) {
   if (!line) {
     return (
       <main className={page}>
-        <h1>Latihan bukaan</h1>
-        <p role="alert" className={errorBox}>Bukaan tidak ditemukan.</p>
-        <div><Button asChild><Link to="/coaching/opening">Pilih bukaan</Link></Button></div>
+        <h1>{tr('Latihan bukaan')}</h1>
+        <p role="alert" className={errorBox}>{tr('Bukaan tidak ditemukan.')}</p>
+        <div><Button asChild><Link to="/coaching/opening">{tr('Pilih bukaan')}</Link></Button></div>
       </main>
     )
   }

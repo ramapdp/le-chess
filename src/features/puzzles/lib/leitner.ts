@@ -2,6 +2,7 @@ import { explainOfMove, KINDS, kindOfMove, type Kind, type SavedGame } from '@/f
 import { phaseOf, type Phase } from '@/shared/lib/phase'
 import type { Color } from '@/shared/types/chess'
 import { puzzlesFrom, type Puzzle } from './puzzles'
+import { inIndonesian } from '@/shared/i18n'
 
 type KV = Pick<Storage, 'getItem' | 'setItem'>
 
@@ -114,7 +115,7 @@ export function fillKinds(deck: Card[], games: SavedGame[]): Card[] {
     const m = g?.result.moves.find((x) => x.ply === c.ply)
     if (!g || !m) return c
     const kind = c.kind ?? kindOfMove(g.result, m)
-    const explain = c.explain ?? explainOfMove(g.result, m)
+    const explain = c.explain ?? inIndonesian(() => explainOfMove(g.result, m))
     if (kind === c.kind && explain === c.explain) return c
     changed = true
     return { ...c, kind, explain }

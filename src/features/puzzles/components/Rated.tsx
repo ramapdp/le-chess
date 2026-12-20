@@ -7,6 +7,7 @@ import { pickNear, THEME_LABELS, type PuzzleDb } from '../lib/lichess'
 import { applyResult, loadStats, saveStats, START_STATS, type Puzzle } from '../lib/puzzles'
 import { Solver } from './Solver'
 import { StatsPanel } from './StatsPanel'
+import { tr } from '@/shared/i18n'
 
 /** Puzzle Lichess berating: tingkat kesulitan mengikuti ratingmu, opsional dibatasi satu tema. */
 export function Rated({ db }: { db: PuzzleDb }) {
@@ -39,10 +40,10 @@ export function Rated({ db }: { db: PuzzleDb }) {
 
   return (
     <>
-      <div className={cn(chips, 'flex-nowrap overflow-x-auto [&>button]:shrink-0')} role="group" aria-label="Tema">
+      <div className={cn(chips, 'flex-nowrap overflow-x-auto [&>button]:shrink-0')} role="group" aria-label={tr('Tema')}>
         {[undefined, ...db.themes].map((t) => (
           <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'selected' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
-            {t ? THEME_LABELS[t] ?? t : 'Semua'}
+            {t ? (THEME_LABELS[t] ? tr(THEME_LABELS[t]) : t) : tr('Semua')}
           </Button>
         ))}
       </div>
@@ -50,8 +51,8 @@ export function Rated({ db }: { db: PuzzleDb }) {
         <Solver key={puzzle.id} puzzle={puzzle} top={<StatsPanel stats={stats} />} onScore={onScore} onNext={() => next(theme)} />
       ) : (
         <div className={panel}>
-          <p><strong>Puzzle tema ini sudah habis.</strong></p>
-          <div><Button onClick={() => { seen.current.clear(); next(theme) }}>Ulangi</Button></div>
+          <p><strong>{tr('Puzzle tema ini sudah habis.')}</strong></p>
+          <div><Button onClick={() => { seen.current.clear(); next(theme) }}>{tr('Ulangi')}</Button></div>
         </div>
       )}
     </>

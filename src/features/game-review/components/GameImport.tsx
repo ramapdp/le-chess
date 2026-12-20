@@ -5,6 +5,8 @@ import { fetchGames as fetchChesscom } from '../lib/chesscom'
 import { ImportError, USER_KEYS, type ImportedGame, type ImportErrorCode } from '../lib/importTypes'
 import { fetchGames as fetchLichess } from '../lib/lichess'
 import { errorBox, field, panel, row } from '@/shared/lib/ui'
+import { displayName, locale, tr } from '@/shared/i18n'
+import { KnightLoader } from '@/shared/components/KnightLoader'
 
 type Source = 'lichess' | 'chesscom'
 
@@ -14,18 +16,18 @@ const SOURCES: Record<Source, { label: string; userKey: string; fetch: typeof fe
   chesscom: { label: 'Chess.com', userKey: USER_KEYS.chesscom, fetch: fetchChesscom },
 }
 
-const message = (code: ImportErrorCode | 'empty', label: string) => ({
+const message = (code: ImportErrorCode | 'empty', site: string) => tr(({
   invalid: 'Username tidak valid (2–30 karakter: huruf, angka, _, -).',
-  'not-found': `Pengguna tidak ditemukan di ${label}.`,
-  'rate-limit': `Terlalu banyak permintaan ke ${label}, coba lagi sebentar lagi.`,
-  network: `Gagal terhubung ke ${label}.`,
+  'not-found': 'Pengguna tidak ditemukan di {site}.',
+  'rate-limit': 'Terlalu banyak permintaan ke {site}, coba lagi sebentar lagi.',
+  network: 'Gagal terhubung ke {site}.',
   empty: 'Tidak ada game standar untuk pengguna ini.',
-})[code]
+} as const)[code], { site })
 
 const read = (key: string) => { try { return browserStorage()?.getItem(key) ?? '' } catch { return '' } }
 const write = (key: string, value: string) => { try { browserStorage()?.setItem(key, value) } catch { /* kuota atau mode privat */ } }
 
-const who = (name: string, rating?: number) => (rating ? `${name} (${rating})` : name)
+const who = (name: string, rating?: number) => (rating ? `${displayName(name)} (${rating})` : displayName(name))
 
 export function GameImport({ onPick, disabled }: { onPick: (pgn: string) => void; disabled?: boolean }) {
   const [source, setSource] = useState<Source>('lichess')
@@ -72,8 +74,8 @@ export function GameImport({ onPick, disabled }: { onPick: (pgn: string) => void
   }
 
   return (
-    <section className={panel} aria-label="Import game">
-      <div className={row} role="group" aria-label="Sumber game">
+    <section className={panel} aria-label={tr('Import game')}>
+      <div className={row} role="group" aria-label={tr('Sumber game')}>
         {(Object.keys(SOURCES) as Source[]).map((k) => (
           <Button key={k} type="button" size="sm" variant={k === source ? 'selected' : 'outline'} aria-pressed={k === source} disabled={disabled} onClick={() => choose(k)}>
             {SOURCES[k].label}
@@ -81,9 +83,9 @@ export function GameImport({ onPick, disabled }: { onPick: (pgn: string) => void
         ))}
       </div>
       <form className={row} onSubmit={(e) => { e.preventDefault(); load() }}>
-        <label htmlFor="import-user">Username</label>
-        <input id="import-user" className={field} value={user} maxLength={30} autoComplete="off" placeholder="username" onChange={(e) => setUser(e.target.value)} disabled={loading || disabled} />
-        <Button type="submit" disabled={loading || disabled || !user.trim()}>{loading ? 'Memuat…' : 'Ambil'}</Button>
+        <label htmlFor="import-user">{tr('Username')}</label>
+        <input id="import-user" className={field} value={user} maxLength={30} autoComplete="off" placeholder={tr('username')} onChange={(e) => setUser(e.target.value)} disabled={loading || disabled} />
+        <Button type="submit" disabled={loading || disabled || !user.trim()}>{loading ? <><KnightLoader />{tr('Memuat…')}</> : tr('Ambil')}</Button>
       </form>
       {error && <p role="alert" className={errorBox}>{message(error, SOURCES[source].label)}</p>}
       {games && games.length > 0 && (
@@ -92,7 +94,7 @@ export function GameImport({ onPick, disabled }: { onPick: (pgn: string) => void
             <li key={g.id}>
               <button type="button" className="flex w-full cursor-pointer flex-wrap justify-between gap-x-4 gap-y-1 rounded-sm border-2 border-line bg-paper px-3 py-[.55rem] text-left text-ink focus-visible:bg-soft enabled:hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50" disabled={disabled} onClick={() => onPick(g.pgn)}>
                 <span>{who(g.white, g.whiteRating)} vs {who(g.black, g.blackRating)}</span>
-                <span className="font-mono">{g.result} · {g.speed} · {new Date(g.createdAt).toLocaleDateString('id-ID')}</span>
+                <span className="font-mono">{g.result} · {g.speed} · {new Date(g.createdAt).toLocaleDateString(locale())}</span>
               </button>
             </li>
           ))}

@@ -6,6 +6,7 @@ import type { PositionEval } from '@/shared/types/chess'
 import { whenVisible } from '@/shared/lib/visibility'
 import { browserStorage, makeSavedGame, saveGame, type SavedGame } from '../lib/history'
 import { reviewGame, type ReviewResult } from '../lib/review'
+import { tr } from '@/shared/i18n'
 
 export type ReviewState =
   | { status: 'idle' }
@@ -54,7 +55,7 @@ export function useGameReview(onSaved?: (game: SavedGame) => void) {
     } catch (e) {
       if (!isCurrent()) return // sudah digantikan analisis lain
       if (mine.signal.aborted || (e as Error).name === 'AbortError') setState({ status: 'idle' })
-      else setState({ status: 'error', message: e instanceof Error ? e.message : 'Analisis gagal' })
+      else setState({ status: 'error', message: e instanceof Error ? e.message : tr('Analisis gagal') })
     }
   }, [])
 

@@ -3,6 +3,7 @@ import {
   isCard, loadDeck, loadStats, mergeCards, saveDeck, saveStats, START_STATS, type Card, type Stats,
 } from '@/features/puzzles'
 import { isDigest, loadDigests, writeDigests, type Digest } from './digest'
+import { tr } from '@/shared/i18n'
 
 type KV = Pick<Storage, 'getItem' | 'setItem'>
 
@@ -41,9 +42,9 @@ export function importBackup(kv: KV, text: string): ImportResult {
   try {
     b = JSON.parse(text)
   } catch {
-    return { ok: false, error: 'Berkas bukan JSON yang valid.' }
+    return { ok: false, error: tr('Berkas bukan JSON yang valid.') }
   }
-  if (!b || b.app !== 'le-chess' || b.version !== 1) return { ok: false, error: 'Berkas bukan cadangan le-chess versi ini.' }
+  if (!b || b.app !== 'le-chess' || b.version !== 1) return { ok: false, error: tr('Berkas bukan cadangan le-chess versi ini.') }
 
   const digests = Array.isArray(b.digests) ? b.digests.filter(isDigest) : []
   const cards = Array.isArray(b.deck) ? b.deck.filter(isCard) : []

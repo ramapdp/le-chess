@@ -1,6 +1,8 @@
+import type { Msg } from '@/shared/i18n'
+
 export type Phase = 'opening' | 'middle' | 'end'
 export const PHASES: readonly Phase[] = ['opening', 'middle', 'end']
-export const PHASE_LABEL: Record<Phase, string> = {
+export const PHASE_LABEL: Record<Phase, Msg> = {
   opening: 'Pembukaan',
   middle: 'Permainan menengah',
   end: 'Akhir permainan',

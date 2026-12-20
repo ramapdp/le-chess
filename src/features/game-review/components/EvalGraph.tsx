@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import type { PositionEval } from '@/shared/types/chess'
 import { winPct } from '../lib/classify'
 import { surface } from '@/shared/lib/ui'
+import { tr } from '@/shared/i18n'
 
 type Props = { evals: PositionEval[]; ply: number; onSelect: (ply: number) => void }
 
@@ -18,7 +19,7 @@ export function EvalGraph({ evals, ply, onSelect }: Props) {
       viewBox={`0 0 ${n} 100`}
       preserveAspectRatio="none"
       role="img"
-      aria-label="Grafik evaluasi game"
+      aria-label={tr('Grafik evaluasi game')}
       className={`${surface} block h-24 w-full cursor-pointer overflow-hidden`}
       onClick={onClick}
     >

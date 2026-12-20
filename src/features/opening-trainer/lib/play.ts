@@ -2,10 +2,11 @@ import { Chess, type Square } from 'chess.js'
 import { LABEL_META, moveLoss } from '@/features/game-review'
 import type { Color, MoveEval, MoveLabel } from '@/shared/types/chess'
 import { parseUci } from './trainer'
+import { type Msg } from '@/shared/i18n'
 
 export type Level = 'mudah' | 'sedang' | 'kuat'
 export const LEVEL_ORDER: Level[] = ['mudah', 'sedang', 'kuat']
-export const LEVEL_NAMES: Record<Level, string> = { mudah: 'Mudah', sedang: 'Sedang', kuat: 'Kuat' }
+export const LEVEL_NAMES: Record<Level, Msg> = { mudah: 'Mudah', sedang: 'Sedang', kuat: 'Kuat' }
 /** maxLoss dalam poin persen peluang menang. */
 export const LEVELS: Record<Level, { pickSecond: number; maxLoss: number }> = {
   kuat: { pickSecond: 0, maxLoss: 0 },

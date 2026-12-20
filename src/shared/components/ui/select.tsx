@@ -13,6 +13,7 @@ type Props<K extends string> = {
   id?: string
   className?: string
   'aria-label'?: string
+  'aria-labelledby'?: string
 }
 
 const scrollBtn = 'flex h-6 items-center justify-center text-soft-ink'

@@ -1,6 +1,7 @@
 import type { PositionEval } from '@/shared/types/chess'
 import { abortError, EngineError, type AnalyzeOptions, type Engine } from './engine'
 import { parseInfo, sideToMove, type ParsedInfo } from './uci'
+import { tr } from '@/shared/i18n'
 
 /** Bagian dari Worker yang dipakai. Worker asli memenuhi bentuk ini (lewat cast). */
 export interface WorkerLike {
@@ -39,7 +40,7 @@ export function createStockfish({ createWorker, hashMb, timeoutMs = 60_000 }: St
   /** Tunggu baris yang memenuhi `done`, atau gagal bila timeout / kill. */
   function waitFor(done: (line: string) => boolean, label: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => kill(new EngineError(`Engine tidak menjawab (${label})`)), timeoutMs)
+      const timer = setTimeout(() => kill(new EngineError(tr('Engine tidak menjawab ({label})', { label }))), timeoutMs)
       rejectCurrent = (e) => {
         clearTimeout(timer)
         reject(e)
@@ -60,7 +61,7 @@ export function createStockfish({ createWorker, hashMb, timeoutMs = 60_000 }: St
       const w = createWorker()
       worker = w
       w.onmessage = (e) => listener?.(String(e.data))
-      w.onerror = () => kill(new EngineError('Engine gagal dimuat'))
+      w.onerror = () => kill(new EngineError(tr('Engine gagal dimuat')))
       const uciok = waitFor((l) => l === 'uciok', 'uci')
       w.postMessage('uci')
       await uciok
@@ -79,7 +80,7 @@ export function createStockfish({ createWorker, hashMb, timeoutMs = 60_000 }: St
   }
 
   async function run(opts: AnalyzeOptions, myGeneration: number): Promise<PositionEval> {
-    if (/[\r\n]/.test(opts.fen)) throw new EngineError('FEN tidak valid')
+    if (/[\r\n]/.test(opts.fen)) throw new EngineError(tr('FEN tidak valid'))
     if (myGeneration !== generation) throw abortError()
     const w = await start()
     if (myGeneration !== generation) throw abortError()
@@ -96,7 +97,7 @@ export function createStockfish({ createWorker, hashMb, timeoutMs = 60_000 }: St
     w.postMessage(`go depth ${opts.depth}`)
     await finished
     const sorted = [...lines.values()].sort((a, b) => a.multipv - b.multipv)
-    if (sorted.length === 0) throw new EngineError('Engine tidak mengembalikan evaluasi')
+    if (sorted.length === 0) throw new EngineError(tr('Engine tidak mengembalikan evaluasi'))
     return { fen: opts.fen, lines: sorted.map((l) => ({ eval: l.eval, pv: l.pv })) }
   }
 

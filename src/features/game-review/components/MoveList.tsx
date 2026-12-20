@@ -3,6 +3,7 @@ import type { AnalyzedMove } from '@/shared/types/chess'
 import { LabelBadge } from './LabelBadge'
 import { cn } from '@/shared/lib/utils'
 import { moveBtn, surface } from '@/shared/lib/ui'
+import { tr } from '@/shared/i18n'
 
 type Props = { moves: AnalyzedMove[]; ply: number; onSelect: (ply: number) => void; className?: string; variation?: { base: number; moves: { san: string }[]; vply: number; onSelect: (vply: number) => void } }
 
@@ -40,7 +41,7 @@ export function MoveList({ moves, ply, onSelect, className = 'max-h-88', variati
             </button>
           ))}
           {variation && r === Math.floor(variation.base / 2) && (
-            <ol className="col-span-2 col-start-2 flex flex-wrap items-center gap-1 border-l-2 border-line pl-2 font-mono" aria-label="Variasi">
+            <ol className="col-span-2 col-start-2 flex flex-wrap items-center gap-1 border-l-2 border-line pl-2 font-mono" aria-label={tr('Variasi')}>
               {variation.moves.map((m, i) => {
                 const n = variation.base + i
                 return (

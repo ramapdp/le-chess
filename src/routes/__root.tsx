@@ -2,10 +2,11 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import { useEffect } from 'react'
+import { Fragment, useEffect } from 'react'
 import { applySettings, loadSettings } from '@/shared/lib/settings'
 import { SiteHeader } from '@/shared/components/SiteHeader'
 import appCss from '../styles.css?url'
+import { useLang } from '@/shared/i18n'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -34,15 +35,19 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(() => applySettings(loadSettings()), [])
+  const lang = useLang()
 
   return (
-    <html lang="id">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
-      <body className="pb-[calc(80px+env(safe-area-inset-bottom))] text-ink desk:pb-0 desk:ml-[160px]">
-        <SiteHeader />
-        {children}
+      <body className="pb-[calc(80px+env(safe-area-inset-bottom))] text-ink desk:pb-0 desk:ml-[180px]">
+        {/* key: teks dibaca saat render, jadi ganti bahasa memasang ulang halaman. */}
+        <Fragment key={lang}>
+          <SiteHeader />
+          {children}
+        </Fragment>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { explainOfMove, kindOfMove, moveLoss, type Kind, type SavedGame } from '@/features/game-review'
 import type { Color } from '@/shared/types/chess'
+import { inIndonesian } from '@/shared/i18n'
 
 /** `line` = solusi dalam UCI, langkah pertama milik pemecah; selalu berjumlah ganjil (berakhir di langkah pemecah). */
 export type Puzzle = {
@@ -54,7 +55,7 @@ export function puzzlesFrom(games: SavedGame[]): Puzzle[] {
       seen.add(fen)
       out.push({
         id: `${g.id}:${m.ply}`, fen, line, color, source: 'game', san: m.san, gameId: g.id, ply: m.ply,
-        rating: puzzleRating(moveLoss(top.eval, m.eval, color)), kind: kindOfMove(g.result, m), explain: explainOfMove(g.result, m),
+        rating: puzzleRating(moveLoss(top.eval, m.eval, color)), kind: kindOfMove(g.result, m), explain: inIndonesian(() => explainOfMove(g.result, m)),
       })
     }
   }

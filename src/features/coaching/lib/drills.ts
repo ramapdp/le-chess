@@ -1,14 +1,15 @@
 import type { Color } from '@/shared/types/chess'
+import { type Msg } from '@/shared/i18n'
 
 export type DrillKind = 'middle' | 'end'
 export type Drill = {
   id: string
   kind: DrillKind
-  title: string
+  title: Msg
   /** Sasaran yang tampil terus selama bermain. */
-  goal: string
+  goal: Msg
   /** Gagasan utama posisi, tampil sebelum mulai. */
-  tip: string
+  tip: Msg
   fen: string
   /** Sisi pengguna; selalu sisi yang berjalan di `fen`. */
   color: Color

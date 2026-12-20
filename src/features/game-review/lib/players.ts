@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js'
 import { USER_KEYS } from './importTypes'
+import { tr } from '@/shared/i18n'
 
 export type PlayerInfo = {
   white: string
@@ -37,7 +38,7 @@ export function parsePlayers(pgn: string, usernames: string[] = []): PlayerInfo 
     black,
     whiteElo: elo(h.WhiteElo),
     blackElo: elo(h.BlackElo),
-    timeControl: tc ? `${base % 60 === 0 ? base / 60 : `${base} dtk`}${tc[2] ? `+${tc[2]}` : ''}` : null,
+    timeControl: tc ? `${base % 60 === 0 ? base / 60 : tr('{n} dtk', { n: base })}${tc[2] ? `+${tc[2]}` : ''}` : null,
     increment: tc?.[2] ? Number(tc[2]) : 0,
     clocks: [...pgn.matchAll(/\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/g)].map((m) => +m[1] * 3600 + +m[2] * 60 + +m[3]),
     mine: names.includes(white.toLowerCase()) ? 'white' : names.includes(black.toLowerCase()) ? 'black' : null,

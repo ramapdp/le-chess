@@ -9,6 +9,7 @@ import {
   allSounds, BACKGROUNDS, DEFAULTS, loadSettings, PIECES, PIECES_3D, PLAIN_BOARDS, saveSettings, SOUND_EVENTS, SOUNDS, TEXTURED_BOARDS,
   type Settings as Values, type SoundEvent, type SoundId,
 } from '@/shared/lib/settings'
+import { LANGS, tr, trValues } from '@/shared/i18n'
 
 /** Deretan pilihan bergambar, dipakai papan dan latar. `tile` mengatur ukuran dan bentuk kotaknya. */
 function Picker<K extends string>({ label, options, value, onChange, swatch, columns, tile }: {
@@ -71,39 +72,44 @@ export function Settings() {
 
   return (
     <main className={page}>
-      <h1>Pengaturan</h1>
+      <h1>{tr('Pengaturan')}</h1>
       <div className="grid gap-5 desk:grid-cols-[1fr_minmax(0,360px)] desk:items-start">
         <div className="grid gap-5">
+          <section className={panel} aria-labelledby="lang-title">
+            <h2 id="lang-title" className="text-xl font-black">{tr('Bahasa')}</h2>
+            <Select aria-labelledby="lang-title" options={LANGS} value={s.lang} onChange={(lang) => update({ lang })} />
+          </section>
+
           <section className={panel} aria-labelledby="look-title">
-            <h2 id="look-title" className="text-xl font-black">Tema</h2>
-            <Picker {...boardTiles} label="Papan polos" options={PLAIN_BOARDS} value={s.board} onChange={(board) => update({ board })} />
-            <Picker {...boardTiles} label="Papan bertekstur" options={TEXTURED_BOARDS} value={s.board} onChange={(board) => update({ board })} />
-            <Picker {...pieceTiles} label="Bidak" options={PIECES} value={s.pieces} onChange={(pieces) => update({ pieces })} />
-            <Picker {...backgroundTiles} label="Latar" options={BACKGROUNDS} value={s.background} onChange={(background) => update({ background })} />
+            <h2 id="look-title" className="text-xl font-black">{tr('Tema')}</h2>
+            <Picker {...boardTiles} label={tr('Papan polos')} options={trValues(PLAIN_BOARDS)} value={s.board} onChange={(board) => update({ board })} />
+            <Picker {...boardTiles} label={tr('Papan bertekstur')} options={trValues(TEXTURED_BOARDS)} value={s.board} onChange={(board) => update({ board })} />
+            <Picker {...pieceTiles} label={tr('Bidak')} options={trValues(PIECES)} value={s.pieces} onChange={(pieces) => update({ pieces })} />
+            <Picker {...backgroundTiles} label={tr('Latar')} options={trValues(BACKGROUNDS)} value={s.background} onChange={(background) => update({ background })} />
           </section>
 
           <section className={panel} aria-labelledby="sound-title">
-            <h2 id="sound-title" className="text-xl font-black">Suara</h2>
+            <h2 id="sound-title" className="text-xl font-black">{tr('Suara')}</h2>
             <div className="grid grid-cols-[8rem_1fr] items-center gap-2">
-              <label htmlFor="sound-preset">Paket</label>
-              <Select id="sound-preset" options={SOUNDS} value={preset} placeholder="Campuran" onChange={(id) => update({ sounds: allSounds(id) })} />
+              <label htmlFor="sound-preset">{tr('Paket')}</label>
+              <Select id="sound-preset" options={trValues(SOUNDS)} value={preset} placeholder={tr('Campuran')} onChange={(id) => update({ sounds: allSounds(id) })} />
             </div>
             <label className="grid grid-cols-[8rem_1fr] items-center gap-2">
-              Volume
+              {tr('Volume')}
               <input type="range" className="accent-accent" min={0} max={100} step={5} value={Math.round(s.volume * 100)}
                 onChange={(e) => update({ volume: Number(e.target.value) / 100 })} />
             </label>
             {(Object.keys(SOUND_EVENTS) as SoundEvent[]).map((event) => (
               <div key={event} className="grid grid-cols-[8rem_1fr_auto] items-center gap-2">
-                <label htmlFor={`sound-${event}`}>{SOUND_EVENTS[event]}</label>
-                <Select id={`sound-${event}`} options={SOUNDS} value={s.sounds[event]} onChange={(id) => setSound(event, id)} />
-                <Button type="button" variant="outline" size="icon" aria-label={`Dengarkan ${SOUND_EVENTS[event]}`} disabled={s.sounds[event] === 'senyap' || s.volume === 0} onClick={() => playSound(event)}>▶</Button>
+                <label htmlFor={`sound-${event}`}>{tr(SOUND_EVENTS[event])}</label>
+                <Select id={`sound-${event}`} options={trValues(SOUNDS)} value={s.sounds[event]} onChange={(id) => setSound(event, id)} />
+                <Button type="button" variant="outline" size="icon" aria-label={tr('Dengarkan {name}', { name: tr(SOUND_EVENTS[event]) })} disabled={s.sounds[event] === 'senyap' || s.volume === 0} onClick={() => playSound(event)}>▶</Button>
               </div>
             ))}
           </section>
         </div>
 
-        <figure className="m-0 max-desk:order-first desk:sticky desk:top-4" aria-label="Pratinjau papan">
+        <figure className="m-0 max-desk:order-first desk:sticky desk:top-4" aria-label={tr('Pratinjau papan')}>
           <Board fen={PREVIEW} lastMove="f1b5" />
         </figure>
       </div>

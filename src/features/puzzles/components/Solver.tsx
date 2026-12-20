@@ -1,4 +1,5 @@
 import { createElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { retranslate } from '@/features/game-review'
 import { Link } from '@tanstack/react-router'
 import { Chess } from 'chess.js'
 import type { Key } from 'chessground/types'
@@ -9,12 +10,14 @@ import { cn } from '@/shared/lib/utils'
 import { boardCol, fullGrid, panel, row, stack, surface } from '@/shared/lib/ui'
 import type { Puzzle } from '../lib/puzzles'
 import { THEME_LABELS } from '../lib/lichess'
+import { tr } from '@/shared/i18n'
 
 const REPLY_MS = 500
 const AUTO_NEXT_MS = 450
 const WRONG_MS = 700 // lama langkah salah terlihat sebelum bidak meluncur kembali
 const PROMO = ['q', 'r', 'b', 'n'] as const
 const GLYPH = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }
+const PIECE_NAME = { q: 'Ratu', r: 'Benteng', b: 'Gajah', n: 'Kuda' } as const
 
 type Status = 'solving' | 'wrong' | 'solved' | 'shown'
 
@@ -31,7 +34,7 @@ type Props = {
 }
 
 /** Satu puzzle: papan + panel. Pasang dengan `key={puzzle.id}` supaya keadaannya bersih tiap puzzle. */
-export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle berikutnya', top }: Props) {
+export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzle berikutnya'), top }: Props) {
   const [step, setStep] = useState(0) // langkah dalam `line` yang sudah dimainkan
   const [status, setStatus] = useState<Status>('solving')
   const [hinted, setHinted] = useState(false)
@@ -110,13 +113,13 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
     if (auto) setRev((r) => r + 1)
   }
 
-  const side = p.color === 'w' ? 'Putih' : 'Hitam'
+  const side = p.color === 'w' ? tr('Putih') : tr('Hitam')
   const expected = p.line[step]
   const banner =
-    status === 'solved' ? { bg: 'bg-soft', title: 'Puzzle selesai!', sub: spoiled ? 'Kali ini tanpa poin rating.' : 'Rating naik, lanjut ke berikutnya.' }
-    : status === 'wrong' ? { bg: 'bg-danger', title: 'Bukan itu', sub: auto ? 'Satu nyawa hilang.' : 'Coba langkah lain.' }
-    : status === 'shown' ? { bg: 'bg-mark', title: 'Solusi ditampilkan', sub: 'Panah hijau menunjukkan langkahnya.' }
-    : { bg: 'bg-white', title: 'Giliranmu', sub: `Cari langkah terbaik untuk ${side}.` }
+    status === 'solved' ? { bg: 'bg-soft', title: tr('Puzzle selesai!'), sub: spoiled ? tr('Kali ini tanpa poin rating.') : tr('Rating naik, lanjut ke berikutnya.') }
+    : status === 'wrong' ? { bg: 'bg-danger', title: tr('Bukan itu'), sub: auto ? tr('Satu nyawa hilang.') : tr('Coba langkah lain.') }
+    : status === 'shown' ? { bg: 'bg-mark', title: tr('Solusi ditampilkan'), sub: tr('Panah hijau menunjukkan langkahnya.') }
+    : { bg: 'bg-white', title: tr('Giliranmu'), sub: tr('Cari langkah terbaik untuk {side}.', { side }) }
 
   return (
     <section className={fullGrid} aria-label="Puzzle">
@@ -134,9 +137,9 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
           resetKey={rev}
         />
         {promo && (
-          <div className="promo-pick cg-wrap" role="dialog" aria-label="Pilih bidak promosi" onClick={() => { setPromo(null); setRev((r) => r + 1) }}>
+          <div className="promo-pick cg-wrap" role="dialog" aria-label={tr('Pilih bidak promosi')} onClick={() => { setPromo(null); setRev((r) => r + 1) }}>
             {PROMO.map((t) => (
-              <button key={t} type="button" aria-label={GLYPH[t]} onClick={(e) => { e.stopPropagation(); onMove(promo + t) }}>
+              <button key={t} type="button" aria-label={tr(PIECE_NAME[t])} onClick={(e) => { e.stopPropagation(); onMove(promo + t) }}>
                 {createElement('piece', { className: `${GLYPH[t]} ${p.color === 'w' ? 'white' : 'black'}` })}
               </button>
             ))}
@@ -152,20 +155,20 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
         </div>
         <div className={panel}>
           <p className="text-[.9rem]">
-            Tingkat {p.rating}
-            {p.themes && p.themes.length > 0 && <> · {p.themes.map((t) => THEME_LABELS[t] ?? t).join(', ')}</>}
-            {p.source === 'game' && <><br />Di game aslinya kamu bermain <strong>{p.san}</strong> (langkah {Math.ceil((p.ply ?? 1) / 2)}).</>}
+            {tr('Tingkat {n}', { n: p.rating })}
+            {p.themes && p.themes.length > 0 && <> · {p.themes.map((t) => (THEME_LABELS[t] ? tr(THEME_LABELS[t]) : t)).join(', ')}</>}
+            {p.source === 'game' && <><br />{tr('Di game aslinya kamu bermain')} <strong>{p.san}</strong> {tr('(langkah {n}).', { n: Math.ceil((p.ply ?? 1) / 2) })}</>}
           </p>
-          {!auto && (status === 'solved' || status === 'shown') && p.explain && <p className="text-[.9rem]">{p.explain}</p>}
+          {!auto && (status === 'solved' || status === 'shown') && p.explain && <p className="text-[.9rem]">{retranslate(p.explain)}</p>}
           {auto ? null : status === 'solved' || status === 'shown' ? (
             <div className={row}>
               <Button onClick={onNext}>{nextLabel}</Button>
-              {p.gameId && <Button asChild variant="outline"><Link to="/review" search={{ game: p.gameId }}>Lihat di review</Link></Button>}
+              {p.gameId && <Button asChild variant="outline"><Link to="/review" search={{ game: p.gameId }}>{tr('Lihat di review')}</Link></Button>}
             </div>
           ) : (
             <div className={row}>
-                            <Button variant="outline" disabled={replaying} onClick={() => { setHinted(true); spoil() }}>Petunjuk</Button>
-              <Button variant="outline" disabled={replaying} onClick={() => { spoil(); setStatus('shown'); setHinted(false) }}>Solusi</Button>
+                            <Button variant="outline" disabled={replaying} onClick={() => { setHinted(true); spoil() }}>{tr('Petunjuk')}</Button>
+              <Button variant="outline" disabled={replaying} onClick={() => { spoil(); setStatus('shown'); setHinted(false) }}>{tr('Solusi')}</Button>
             </div>
           )}
         </div>

@@ -3,12 +3,13 @@ import type { AnalyzedMove, Color, MoveLabel, PositionEval } from '@/shared/type
 import { formatEval } from './labelMeta'
 import type { ReviewResult } from './review'
 import { materialBalance } from './sacrifice'
+import { tr, trAny, type Msg } from '@/shared/i18n'
 
 const BAD: MoveLabel[] = ['inaccuracy', 'mistake', 'miss', 'blunder']
-const NAME: Record<string, string> = { p: 'pion', n: 'kuda', b: 'gajah', r: 'benteng', q: 'ratu' }
+const NAME: Record<string, Msg> = { p: 'pion', n: 'kuda', b: 'gajah', r: 'benteng', q: 'ratu' }
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }
 
-const OPENING: Partial<Record<MoveLabel, string>> = {
+const OPENING: Partial<Record<MoveLabel, Msg>> = {
   book: 'Langkah teori pembukaan.',
   brilliant: 'Brilliant: pengorbanan material yang tetap membuat posisimu unggul.',
   great: 'Great: langkah terbaik, dan alternatifnya jauh lebih buruk.',
@@ -49,7 +50,8 @@ export function hungPiece(after: PositionEval, fenBefore: string, color: Color):
  * ponytail: "menggantung" hanya melihat 2 ply pertama garis utama; add bila perlu deteksi taktik lain (garpu, tusukan).
  */
 export function explainMove(move: AnalyzedMove, fenBefore: string, before: PositionEval, after: PositionEval): string {
-  const out = [OPENING[move.label] ?? '']
+  const opening = OPENING[move.label]
+  const out: string[] = [opening ? tr(opening) : '']
   if (move.label === 'book') return out[0]
   const color = move.ply % 2 === 1 ? 'w' : 'b'
   const { mateBefore, mateAfter } = mateFacts(move.ply, before, after)
@@ -57,23 +59,49 @@ export function explainMove(move: AnalyzedMove, fenBefore: string, before: Posit
   const a = after.lines[0].eval
   const bad = BAD.includes(move.label)
 
-  if (mateBefore > 0 && mateAfter <= 0) out.push(`Melewatkan mat dalam ${mateBefore}.`)
-  else if (mateAfter < 0) out.push(`Memberi lawan mat dalam ${-mateAfter}.`)
-  else if (mateAfter > 0) out.push(`Mengarah ke mat dalam ${mateAfter}.`)
+  if (mateBefore > 0 && mateAfter <= 0) out.push(tr('Melewatkan mat dalam {n}.', { n: mateBefore }))
+  else if (mateAfter < 0) out.push(tr('Memberi lawan mat dalam {n}.', { n: -mateAfter }))
+  else if (mateAfter > 0) out.push(tr('Mengarah ke mat dalam {n}.', { n: mateAfter }))
 
   if (bad) {
     try {
       const hung = hungPiece(after, fenBefore, color)
-      if (hung) out.push(`Meninggalkan ${NAME[hung.captured!]} di ${hung.to} tanpa perlindungan memadai: lawan menangkapnya dengan ${hung.san}.`)
+      if (hung) out.push(tr('Meninggalkan {piece} di {sq} tanpa perlindungan memadai: lawan menangkapnya dengan {san}.', { piece: tr(NAME[hung.captured!]), sq: hung.to, san: hung.san }))
 
       const best = play(new Chess(fenBefore), move.best)
       if (move.uci !== move.best && best.captured && VALUE[best.captured] >= 3) {
-        out.push(`Melewatkan tangkapan ${NAME[best.captured]} dengan ${best.san}.`)
+        out.push(tr('Melewatkan tangkapan {piece} dengan {san}.', { piece: tr(NAME[best.captured]), san: best.san }))
       } else if (move.uci !== move.best) {
-        out.push(`Lebih baik: ${best.san}.`)
+        out.push(tr('Lebih baik: {san}.', { san: best.san }))
       }
     } catch { /* garis atau FEN tidak valid: lewati fakta taktis */ }
-    out.push(`Evaluasi ${formatEval(b)} → ${formatEval(a)}.`)
+    out.push(tr('Evaluasi {a} → {b}.', { a: formatEval(b), b: formatEval(a) }))
+  }
+  return out.join(' ')
+}
+
+const TEMPLATES: Msg[] = [
+  ...Object.values(OPENING),
+  'Melewatkan mat dalam {n}.', 'Memberi lawan mat dalam {n}.', 'Mengarah ke mat dalam {n}.',
+  'Meninggalkan {piece} di {sq} tanpa perlindungan memadai: lawan menangkapnya dengan {san}.',
+  'Melewatkan tangkapan {piece} dengan {san}.', 'Lebih baik: {san}.', 'Evaluasi {a} → {b}.',
+]
+const PATTERNS = TEMPLATES.map((key) => {
+  const parts = key.split(/\{(\w+)\}/) // genap: teks tetap, ganjil: nama parameter
+  const source = parts.map((p, i) => (i % 2 ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')
+  return { key, names: parts.filter((_, i) => i % 2), re: new RegExp(`^${source}(?= |$)`) }
+})
+
+/** Menerjemahkan penjelasan tersimpan (selalu Indonesia) ke bahasa aktif; kalimat yang tak dikenal dibiarkan utuh. */
+export function retranslate(text: string): string {
+  const out: string[] = []
+  let rest = text
+  while (rest) {
+    const hit = PATTERNS.map((p) => ({ ...p, m: p.re.exec(rest) })).find((p) => p.m)
+    if (!hit?.m) return text
+    const { m, key, names } = hit
+    out.push(tr(key, Object.fromEntries(names.map((n, i) => [n, trAny(m[i + 1])]))))
+    rest = rest.slice(m[0].length).trimStart()
   }
   return out.join(' ')
 }

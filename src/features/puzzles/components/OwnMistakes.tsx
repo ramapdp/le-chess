@@ -8,6 +8,7 @@ import { DAY_MS, dueCards, ensureDeck, grade, loadDeck, nextDue, saveDeck, toPuz
 import { applyResult, loadStats, saveStats, START_STATS } from '../lib/puzzles'
 import { Solver } from './Solver'
 import { StatsPanel } from './StatsPanel'
+import { tr } from '@/shared/i18n'
 
 /** Chip "Semua" + satu per kategori yang punya kartu, dengan jumlah kartu jatuh tempo. Memilih chip mengubah URL. */
 function KindChips({ deck, phase, kind }: { deck: Card[]; phase?: Phase; kind?: Kind }) {
@@ -15,13 +16,13 @@ function KindChips({ deck, phase, kind }: { deck: Card[]; phase?: Phase; kind?: 
   if (!kinds.length) return null
   const due = dueCards(deck, Date.now(), { phase })
   return (
-    <nav className={chips} aria-label="Kategori kesalahan">
+    <nav className={chips} aria-label={tr('Kategori kesalahan')}>
       <Button asChild variant={kind ? 'outline' : 'selected'} aria-current={kind ? undefined : 'true'}>
-        <Link to="/puzzle" search={{ mode: 'own', phase }}>Semua</Link>
+        <Link to="/puzzle" search={{ mode: 'own', phase }}>{tr('Semua')}</Link>
       </Button>
       {kinds.map((k) => (
         <Button key={k} asChild variant={kind === k ? 'selected' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
-          <Link to="/puzzle" search={{ mode: 'own', phase, kind: k }}>{KIND_LABEL[k]} · {due.filter((c) => c.kind === k).length}</Link>
+          <Link to="/puzzle" search={{ mode: 'own', phase, kind: k }}>{tr(KIND_LABEL[k])} · {due.filter((c) => c.kind === k).length}</Link>
         </Button>
       ))}
     </nav>
@@ -56,24 +57,24 @@ export function OwnMistakes({ phase, kind }: { phase?: Phase; kind?: Kind }) {
   if (!card) {
     const upcoming = nextDue(deck, Date.now())
     const days = upcoming === null ? null : Math.max(1, Math.ceil((upcoming - Date.now()) / DAY_MS))
-    const scope = `${phase ? ` di fase ${PHASE_LABEL[phase].toLowerCase()}` : ''}${kind ? ` kategori ${KIND_LABEL[kind].toLowerCase()}` : ''}`
+    const scope = [phase && tr('di fase {phase}', { phase: tr(PHASE_LABEL[phase]).toLowerCase() }), kind && tr('kategori {kind}', { kind: tr(KIND_LABEL[kind]).toLowerCase() })].filter(Boolean).join(' ')
     const title = deck.length === 0
-      ? 'Belum ada puzzle.'
+      ? tr('Belum ada puzzle.')
       : queue.length === 0
-        ? `Tidak ada puzzle jatuh tempo${scope}.`
-        : 'Semua puzzle hari ini selesai.'
+        ? tr('Tidak ada puzzle jatuh tempo {scope}.', { scope }).replace(' .', '.')
+        : tr('Semua puzzle hari ini selesai.')
     return (
       <>
         <KindChips deck={deck} phase={phase} kind={kind} />
         <div className={panel}>
           <p>
             <strong>{title}</strong>{' '}
-            {deck.length === 0 ? 'Puzzle dibuat dari langkah salah di game yang sudah kamu review.' : days ? `Berikutnya ${days} hari lagi.` : ''}
+            {deck.length === 0 ? tr('Puzzle dibuat dari langkah salah di game yang sudah kamu review.') : days ? tr('Berikutnya {n} hari lagi.', { n: days }) : ''}
           </p>
           <div className={row}>
-            <Button asChild><Link to="/review">Review game</Link></Button>
-            {phase && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', kind }}>Semua fase</Link></Button>}
-            {kind && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', phase }}>Semua kategori</Link></Button>}
+            <Button asChild><Link to="/review">{tr('Review game')}</Link></Button>
+            {phase && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', kind }}>{tr('Semua fase')}</Link></Button>}
+            {kind && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', phase }}>{tr('Semua kategori')}</Link></Button>}
           </div>
         </div>
       </>
@@ -101,12 +102,12 @@ export function OwnMistakes({ phase, kind }: { phase?: Phase; kind?: Kind }) {
         <>
           <KindChips deck={deck} phase={phase} kind={kind} />
           <StatsPanel stats={stats} />
-          <p>Puzzle {i + 1} dari {queue.length}{phase ? ` · ${PHASE_LABEL[phase]}` : ''}{kind ? ` · ${KIND_LABEL[kind]}` : ''}</p>
+          <p>{tr('Puzzle {i} dari {n}', { i: i + 1, n: queue.length })}{phase ? ` · ${tr(PHASE_LABEL[phase])}` : ''}{kind ? ` · ${tr(KIND_LABEL[kind])}` : ''}</p>
         </>
       }
       onScore={onScore}
       onNext={() => setI(i + 1)}
-      nextLabel={i + 1 < queue.length ? 'Puzzle berikutnya' : 'Selesai'}
+      nextLabel={i + 1 < queue.length ? tr('Puzzle berikutnya') : tr('Selesai')}
     />
   )
 }

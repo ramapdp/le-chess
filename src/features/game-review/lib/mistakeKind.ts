@@ -3,11 +3,12 @@ import type { AnalyzedMove, PositionEval } from '@/shared/types/chess'
 import { hungPiece, mateFacts, play } from './explain'
 import type { ReviewResult } from './review'
 import { materialBalance } from './sacrifice'
+import { type Msg } from '@/shared/i18n'
 
 export const KINDS = ['mat', 'promosi', 'garpu', 'tusukan', 'serangan-ganda', 'menggantung', 'peluang-material', 'tukar-rugi', 'posisi'] as const
 export type Kind = (typeof KINDS)[number]
 
-export const KIND_LABEL: Record<Kind, string> = {
+export const KIND_LABEL: Record<Kind, Msg> = {
   mat: 'Mat',
   promosi: 'Promosi',
   garpu: 'Garpu',

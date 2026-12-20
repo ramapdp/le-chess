@@ -3,6 +3,8 @@ import { coachActions, coachHead, coachText, coachPanel } from '@/shared/lib/ui'
 import { OpeningBadge } from '@/features/openings'
 import { Button } from '@/shared/components/ui/button'
 import type { MoveLabel, Opening } from '@/shared/types/chess'
+import { KnightLoader } from '@/shared/components/KnightLoader'
+import { tr } from '@/shared/i18n'
 
 type Props = {
   opening: Opening | null
@@ -23,15 +25,16 @@ export function PlayPanel({ opening, goal, message, last, busy, canHint, canUndo
     <div className={coachPanel}>
       <div className={coachHead}>
         {opening && <OpeningBadge opening={opening} />}
-        <span className="font-mono">{busy ? 'Lawan berpikir…' : 'Giliranmu'}</span>
+        {busy && <KnightLoader />}
+        <span className="font-mono">{busy ? tr('Lawan berpikir…') : tr('Giliranmu')}</span>
         {last && <LabelBadge label={last.label} />}
       </div>
-      {goal && <p className="font-extrabold">Sasaran: {goal}</p>}
+      {goal && <p className="font-extrabold">{tr('Sasaran: {goal}', { goal })}</p>}
       <p className={coachText} aria-live="polite" aria-busy={busy}>{message}</p>
       <div className={coachActions}>
-        <Button variant="outline" onClick={onHint} disabled={!canHint}>Petunjuk</Button>
-        <Button variant="outline" onClick={onUndo} disabled={!canUndo}>Ulangi langkah</Button>
-        <Button variant="secondary" onClick={onSurrender}>Menyerah</Button>
+        <Button variant="outline" onClick={onHint} disabled={!canHint}>{tr('Petunjuk')}</Button>
+        <Button variant="outline" onClick={onUndo} disabled={!canUndo}>{tr('Ulangi langkah')}</Button>
+        <Button variant="secondary" onClick={onSurrender}>{tr('Menyerah')}</Button>
       </div>
     </div>
   )
