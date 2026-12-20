@@ -43,13 +43,16 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
   const [mark, setMark] = useState<{ square: string; ok: boolean } | null>(null)
   const [promo, setPromo] = useState<string | null>(null) // langkah pion menunggu pilihan bidak
   const scored = useRef(false)
+  /** Mat lain di luar solusi yang juga diterima; menggantikan langkah solusi terakhir di papan. */
+  const [altMate, setAltMate] = useState<string | null>(null)
+  const played = useMemo(() => (altMate ? [...p.line.slice(0, step - 1), altMate] : p.line.slice(0, step)), [p, step, altMate])
 
   const replaying = status === 'solving' && step % 2 === 1 // giliran balasan otomatis lawan
   const fen = useMemo(() => {
     const c = new Chess(p.fen)
-    for (const u of p.line.slice(0, step)) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })
+    for (const u of played) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })
     return c.fen()
-  }, [p, step])
+  }, [p, played])
 
   useEffect(() => {
     if (!replaying) return
@@ -104,7 +107,8 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
         setStatus('solved')
         score(!spoiled)
       }
-      if (!mate) setStep(step + 1) // efek `replaying` memainkan balasan lawan
+      if (mate && uci !== p.line[step]) setAltMate(uci)
+      setStep(step + 1) // bila belum selesai, efek `replaying` memainkan balasan lawan
       return
     }
     setStatus('wrong')
@@ -116,23 +120,24 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
   const side = p.color === 'w' ? tr('Putih') : tr('Hitam')
   const expected = p.line[step]
   const banner =
-    status === 'solved' ? { bg: 'bg-soft', title: tr('Puzzle selesai!'), sub: spoiled ? tr('Kali ini tanpa poin rating.') : tr('Rating naik, lanjut ke berikutnya.') }
+    status === 'solved' ? { bg: 'bg-soft', title: new Chess(fen).isCheckmate() ? tr('Skakmat!') : tr('Puzzle selesai!'), sub: spoiled ? tr('Kali ini tanpa poin rating.') : tr('Rating naik, lanjut ke berikutnya.') }
     : status === 'wrong' ? { bg: 'bg-danger', title: tr('Bukan itu'), sub: auto ? tr('Satu nyawa hilang.') : tr('Coba langkah lain.') }
     : status === 'shown' ? { bg: 'bg-mark', title: tr('Solusi ditampilkan'), sub: tr('Panah hijau menunjukkan langkahnya.') }
     : { bg: 'bg-white', title: tr('Giliranmu'), sub: tr('Cari langkah terbaik untuk {side}.', { side }) }
 
   return (
     <section className={fullGrid} aria-label="Puzzle">
-      <div className={cn(boardCol, '[--board-off:10rem]')}>
+      {/* 14rem = mode + tema di atas papan (±200px) plus sedikit sisa di bawah, supaya papan muat tanpa menggulir. */}
+      <div className={cn(boardCol, '[--board-off:14rem]')}>
         <div className="relative">
         <Board
           mark={mark ?? undefined}
           fen={fen}
           orientation={p.color === 'w' ? 'white' : 'black'}
-          lastMove={step > 0 ? p.line[step - 1] : p.lastMove}
+          lastMove={played.at(-1) ?? p.lastMove}
           check={new Chess(fen).inCheck()}
           interactive={{ dests, onMove }}
-          highlight={hinted && status === 'solving' ? expected?.slice(0, 2) : undefined}
+          highlight={hinted && !replaying && (status === 'solving' || status === 'wrong') ? expected?.slice(0, 2) : undefined}
           bestMove={status === 'shown' ? expected : undefined}
           resetKey={rev}
         />

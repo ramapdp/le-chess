@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { ChevronRight, Download, Upload } from 'lucide-react'
 import { browserStorage, KIND_LABEL, listGames } from '@/features/game-review'
 import { loadEcoLines, type EcoLine } from '@/features/opening-trainer'
 import { Button } from '@/shared/components/ui/button'
-import { errorBox, field, page, panel, row } from '@/shared/lib/ui'
+import { card, errorBox, page, panel, row, surface } from '@/shared/lib/ui'
+import { cn } from '@/shared/lib/utils'
 import { PHASE_LABEL } from '@/shared/lib/phase'
 import { exportBackup, importBackup } from '../lib/backup'
 import { ensureDigests, loadDigests, makeDigest } from '../lib/digest'
@@ -57,6 +59,57 @@ function Item({ w, lines }: { w: Weakness; lines: EcoLine[] | null }) {
   )
 }
 
+/** Satu halaman sempit: daftar dan batang tetap mudah dipindai di layar lebar. */
+const shell = cn(page, 'max-w-[760px]')
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex flex-col-reverse gap-1 px-2 py-3 text-center">
+      <dt className="text-xs leading-tight font-bold opacity-75">{label}</dt>
+      <dd className="m-0 text-[length:clamp(1.6rem,6vw,2.4rem)] leading-none font-black tracking-[-.04em]">{value}</dd>
+    </div>
+  )
+}
+
+/** Kesalahan per jenis: batang dibandingkan jenis terbanyak; baris yang ada isinya membuka latihannya. */
+function Kinds({ kinds }: { kinds: Report['kinds'] }) {
+  const sorted = [...kinds].sort((a, b) => b.count - a.count)
+  const max = Math.max(1, sorted[0]?.count ?? 0)
+  const line = 'grid grid-cols-[1fr_auto_1.25rem] items-center gap-x-3 gap-y-1.5 px-4 py-3'
+  return (
+    <section className={card} aria-labelledby="kinds-title">
+      <header className="grid gap-1 px-4 pt-4 pb-2">
+        <h2 id="kinds-title" className="text-xl font-black tracking-[-.02em]">{tr('Rincian kategori')}</h2>
+        <p className="text-[.9rem] font-medium">{tr('Pilih jenis kesalahan untuk melatihnya.')}</p>
+      </header>
+      <ul>
+        {sorted.map((s) => {
+          const body = (
+            <>
+              <strong>{tr(KIND_LABEL[s.kind])}</strong>
+              <span className="text-right text-[.85rem] font-medium tabular-nums">
+                <b className="mr-2 text-lg font-black">{s.count}</b>
+                {tr('{rate} dari langkahmu', { rate: pct1(s.rate) })}
+              </span>
+              {s.count > 0 ? <ChevronRight size={20} strokeWidth={2.5} aria-hidden="true" /> : <span />}
+              <span className="col-span-3 h-2.5 overflow-hidden rounded-full bg-side" aria-hidden="true">
+                <span className="block h-full rounded-full bg-accent" style={{ width: `${(s.count / max) * 100}%` }} />
+              </span>
+            </>
+          )
+          return (
+            <li key={s.kind} className="border-t-2 border-line">
+              {s.count > 0
+                ? <Link to="/puzzle" search={{ mode: 'own', kind: s.kind }} className={`${line} text-ink hover:bg-soft focus-visible:-outline-offset-4`}>{body}</Link>
+                : <div className={`${line} opacity-55`}>{body}</div>}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export function Laporan() {
   const [data, setData] = useState<{ report: Report; skipped: number; saved: number } | null>(null)
   const [lines, setLines] = useState<EcoLine[] | null>(null)
@@ -105,18 +158,24 @@ export function Laporan() {
     if (r.ok) refresh()
   }
 
-  if (!data) return <main className={page}><h1>{tr('Laporan')}</h1></main>
+  if (!data) return <main className={shell}><h1>{tr('Laporan')}</h1></main>
   const { report, skipped, saved } = data
 
+  const stats = [
+    { value: String(report.games), label: tr('Game dihitung') },
+    ...(report.accuracy !== null ? [{ value: `${Math.round(report.accuracy)}%`, label: tr('Akurasi rata-rata') }] : []),
+    ...(report.trend !== null ? [{ value: `${report.trend >= 0 ? '+' : ''}${report.trend.toFixed(1)}`, label: tr('Dibanding 10 game sebelumnya') }] : []),
+  ]
+
   return (
-    <main className={page}>
+    <main className={shell}>
       <h1>{tr('Laporan')}</h1>
-      <p>
-        {tr('{n} game dihitung', { n: report.games })}
-        {report.accuracy !== null ? tr(', akurasi rata-rata {n}%', { n: Math.round(report.accuracy) }) : ''}
-        {report.trend !== null ? ` ${tr('({n} dibanding 10 game sebelumnya)', { n: `${report.trend >= 0 ? '+' : ''}${report.trend.toFixed(1)}` })}` : ''}.
-        {skipped > 0 ? ` ${tr('{skipped} dari {saved} game tersimpan tidak dihitung: username tidak cocok atau game belum selesai.', { skipped, saved })}` : ''}
-      </p>
+      <div className="grid gap-2">
+        <dl className={cn(surface, 'm-0 grid auto-cols-fr grid-flow-col divide-x-2 divide-line bg-white')}>
+          {stats.map((s) => <Stat key={s.label} {...s} />)}
+        </dl>
+        {skipped > 0 && <p className="text-[.85rem] font-medium">{tr('{skipped} dari {saved} game tersimpan tidak dihitung: username tidak cocok atau game belum selesai.', { skipped, saved })}</p>}
+      </div>
 
       {report.need > 0 ? (
         <div className={panel}>
@@ -144,28 +203,24 @@ export function Laporan() {
         </section>
       )}
 
-      {report.kinds.length > 0 && (
-        <details className={panel}>
-          <summary>{tr('Rincian kategori')}</summary>
-          <ul>
-            {report.kinds.map((s) => (
-              <li key={s.kind}>{tr(KIND_LABEL[s.kind])}: {tr('{count} kesalahan ({rate} dari langkahmu)', { count: s.count, rate: pct1(s.rate) })}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {report.kinds.length > 0 && <Kinds kinds={report.kinds} />}
 
-      <div className={panel}>
-        <p><strong>{tr('Cadangan')}</strong>: {tr('data disimpan di browser ini. Unduh cadangan sebelum membersihkan browser, atau untuk pindah perangkat.')}</p>
-        <div className={row}>
-          <Button variant="outline" onClick={download}>{tr('Ekspor JSON')}</Button>
-          <label className={row}>
-            <span>{tr('Impor JSON')}</span>
-            <input className={field} type="file" accept="application/json,.json" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
-          </label>
+      <section className="mt-4 grid gap-3 border-t-2 border-line pt-4" aria-labelledby="backup-title">
+        <div className="grid gap-1">
+          <h2 id="backup-title" className="text-base font-black">{tr('Cadangan')}</h2>
+          <p className="text-[.85rem] font-medium">{tr('Data disimpan di browser ini. Unduh cadangan sebelum membersihkan browser, atau untuk pindah perangkat.')}</p>
         </div>
-        {note && <p role={note.error ? 'alert' : 'status'} className={note.error ? errorBox : undefined}>{note.text}</p>}
-      </div>
+        <div className={row}>
+          <Button variant="outline" onClick={download}><Download aria-hidden="true" />{tr('Ekspor JSON')}</Button>
+          <Button variant="outline" asChild>
+            <label className={cn('cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent')}>
+              <Upload aria-hidden="true" />{tr('Impor JSON')}
+              <input className="sr-only" type="file" accept="application/json,.json" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+          </Button>
+        </div>
+        {note && <p role={note.error ? 'alert' : 'status'} className={note.error ? errorBox : 'font-bold'}>{note.text}</p>}
+      </section>
     </main>
   )
 }

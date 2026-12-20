@@ -38,3 +38,16 @@ test('puzzlesFrom mengisi kind lewat klasifikator; posisi bila data tak mendukun
   expect(puzzlesFrom([g])[0].kind).toBe('posisi')
   expect(puzzlesFrom([g])[0].explain).toContain('Blunder')
 })
+
+test('hanya kesalahan sisimu; game tanpa namamu dilewati; tanpa username kedua sisi', () => {
+  const black = start.replace(' w ', ' b ')
+  const g = { id: 'g', summary: { white: 'Aku', black: 'Lawan' }, result: {
+    fens: [start, black],
+    evals: [ev(['e2e4']), { fen: black, lines: [{ eval: { cp: 0 }, pv: ['e7e5'] }] }],
+    moves: [mv(1, 'blunder', 'a2a3', 'e2e4'), mv(2, 'blunder', 'a7a6', 'e7e5')],
+  } } as unknown as SavedGame
+  expect(puzzlesFrom([g], ['aku']).map((p) => p.color)).toEqual(['w'])
+  expect(puzzlesFrom([g], ['lawan']).map((p) => p.color)).toEqual(['b'])
+  expect(puzzlesFrom([g], ['orang lain'])).toEqual([])
+  expect(puzzlesFrom([g])).toHaveLength(2)
+})

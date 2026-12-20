@@ -7,11 +7,12 @@ import { Board } from '@/shared/components/board/Board'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 import { card, errorBox, field, fullPage, panel, progressBar, row } from '@/shared/lib/ui'
+import { loadEco, type Eco } from '@/features/openings'
 import { useGameReview } from '../hooks/useGameReview'
 import { browserStorage, getGame, type SavedGame } from '../lib/history'
 import { defaultDepth, clampDepth, CONFIG } from '../lib/config'
 import { clockAt, fmtClock, parsePlayers, savedUsernames, type PlayerInfo } from '../lib/players'
-import { playMove, rateVariationMove, terminalEval, uciToSan, type VarMove } from '../lib/variation'
+import { playMove, rateVariation, terminalEval, uciToSan, type VarMove } from '../lib/variation'
 import { explainMove } from '../lib/explain'
 import { formatEval, labelBadgeSvg } from '../lib/labelMeta'
 import { PENDING_PGN_KEY } from '../lib/sample'
@@ -36,6 +37,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
   const [varEvals, setVarEvals] = useState<Record<string, PositionEval>>({})
   const [varError, setVarError] = useState(false)
   const [resetKey, setResetKey] = useState(0)
+  const [eco, setEco] = useState<Eco | null>(null)
   const [missing, setMissing] = useState(false)
   const navigate = useNavigate()
   const { state, start, cancel, show, analyze } = useGameReview(onSaved)
@@ -45,6 +47,9 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
   // Depth bawaan bergantung perangkat; dibaca setelah mount agar HTML awal sama di semua perangkat.
   useEffect(() => setDepth(defaultDepth(window.matchMedia('(pointer: coarse)').matches)), [])
   useEffect(() => { setPly(0); setVariation(null); setVply(0); setVarEvals({}) }, [result])
+
+  // Data bukaan untuk label Book di variasi; gagal dimuat berarti tanpa label Book.
+  useEffect(() => { loadEco().then(setEco, () => {}) }, [])
 
   // PGN dari halaman lain (mis. ringkasan Latihan): diisi sekali ke kolom, tidak dianalisis otomatis.
   useEffect(() => {
@@ -111,12 +116,13 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
   const lastMove = variation ? (vply > 0 ? variation.moves[vply - 1] : result && variation.base > 0 ? result.moves[variation.base - 1] : null) : mainMove
   const san = lastMove?.san
   const bestUci = curEval?.lines[0].pv[0]
-  // Penilaian langkah variasi yang sedang tampil (butuh evaluasi sebelum dan sesudahnya).
-  const varRating = useMemo(() => {
-    if (!result || !variation || vply === 0 || !curEval) return null
-    const before = vply === 1 ? result.evals[variation.base] : varEvals[variation.fens[vply - 1]]
-    return before ? rateVariationMove(variation.fens[vply - 1], variation.moves[vply - 1], variation.base + vply, before, curEval) : null
-  }, [result, variation, vply, curEval, varEvals])
+  // Penilaian langkah-langkah variasi (dipakai kartu, papan, dan daftar langkah).
+  const varRatings = useMemo(
+    () => (result && variation ? rateVariation(variation, result, varEvals, eco?.isBookPosition ?? (() => false)) : []),
+    [result, variation, varEvals, eco],
+  )
+  const varRating = vply > 0 ? varRatings[vply - 1] : null
+  const label = variation ? varRating?.label : mainMove?.label
   useEffect(() => setShowBest(false), [fen])
 
   // Analisis posisi variasi yang belum punya evaluasi.
@@ -127,7 +133,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
     let stale = false
     setVarError(false)
     analyze(fen, clampDepth(depth)).then(
-      (r) => { if (!stale) setVarEvals((m) => ({ ...m, [fen]: r })) },
+      (r) => setVarEvals((m) => ({ ...m, [fen]: r })),
       (e) => { if (!stale && (e as Error).name !== 'AbortError') setVarError(true) },
     )
     return () => { stale = true }
@@ -168,9 +174,12 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
         <textarea id="pgn" className={field} rows={6} maxLength={50_000} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder={tr('Tempel PGN di sini')} />
         <div className={row}>
           <label htmlFor="depth">{tr('Depth')}</label>
-          <input id="depth" className={cn(field, 'w-24')} type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
-          <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>{tr('Analisis')}</Button>
-          {running && <Button variant="outline" onClick={cancel}>{tr('Batal')}</Button>}
+          <input id="depth" className={cn(field, 'w-16 desk:w-24')} type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
+          {/* Satu kelompok, supaya Batal tidak turun sendirian di layar sempit. */}
+          <div className="flex gap-3">
+            <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>{tr('Analisis')}</Button>
+            {running && <Button variant="outline" onClick={cancel}>{tr('Batal')}</Button>}
+          </div>
         </div>
         {state.status === 'running' && (
           <p className="flex items-center gap-2">
@@ -189,7 +198,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
         <section className="grid gap-3 desk:h-[calc(100dvh-2rem)] desk:grid-cols-[minmax(0,1fr)_clamp(300px,26vw,380px)] desk:grid-rows-[auto_auto_minmax(0,1fr)] desk:gap-x-5 desk:gap-y-3" aria-label={tr('Hasil analisis')}>
           <div className={`${card} order-1 flex flex-col gap-1 p-3 max-desk:h-36 desk:col-start-2 desk:row-start-1`} aria-live="polite">
             <p className="flex flex-none items-center gap-2 font-bold">
-              {san ? (<><span className="font-mono">{san}</span> {!variation && mainMove && <LabelBadge label={mainMove.label} />}{varRating && <LabelBadge label={varRating.label} />} </>) : `${tr('Posisi awal')} `}
+              {san ? (<><span className="font-mono">{san}</span> {label && <LabelBadge label={label} />} </>) : `${tr('Posisi awal')} `}
               <span className="font-mono">{curEval ? formatEval(curEval.lines[0].eval) : varError ? tr('engine gagal') : '…'}</span>
               {variation ? <Button variant="outline" className="ml-auto h-6 min-h-0 px-2 text-[.65rem] [--lip:2px] [--radius-ui:8px]" onClick={() => { setPly(variation.base); exitVariation() }}>{tr('Kembali ke game')}</Button> : players.timeControl && <span className="ml-auto font-mono text-sm opacity-70">{players.timeControl}</span>}
             </p>
@@ -206,7 +215,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
           {/* Papan: ponsel penuh lebar layar; desktop sebesar tinggi layar yang tersedia. */}
           <div className="order-2 -mx-4 grid min-w-0 content-start gap-1.5 desk:col-start-1 desk:row-span-3 desk:row-start-1 desk:mx-0 desk:w-[min(100%,calc(100dvh-5.75rem))] desk:justify-self-center">
             <PlayerLine p={players} side={flipped ? 'white' : 'black'} ply={variation ? variation.base : ply} />
-            <div className="flex items-stretch gap-1 desk:gap-2 [&_.board-frame]:w-auto [&_.board-frame]:min-w-0 [&_.board-frame]:flex-1 max-desk:[&_.board-frame]:rounded-none max-desk:[&_.board-frame]:border-x-0 max-desk:[&_.board-frame]:shadow-none">
+            <div className="flex items-stretch gap-1 desk:gap-2 [&_.board-frame]:w-auto [&_.board-frame]:min-w-0 [&_.board-frame]:flex-1 max-desk:[&_.board-frame]:rounded-none max-desk:[&_.board-frame]:[--corner:0px] max-desk:[&_.board-frame]:border-x-0 max-desk:[&_.board-frame]:shadow-none">
               <EvalBar value={curEval?.lines[0].eval} flipped={flipped} />
               <Board
                 fen={fen}
@@ -217,7 +226,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
                 mine={players.mine ?? 'white'}
                 interactive={{ dests, onMove: onBoardMove }}
                 resetKey={resetKey}
-                mark={!variation && mainMove ? { square: mainMove.uci.slice(2, 4), ok: true, svg: labelBadgeSvg(mainMove.label) } : undefined}
+                mark={lastMove && label ? { square: lastMove.uci.slice(2, 4), ok: true, svg: labelBadgeSvg(label) } : undefined}
               />
             </div>
             <PlayerLine p={players} side={flipped ? 'black' : 'white'} ply={variation ? variation.base : ply} />
@@ -235,7 +244,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
           </div>
 
           <div className="order-4 grid min-h-0 content-start gap-3 desk:col-start-2 desk:row-start-3 desk:grid-rows-[minmax(0,1fr)_auto]">
-            <MoveList variation={variation ? { base: variation.base, moves: variation.moves, vply, onSelect: setVply } : undefined} className="max-desk:max-h-72 desk:max-h-none desk:min-h-0" moves={result.moves} ply={variation ? variation.base : ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
+            <MoveList variation={variation ? { base: variation.base, moves: variation.moves.map((m, i) => ({ ...m, label: varRatings[i]?.label })), vply, onSelect: setVply } : undefined} className="max-desk:max-h-72 desk:max-h-none desk:min-h-0" moves={result.moves} ply={variation ? variation.base : ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
             <EvalGraph evals={result.evals} ply={ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
           </div>
         </section>

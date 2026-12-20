@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playMove, rateVariationMove, terminalEval, uciToSan } from './variation'
+import { playMove, rateVariation, terminalEval, uciToSan } from './variation'
 
 const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
@@ -17,10 +17,33 @@ describe('variation', () => {
     expect(terminalEval(start)).toBeNull()
   })
   it('uciToSan', () => expect(uciToSan(start, 'g1f3')).toBe('Nf3'))
-  it('rateVariationMove: terbaik vs blunder', () => {
-    const ev = (fen: string, cp: number, pv: string[] = []) => ({ fen, lines: [{ eval: { cp }, pv }] })
-    const after = playMove(start, 'f2f3')!
-    expect(rateVariationMove(start, after, 1, ev(start, 30, ['e2e4']), ev(after.fen, -400)).label).toBe('blunder')
-    expect(rateVariationMove(start, after, 1, ev(start, 30, ['f2f3']), ev(after.fen, 30)).label).toBe('best')
+  const ev = (fen: string, cp: number, pv = '', second?: number) => ({
+    fen,
+    lines: [{ eval: { cp }, pv: pv ? [pv] : [] }, ...(second === undefined ? [] : [{ eval: { cp: second }, pv: [] }])],
+  })
+  /** Game 0 ply (hanya evaluasi awal), lalu variasi `ucis`; `evs[i]` = argumen ev untuk posisi ke-i. */
+  const rate = (ucis: string[], evs: [number, string?, number?][], isBook = () => false) => {
+    const fens = [start]
+    const moves = ucis.map((u) => { const m = playMove(fens[fens.length - 1], u)!; fens.push(m.fen); return m })
+    const evals = fens.map((f, i) => evs[i] && ev(f, ...evs[i]))
+    const varEvals = Object.fromEntries(evals.flatMap((e) => (e ? [[e.fen, e]] : [])))
+    return rateVariation({ base: 0, fens, moves }, { fens: [start], evals: [evals[0]!], moves: [] }, varEvals, isBook).map((r) => r?.label)
+  }
+  it('rateVariation: terbaik, blunder, great, book, miss', () => {
+    expect(rate(['f2f3'], [[30, 'e2e4'], [-400]])).toEqual(['blunder'])
+    expect(rate(['e2e4'], [[30, 'e2e4'], [30]])).toEqual(['best'])
+    expect(rate(['e2e4'], [[30, 'e2e4', -300], [30]])).toEqual(['great'])
+    expect(rate(['e2e4'], [[30, 'e2e4'], [30]], () => true)).toEqual(['book'])
+    expect(rate(['e2e4', 'e7e5'], [[0, 'd2d4'], [-300, 'd7d5'], [-200]])).toEqual(['blunder', 'miss'])
+  })
+  it('rateVariation: null sampai evaluasi sebelum dan sesudahnya ada', () => {
+    expect(rate(['e2e4', 'e7e5'], [[0], undefined as never, [0]])).toEqual([undefined, undefined])
+  })
+  it('rateVariation: brilliant (gajah dikorbankan, posisi tetap unggul)', () => {
+    const fen = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5'
+    const m = playMove(fen, 'c4f7')!
+    const game = { fens: [fen], evals: [ev(fen, 50, 'e1g1')], moves: [] }
+    const after = { fen: m.fen, lines: [{ eval: { cp: 40 }, pv: ['e8f7', 'f3e5', 'c6e5', 'd2d4'] }] }
+    expect(rateVariation({ base: 0, fens: [fen, m.fen], moves: [m] }, game, { [m.fen]: after }, () => false)[0]?.label).toBe('brilliant')
   })
 })

@@ -49,4 +49,4 @@ export const momentList = 'flex flex-wrap gap-[.6rem] pb-[3px]'
 
 /** Panel angka (rating, timer) dan bilah progres. */
 export const statsPanel = j(panel, 'grid-cols-3 text-center [&_span]:block [&_span]:text-xs [&_span]:font-extrabold [&_span]:uppercase [&_span]:opacity-70 [&_strong]:text-[1.75rem] [&_strong]:font-black')
-export const progressBar = 'h-5 w-48 appearance-none overflow-hidden rounded-full border-2 border-line bg-white shadow-lip-xs [&::-webkit-progress-bar]:bg-white [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent'
+export const progressBar = 'h-5 min-w-0 flex-1 appearance-none overflow-hidden rounded-full border-2 border-line bg-white shadow-lip-xs [&::-webkit-progress-bar]:bg-white [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent'

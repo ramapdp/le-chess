@@ -26,7 +26,7 @@ const dockLink = [
 
 // Ponsel/tablet: ikon di kanan atas. Desktop: di dasar sidebar.
 const gear = [
-  'absolute top-2 right-3 flex size-11 items-center justify-center rounded-sm border-2 border-transparent font-extrabold text-ink hover:bg-soft data-[status=active]:border-accent data-[status=active]:bg-soft data-[status=active]:text-soft-ink',
+  'absolute top-3.5 right-3 flex size-11 items-center justify-center rounded-sm border-2 border-transparent font-extrabold text-ink hover:bg-soft data-[status=active]:border-accent data-[status=active]:bg-soft data-[status=active]:text-soft-ink',
   'desk:fixed desk:top-auto desk:right-auto desk:bottom-3 desk:left-2 desk:z-[51] desk:h-12 desk:w-[164px] desk:justify-start desk:gap-[.6rem] desk:px-[.6rem] desk:text-sm',
 ].join(' ')
 
@@ -34,7 +34,7 @@ const gear = [
 export function SiteHeader() {
   return (
     <>
-      <header className="desk:fixed desk:top-0 desk:left-0 desk:z-50 desk:w-[180px] desk:bg-black/[.1] desk:px-2 desk:pt-2 desk:pb-8">
+      <header className="pt-2 desk:fixed desk:top-0 desk:left-0 desk:z-50 desk:w-[180px] desk:bg-black/[.1] desk:px-2 desk:pb-8">
         <Link to="/" className="ml-[max(0px,calc((100%_-_1100px)/2))] flex min-h-14 w-fit items-center gap-[.6rem] px-4 py-2 text-[1.35rem] font-black tracking-[-.03em] desk:ml-0 desk:gap-2 desk:px-1 desk:text-[1.15rem]" aria-label={tr('le-chess, ke beranda')}>
           <span className="grid size-10 -rotate-6 place-items-center rounded-sm border-2 border-accent bg-accent text-white shadow-[0_var(--lip-sm)_0_0_var(--color-accent-lip)]" aria-hidden="true"><ChessKnight size={26} strokeWidth={2.5} /></span>
           le-chess

@@ -60,6 +60,18 @@ function markBadge(orig: Key, ok: boolean, svg?: string): DrawShape {
   return { orig, customSvg: { html } }
 }
 
+/** Lencana skakmat di petak raja yang kalah: siluet raja roboh, ala chess.com. */
+const MATE_SVG = '<g transform="scale(1.08)"><circle r="14" fill="#e02828"/><path transform="rotate(-90)" fill="#fff" stroke="#fff" stroke-width=".6" stroke-linejoin="round" d="M-1.3 -11h2.6v2h2.2v2.4h-2.2v1.1H5L3.2 .5h1.3v2.3H3L4.6 6.2H7v4H-7v-4h2.4L-3 2.8h-1.5V.5h1.3L-5 -5.5h3.7v-1.1h-2.2V-9h2.2z"/></g>'
+
+function matedKing(fen: string): Key | undefined {
+  try {
+    const c = new Chess(fen)
+    return c.isCheckmate() ? (c.findPiece({ type: 'k', color: c.turn() })[0] as Key) : undefined
+  } catch {
+    return undefined // FEN tak lengkap (mis. tanpa raja): tanpa lencana
+  }
+}
+
 /** Papan hanya-lihat, atau bisa dimainkan bila `interactive` diberikan. Satu-satunya berkas yang menyentuh Chessground (GPL-3.0), jadi mudah diganti. */
 export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey, mark, mine }: Props) {
   const el = useRef<HTMLDivElement>(null)
@@ -116,6 +128,8 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
     const shapes: DrawShape[] = []
     if (best) shapes.push(isKnightMove(best) ? knightArrow(best, orientation) : { orig: best[0], dest: best[1], brush: 'green' })
     if (mark) shapes.push(markBadge(mark.square as Key, mark.ok, mark.svg))
+    const mated = matedKing(fen)
+    if (mated) shapes.push(markBadge(mated, false, MATE_SVG))
     if (highlight) shapes.push({ orig: highlight as Key, brush: 'yellow' })
     api.current?.set({
       fen,
@@ -129,7 +143,7 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
 
   return (
     <div className={`board-frame ${surface} w-[min(100%,560px)] overflow-hidden`}>
-      <div ref={el} className="board aspect-square w-full" data-check={checked} />
+      <div ref={el} className="board aspect-square w-full" data-check={checked} data-grab={dests?.size ? (fen.split(' ')[1] === 'b' ? 'black' : 'white') : undefined} />
     </div>
   )
 }

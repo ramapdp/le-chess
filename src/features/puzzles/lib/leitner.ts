@@ -2,6 +2,7 @@ import { explainOfMove, KINDS, kindOfMove, type Kind, type SavedGame } from '@/f
 import { phaseOf, type Phase } from '@/shared/lib/phase'
 import type { Color } from '@/shared/types/chess'
 import { puzzlesFrom, type Puzzle } from './puzzles'
+import { loadUsernames, sideOf } from '@/features/progress/lib/identity'
 import { inIndonesian } from '@/shared/i18n'
 
 type KV = Pick<Storage, 'getItem' | 'setItem'>
@@ -124,8 +125,21 @@ export function fillKinds(deck: Card[], games: SavedGame[]): Card[] {
 }
 
 /**
+ * Membuang kartu milik lawan yang terlanjur masuk. Hanya bila game asalnya masih tersimpan dan sisimu dikenali;
+ * selain itu kartu dibiarkan. Array yang sama bila tak ada perubahan.
+ */
+export function dropOpponentCards(deck: Card[], games: SavedGame[], usernames: string[]): Card[] {
+  const sides = new Map(games.map((g) => [g.id, sideOf(g.summary?.white ?? '', g.summary?.black ?? '', usernames)]))
+  const out = deck.filter((c) => {
+    const mine = sides.get(c.id.slice(0, c.id.lastIndexOf(':')))
+    return !mine || c.color === mine
+  })
+  return out.length === deck.length ? deck : out
+}
+
+/**
  * Pemakaian pertama: isi dari game yang masih tersimpan. Tidak menulis bila belum ada puzzle, supaya dicoba lagi nanti.
- * Bila kunci sudah ada: lengkapi `kind` dan `explain` kartu lama.
+ * Bila kunci sudah ada: lengkapi `kind` dan `explain` kartu lama, dan buang kartu lawan.
  */
 export function ensureDeck(kv: KV, games: SavedGame[], now: number): void {
   let exists: boolean
@@ -136,10 +150,10 @@ export function ensureDeck(kv: KV, games: SavedGame[], now: number): void {
   }
   if (exists) {
     const deck = loadDeck(kv)
-    const filled = fillKinds(deck, games)
+    const filled = dropOpponentCards(fillKinds(deck, games), games, loadUsernames(kv))
     if (filled !== deck) saveDeck(kv, filled)
     return
   }
-  const deck = addCards([], puzzlesFrom(games), now)
+  const deck = addCards([], puzzlesFrom(games, loadUsernames(kv)), now)
   if (deck.length) saveDeck(kv, deck)
 }

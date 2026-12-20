@@ -1,5 +1,5 @@
 import { LANGS, setLang, type Lang } from '@/shared/i18n'
-/** Pengaturan tampilan dan suara, disimpan di localStorage perangkat ini. Warna tiap pilihan ada di theme.css. */
+/** Pengaturan tampilan, suara, dan engine, disimpan di localStorage perangkat ini. Warna tiap pilihan ada di theme.css. */
 export const PLAIN_BOARDS = { sage: 'Sage', hijau: 'Hijau', cokelat: 'Cokelat', biru: 'Biru', abu: 'Abu', ungu: 'Ungu', mawar: 'Mawar', malam: 'Malam' } as const
 export const TEXTURED_BOARDS = { kayu: 'Kayu', walnut: 'Walnut', marmer: 'Marmer', granit: 'Granit', kain: 'Kain', es: 'Es' } as const
 export const BOARDS = { ...PLAIN_BOARDS, ...TEXTURED_BOARDS }
@@ -9,6 +9,8 @@ export const PIECES_3D = { klasik: 'Kayu klasik 3D', wood: 'Kayu 3D', modernwood
 export const PIECES = { cburnett: 'Cburnett', merida: 'Merida', chessnut: 'Chessnut', fantasy: 'Fantasy', spatial: 'Spatial', celtic: 'Celtic', rhosgfx: 'Rhosgfx', sahne: 'Sahne', papercut: 'Papercut', ...PIECES_3D } as const
 export const SOUND_EVENTS = { move: 'Langkahmu', opponent: 'Langkah lawan', capture: 'Makan', check: 'Skak', castle: 'Rokade', promote: 'Promosi' } as const
 export const SOUNDS = { bawaan: 'Bawaan', kayu: 'Kayu', lembut: 'Lembut', kaca: 'Kaca', logam: 'Logam', lonceng: 'Lonceng', senyap: 'Senyap' } as const
+/** Versi Stockfish. Kuncinya sama dengan kunci di public/engine/engine.json. */
+export const ENGINES = { lite: 'Stockfish 19 Lite (±2 MB)', full: 'Stockfish 19 penuh (±99 MB)' } as const
 
 export type SoundEvent = keyof typeof SOUND_EVENTS
 export type SoundId = keyof typeof SOUNDS
@@ -19,13 +21,14 @@ export type Settings = {
   /** 0 sampai 1. */
   volume: number
   lang: Lang
+  engine: keyof typeof ENGINES
   sounds: Record<SoundEvent, SoundId>
 }
 
 export const allSounds = (id: SoundId) =>
   Object.fromEntries(Object.keys(SOUND_EVENTS).map((e) => [e, id])) as Record<SoundEvent, SoundId>
 
-export const DEFAULTS: Settings = { board: 'sage', background: 'sage', pieces: 'cburnett', lang: 'id', volume: 1, sounds: allSounds('bawaan') }
+export const DEFAULTS: Settings = { board: 'kain', background: 'kulit', pieces: 'klasik', lang: 'id', engine: 'lite', volume: 1, sounds: allSounds('bawaan') }
 
 const KEY = 'le-chess:settings'
 const pick = <T extends object>(options: T, v: unknown, fallback: keyof T) =>
@@ -40,6 +43,7 @@ export function parseSettings(raw: string | null): Settings {
     background: pick(BACKGROUNDS, v?.background, DEFAULTS.background),
     pieces: pick(PIECES, v?.pieces, DEFAULTS.pieces),
     lang: pick(LANGS, v?.lang, DEFAULTS.lang),
+    engine: pick(ENGINES, v?.engine, DEFAULTS.engine),
     volume: typeof v?.volume === 'number' && v.volume >= 0 && v.volume <= 1 ? v.volume : DEFAULTS.volume,
     sounds: Object.fromEntries(
       Object.keys(SOUND_EVENTS).map((e) => [e, pick(SOUNDS, v?.sounds?.[e], 'bawaan')]),
@@ -55,6 +59,12 @@ export function applySettings(s: Settings) {
   setLang(s.lang)
   Object.assign(document.documentElement.dataset, { board: s.board, bg: s.background, pieces: s.pieces, dim: Object.hasOwn(PIECES_3D, s.pieces) ? '3d' : '2d' })
 }
+
+/**
+ * Dijalankan di <head> sebelum gambar pertama, supaya tema tidak berkedip saat refresh.
+ * Nilai tak dikenal tidak cocok dengan CSS mana pun, lalu dibetulkan applySettings.
+ */
+export const THEME_SCRIPT = `var s;try{s=JSON.parse(localStorage.getItem('${KEY}'))}catch(e){}s=s||{};var d=document.documentElement.dataset;d.board=s.board||'${DEFAULTS.board}';d.bg=s.background||'${DEFAULTS.background}';d.pieces=s.pieces||'${DEFAULTS.pieces}';d.dim=${JSON.stringify(Object.keys(PIECES_3D))}.indexOf(d.pieces)<0?'2d':'3d'`
 
 export function saveSettings(s: Settings) {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* penyimpanan penuh/diblokir: berlaku sampai muat ulang */ }

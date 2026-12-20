@@ -217,8 +217,25 @@
 /*
  * Bidak 3D: gambar 360x460, lebih tinggi daripada petak. Papannya tetap datar; alas bidak didudukkan di petaknya
  * dan kepalanya menjorok ke petak di atasnya (urutan tumpuk diatur `addPieceZIndex` di Board).
+ * Di dalam gambar, poros bidak ada di 49,1% lebar dan alasnya di ±86,5% tinggi: left/top dihitung dari situ.
  */
-[data-dim='3d'] .board cg-board piece { width: 13.75%; height: 17.57%; left: -1.4%; top: -5.6%; }
+[data-dim='3d'] .board cg-board piece { width: 13.75%; height: 17.57%; left: -0.5%; top: -4%; }
 /* Beri ruang di atas papan agar kepala bidak di baris teratas tidak terpotong. */
 [data-dim='3d'] .board-frame { overflow: visible; margin-top: 5%; }
+/*
+ * Tanpa overflow hidden, sudut papan tidak terpotong. Sebagai gantinya sudutnya ditutup warna bingkai,
+ * di atas petak (z-index 1) tetapi di bawah bidak (z-index 2 ke atas).
+ */
+[data-dim='3d'] .board cg-board::after {
+  --r: var(--corner, calc(var(--radius-ui) - var(--border-w)));
+  --cut: transparent var(--r), var(--color-line) calc(var(--r) + 0.5px);
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 100%, var(--cut)) 0 0,
+    radial-gradient(circle at 0 100%, var(--cut)) 100% 0,
+    radial-gradient(circle at 100% 0, var(--cut)) 0 100%,
+    radial-gradient(circle at 0 0, var(--cut)) 100% 100%;
+  background-size: var(--r) var(--r);
+  background-repeat: no-repeat;
+}
 [data-dim='3d'] .promo-pick piece { background-size: contain; background-position: center; background-repeat: no-repeat; }

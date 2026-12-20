@@ -62,7 +62,7 @@ export function useGameReview(onSaved?: (game: SavedGame) => void) {
   /** Menganalisis satu posisi bebas (variasi buatan pengguna) dengan engine yang sama. */
   const analyze = useCallback(async (fen: string, depth: number): Promise<PositionEval> => {
     engine.current ??= await createBrowserEngine()
-    return engine.current.analyze({ fen, depth, multiPv: 1 })
+    return engine.current.analyze({ fen, depth, multiPv: 2 })
   }, [])
 
   const cancel = useCallback(() => controller.current?.abort(), [])

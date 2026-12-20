@@ -1,7 +1,8 @@
 import { Chess, type Square } from 'chess.js'
-import type { AnalyzedMove, MoveLabel, PositionEval } from '@/shared/types/chess'
-import { baseLabel, moveLoss } from './classify'
-import { explainMove } from './explain'
+import type { MoveLabel, PositionEval } from '@/shared/types/chess'
+import { classifyGame } from './classifyGame'
+import { explainMove, play } from './explain'
+import { epd, moveInfo, type ReviewResult } from './review'
 
 export type VarMove = { uci: string; san: string }
 
@@ -30,18 +31,31 @@ export function uciToSan(fen: string, uci: string): string {
 }
 
 /**
- * Menilai langkah buatan pengguna dari evaluasi sebelum/sesudahnya (`ply` = nomor ply langkah itu di game).
- * ponytail: hanya best/excellent/good/inaccuracy/mistake/blunder; book, great, brilliant, miss butuh konteks game asli.
- * Mengembalikan label dan kalimat penjelasan.
+ * Menilai langkah-langkah variasi dengan aturan yang sama seperti game asli: `classifyGame` dijalankan atas
+ * game sampai `base` disambung variasi (Great, Miss, dan Book butuh langkah sebelumnya). `varEvals` dikunci FEN.
+ * Elemen null selama evaluasi posisi sampai langkah itu belum lengkap.
  */
-export function rateVariationMove(fenBefore: string, move: VarMove, ply: number, before: PositionEval, after: PositionEval): { label: MoveLabel; text: string } {
-  const color = ply % 2 === 1 ? 'w' : 'b'
-  const best = before.lines[0].pv[0] ?? move.uci
-  const label = baseLabel(moveLoss(before.lines[0].eval, after.lines[0].eval, color), move.uci === best)
-  const m: AnalyzedMove = { ply, san: move.san, uci: move.uci, eval: after.lines[0].eval, best, label }
-  try {
-    return { label, text: explainMove(m, fenBefore, before, after) }
-  } catch {
-    return { label, text: '' }
-  }
+export function rateVariation(
+  v: { base: number; fens: string[]; moves: VarMove[] },
+  game: Pick<ReviewResult, 'fens' | 'evals' | 'moves'>,
+  varEvals: Record<string, PositionEval>,
+  isBook: (epd: string) => boolean,
+): ({ label: MoveLabel; text: string } | null)[] {
+  const ucis = [...game.moves.slice(0, v.base), ...v.moves].map((m) => m.uci)
+  const fens = [...game.fens.slice(0, v.base), ...v.fens]
+  const evals = [...game.evals.slice(0, v.base + 1), ...v.fens.slice(1).map((f) => varEvals[f])]
+  const gap = evals.findIndex((e) => !e)
+  const rated = (gap < 0 ? evals.length : gap) - 1
+  const infos = ucis.slice(0, rated).map((uci, i) => {
+    const m = play(new Chess(fens[i]), uci)
+    return moveInfo(m, i + 1, i < v.base ? game.moves[i].label === 'book' : isBook(epd(m.after)))
+  })
+  const { moves } = classifyGame(infos, evals.slice(0, rated + 1))
+  return v.moves.map((_, k) => {
+    const i = v.base + k
+    if (i >= rated) return null
+    let text = ''
+    try { text = explainMove(moves[i], fens[i], evals[i], evals[i + 1]) } catch { /* label tetap tampil */ }
+    return { label: moves[i].label, text }
+  })
 }

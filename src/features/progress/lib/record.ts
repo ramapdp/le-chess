@@ -16,7 +16,7 @@ export function recordGame(kv: KV, game: SavedGame, now: number = Date.now()): v
   ensureDeck(kv, games, now)
   const digest = makeDigest(game, names)
   if (digest) saveDigest(kv, digest)
-  saveDeck(kv, addCards(loadDeck(kv), puzzlesFrom([game]), now))
+  saveDeck(kv, addCards(loadDeck(kv), puzzlesFrom([game], names), now))
 }
 
 export function onGameSaved(game: SavedGame): void {

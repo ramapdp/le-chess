@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { explainOfMove, kindOfMove, moveLoss, type Kind, type SavedGame } from '@/features/game-review'
 import type { Color } from '@/shared/types/chess'
+import { sideOf } from '@/features/progress/lib/identity'
 import { inIndonesian } from '@/shared/i18n'
 
 /** `line` = solusi dalam UCI, langkah pertama milik pemecah; selalu berjumlah ganjil (berakhir di langkah pemecah). */
@@ -38,11 +39,17 @@ export function trimLine(fen: string, pv: string[]): string[] {
 /** Kesalahan makin besar = puzzle makin mudah (jawabannya jelas lebih baik). Skala lokal, bukan rating resmi. */
 export const puzzleRating = (loss: number) => Math.round(Math.min(1900, Math.max(800, 1900 - loss * 12)))
 
-/** Setiap langkah salah di game tersimpan jadi puzzle: lanjutan terbaik engine dari posisi sebelum langkah itu. */
-export function puzzlesFrom(games: SavedGame[]): Puzzle[] {
+/**
+ * Setiap langkah salahmu di game tersimpan jadi puzzle: lanjutan terbaik engine dari posisi sebelum langkah itu.
+ * Bila username import diketahui, hanya sisimu yang diambil dan game tanpa namamu dilewati (seperti laporan).
+ * Tanpa username (hanya pernah menempel PGN) sisimu tak bisa dikenali, jadi kedua sisi diambil.
+ */
+export function puzzlesFrom(games: SavedGame[], usernames: string[] = []): Puzzle[] {
   const seen = new Set<string>()
   const out: Puzzle[] = []
   for (const g of games) {
+    const mine = usernames.length ? sideOf(g.summary.white, g.summary.black, usernames) : null
+    if (usernames.length && !mine) continue
     const { moves, fens, evals } = g.result
     for (const m of moves) {
       if (!BAD.has(m.label) || !m.best || m.best === m.uci) continue
@@ -50,6 +57,7 @@ export function puzzlesFrom(games: SavedGame[]): Puzzle[] {
       const top = evals[m.ply - 1]?.lines[0]
       if (!fen || !top || seen.has(fen)) continue
       const color = fen.split(' ')[1] as Color
+      if (mine && color !== mine) continue
       const line = trimLine(fen, top.pv[0] === m.best ? top.pv : [m.best])
       if (!line.length) continue
       seen.add(fen)

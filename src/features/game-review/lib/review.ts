@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
 import { abortError, type Engine } from '@/shared/engine/engine'
 import type { Opening, PositionEval } from '@/shared/types/chess'
 import { CONFIG } from './config'
@@ -35,7 +35,20 @@ export type ReviewResult = GameClassification & {
   leftTheoryPly: number | null
 }
 
-const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+export const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+
+export const moveInfo = (m: Move, ply: number, isBook: boolean): MoveInfo => ({
+  ply,
+  san: m.san,
+  uci: m.from + m.to + (m.promotion ?? ''),
+  color: m.color,
+  fenBefore: m.before,
+  fenAfter: m.after,
+  legalCount: new Chess(m.before).moves().length,
+  captureSquare: m.captured ? m.to : null,
+  isMate: m.san.endsWith('#'),
+  isBook,
+})
 
 export function parseGame(pgn: string, isBook: (epd: string) => boolean) {
   const chess = new Chess()
@@ -48,18 +61,7 @@ export function parseGame(pgn: string, isBook: (epd: string) => boolean) {
   if (history.length === 0) throw new ReviewError(tr('PGN tidak berisi langkah'))
   if (history.length > CONFIG.maxPly) throw new ReviewError(tr('Game terlalu panjang (maks {n} ply)', { n: CONFIG.maxPly }))
 
-  const infos: MoveInfo[] = history.map((m, i) => ({
-    ply: i + 1,
-    san: m.san,
-    uci: m.from + m.to + (m.promotion ?? ''),
-    color: m.color,
-    fenBefore: m.before,
-    fenAfter: m.after,
-    legalCount: new Chess(m.before).moves().length,
-    captureSquare: m.captured ? m.to : null,
-    isMate: m.san.endsWith('#'),
-    isBook: isBook(epd(m.after)),
-  }))
+  const infos = history.map((m, i) => moveInfo(m, i + 1, isBook(epd(m.after))))
   const fens = [history[0].before, ...history.map((m) => m.after)]
 
   // Posisi terakhir yang sudah selesai tidak dikirim ke engine.

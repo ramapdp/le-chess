@@ -3,7 +3,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import { Fragment, useEffect } from 'react'
-import { applySettings, loadSettings } from '@/shared/lib/settings'
+import { applySettings, loadSettings, THEME_SCRIPT } from '@/shared/lib/settings'
 import { SiteHeader } from '@/shared/components/SiteHeader'
 import appCss from '../styles.css?url'
 import { useLang } from '@/shared/i18n'
@@ -38,8 +38,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const lang = useLang()
 
   return (
-    <html lang={lang}>
+    // suppressHydrationWarning: THEME_SCRIPT menambah atribut data-* sebelum React mengambil alih.
+    <html lang={lang} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="pb-[calc(80px+env(safe-area-inset-bottom))] text-ink desk:pb-0 desk:ml-[180px]">

@@ -6,7 +6,7 @@ import { Select } from '@/shared/components/ui/select'
 import { page, panel } from '@/shared/lib/ui'
 import { playSound } from '@/shared/lib/sound'
 import {
-  allSounds, BACKGROUNDS, DEFAULTS, loadSettings, PIECES, PIECES_3D, PLAIN_BOARDS, saveSettings, SOUND_EVENTS, SOUNDS, TEXTURED_BOARDS,
+  allSounds, BACKGROUNDS, DEFAULTS, ENGINES, loadSettings, PIECES, PIECES_3D, PLAIN_BOARDS, saveSettings, SOUND_EVENTS, SOUNDS, TEXTURED_BOARDS,
   type Settings as Values, type SoundEvent, type SoundId,
 } from '@/shared/lib/settings'
 import { LANGS, tr, trValues } from '@/shared/i18n'
@@ -78,6 +78,12 @@ export function Settings() {
           <section className={panel} aria-labelledby="lang-title">
             <h2 id="lang-title" className="text-xl font-black">{tr('Bahasa')}</h2>
             <Select aria-labelledby="lang-title" options={LANGS} value={s.lang} onChange={(lang) => update({ lang })} />
+          </section>
+
+          <section className={panel} aria-labelledby="engine-title">
+            <h2 id="engine-title" className="text-xl font-black">{tr('Engine')}</h2>
+            <Select aria-labelledby="engine-title" options={trValues(ENGINES)} value={s.engine} onChange={(engine) => update({ engine })} />
+            <p className="text-sm">{tr('Versi penuh lebih kuat, tetapi unduhannya besar, lebih lambat, dan memakan lebih banyak memori.')}</p>
           </section>
 
           <section className={panel} aria-labelledby="look-title">

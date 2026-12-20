@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { AnalyzedMove } from '@/shared/types/chess'
+import type { AnalyzedMove, MoveLabel } from '@/shared/types/chess'
 import { LabelBadge } from './LabelBadge'
 import { cn } from '@/shared/lib/utils'
 import { moveBtn, surface } from '@/shared/lib/ui'
 import { tr } from '@/shared/i18n'
 
-type Props = { moves: AnalyzedMove[]; ply: number; onSelect: (ply: number) => void; className?: string; variation?: { base: number; moves: { san: string }[]; vply: number; onSelect: (vply: number) => void } }
+type Props = { moves: AnalyzedMove[]; ply: number; onSelect: (ply: number) => void; className?: string; variation?: { base: number; moves: { san: string; label?: MoveLabel }[]; vply: number; onSelect: (vply: number) => void } }
 
 export function MoveList({ moves, ply, onSelect, className = 'max-h-88', variation }: Props) {
   const list = useRef<HTMLOListElement>(null)
@@ -48,6 +48,7 @@ export function MoveList({ moves, ply, onSelect, className = 'max-h-88', variati
                   <li key={i}>
                     <button type="button" className={`${moveBtn} min-h-9 px-2 text-sm`} aria-current={i + 1 === variation.vply ? 'true' : undefined} onClick={() => variation.onSelect(i + 1)}>
                       {n % 2 === 0 ? `${n / 2 + 1}. ` : i === 0 ? `${(n - 1) / 2 + 1}… ` : ''}{m.san}
+                      {m.label && <LabelBadge label={m.label} />}
                     </button>
                   </li>
                 )

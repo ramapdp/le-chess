@@ -40,7 +40,8 @@ export function Rated({ db }: { db: PuzzleDb }) {
 
   return (
     <>
-      <div className={cn(chips, 'flex-nowrap overflow-x-auto [&>button]:shrink-0')} role="group" aria-label={tr('Tema')}>
+      {/* p+-m: area gulir memotong apa pun di luar kotaknya, jadi lip tombol dan cincin fokus diberi ruang. */}
+      <div className={cn(chips, '-m-[5px] flex-nowrap overflow-x-auto p-[5px] [&>button]:shrink-0')} role="group" aria-label={tr('Tema')}>
         {[undefined, ...db.themes].map((t) => (
           <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'selected' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
             {t ? (THEME_LABELS[t] ? tr(THEME_LABELS[t]) : t) : tr('Semua')}
