@@ -52,6 +52,16 @@ function setup(goReply: (fen: string) => string[] | null) {
 const REPLY = ['info depth 8 multipv 1 score cp 30 pv e2e4 e7e5', 'info depth 8 multipv 2 score cp 10 pv d2d4 d7d5']
 
 describe('createStockfish', () => {
+  it('play membatasi ELO dan mengembalikan langkah dari bestmove; analyze mematikan pembatas', async () => {
+    const { create, workers } = setup(() => REPLY)
+    const engine = createStockfish({ createWorker: create, hashMb: 16 })
+    expect(await engine.play(WHITE_FEN, 800)).toBe('e2e4')
+    expect(workers[0].cmds).toContain('setoption name UCI_LimitStrength value true')
+    expect(workers[0].cmds).toContain('setoption name UCI_Elo value 1320')
+    await engine.analyze({ fen: WHITE_FEN, depth: 8, multiPv: 1 })
+    expect(workers[0].cmds).toContain('setoption name UCI_LimitStrength value false')
+  })
+
   it('mengatur Threads dan Hash, dan mengembalikan garis terurut', async () => {
     const { create, workers } = setup(() => REPLY)
     const engine = createStockfish({ createWorker: create, hashMb: 16 })

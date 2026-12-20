@@ -11,6 +11,11 @@ export interface Engine {
   dispose(): void
 }
 
+export interface BotEngine extends Engine {
+  /** Langkah (UCI) pada kekuatan `elo`; Stockfish menerima 1320–3190. Antre bersama `analyze`. */
+  play(fen: string, elo: number): Promise<string>
+}
+
 export class EngineError extends Error {
   constructor(message: string) {
     super(message)

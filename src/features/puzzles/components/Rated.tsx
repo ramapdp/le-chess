@@ -1,7 +1,6 @@
-import { cn } from '@/shared/lib/utils'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
-import { chips, panel } from '@/shared/lib/ui'
+import { chipScroll, panel } from '@/shared/lib/ui'
 import { browserStorage } from '@/features/game-review'
 import { pickNear, THEME_LABELS, type PuzzleDb } from '../lib/lichess'
 import { applyResult, loadStats, saveStats, START_STATS, type Puzzle } from '../lib/puzzles'
@@ -40,8 +39,7 @@ export function Rated({ db }: { db: PuzzleDb }) {
 
   return (
     <>
-      {/* p+-m: area gulir memotong apa pun di luar kotaknya, jadi lip tombol dan cincin fokus diberi ruang. */}
-      <div className={cn(chips, '-m-[5px] flex-nowrap overflow-x-auto p-[5px] [&>button]:shrink-0')} role="group" aria-label={tr('Tema')}>
+      <div className={chipScroll} role="group" aria-label={tr('Tema')}>
         {[undefined, ...db.themes].map((t) => (
           <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'selected' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
             {t ? (THEME_LABELS[t] ? tr(THEME_LABELS[t]) : t) : tr('Semua')}

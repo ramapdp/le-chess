@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
+import { Select } from '@/shared/components/ui/select'
 import { chips, errorBox, fullPage, panel } from '@/shared/lib/ui'
+import { cn } from '@/shared/lib/utils'
 import type { Kind } from '@/features/game-review'
 import type { Phase } from '@/shared/lib/phase'
 import { loadPuzzleDb, type PuzzleDb } from '../lib/lichess'
@@ -33,7 +35,11 @@ export function Puzzles({ mode: initial, phase, kind }: { mode?: Mode; phase?: P
   return (
     <main className={fullPage}>
       <h1 className="sr-only">{tr('Puzzle')}</h1>
-      <div className={chips} role="tablist" aria-label={tr('Mode puzzle')}>
+      {/* Ponsel: dropdown; layar lebih lebar: tab. */}
+      <div className="dock:hidden">
+        <Select options={Object.fromEntries(MODES.map((m) => [m.id, tr(m.label)])) as Record<Mode, string>} value={mode} onChange={setMode} aria-label={tr('Mode puzzle')} />
+      </div>
+      <div className={cn(chips, 'max-dock:hidden')} role="tablist" aria-label={tr('Mode puzzle')}>
         {MODES.map((m) => (
           <Button key={m.id} role="tab" aria-selected={mode === m.id} variant={mode === m.id ? 'selected' : 'outline'} onClick={() => setMode(m.id)}>
             {tr(m.label)}

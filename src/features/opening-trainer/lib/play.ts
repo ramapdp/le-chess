@@ -32,7 +32,7 @@ export function pickMove(
 
 export type GameEnd = {
   result: 'menang' | 'kalah' | 'remis'
-  reason: 'skakmat' | 'pat' | 'material' | 'pengulangan' | 'lima-puluh' | 'menyerah'
+  reason: 'skakmat' | 'pat' | 'material' | 'pengulangan' | 'lima-puluh' | 'menyerah' | 'waktu'
 }
 
 /** Memutar ulang semua langkah (agar pengulangan dan aturan 50 langkah akurat). null bila game berjalan. */

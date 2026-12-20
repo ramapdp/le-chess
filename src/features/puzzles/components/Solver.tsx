@@ -14,7 +14,6 @@ import { tr } from '@/shared/i18n'
 
 const REPLY_MS = 500
 const AUTO_NEXT_MS = 450
-const WRONG_MS = 700 // lama langkah salah terlihat sebelum bidak meluncur kembali
 const PROMO = ['q', 'r', 'b', 'n'] as const
 const GLYPH = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }
 const PIECE_NAME = { q: 'Ratu', r: 'Benteng', b: 'Gajah', n: 'Kuda' } as const
@@ -42,6 +41,7 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
   const [rev, setRev] = useState(0)
   const [mark, setMark] = useState<{ square: string; ok: boolean } | null>(null)
   const [promo, setPromo] = useState<string | null>(null) // langkah pion menunggu pilihan bidak
+  const [tried, setTried] = useState<string | null>(null) // langkah salah, tetap di papan sampai diulangi
   const scored = useRef(false)
   /** Mat lain di luar solusi yang juga diterima; menggantikan langkah solusi terakhir di papan. */
   const [altMate, setAltMate] = useState<string | null>(null)
@@ -63,13 +63,6 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
     return () => clearTimeout(id)
   }, [replaying, step, fen, p])
 
-  const wrongShown = mark?.ok === false
-  useEffect(() => {
-    if (!wrongShown || auto) return
-    const id = setTimeout(() => { setMark(null); setRev((r) => r + 1) }, WRONG_MS)
-    return () => clearTimeout(id)
-  }, [wrongShown, auto])
-
   const done = status === 'solved' || (auto && status === 'wrong')
   useEffect(() => {
     if (!auto || !done) return
@@ -85,6 +78,14 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
     }
     return map
   }, [fen, status, replaying, auto, mark, promo])
+
+  const shownFen = useMemo(() => {
+    if (!tried) return fen
+    const c = new Chess(fen)
+    c.move({ from: tried.slice(0, 2), to: tried.slice(2, 4), promotion: tried[4] })
+    return c.fen()
+  }, [fen, tried])
+  const retry = () => { setTried(null); setMark(null) }
 
   const score = (clean: boolean) => {
     if (scored.current) return
@@ -113,8 +114,9 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
     }
     setStatus('wrong')
     spoil()
-    setMark({ square, ok: false }) // bidak tetap di petak tujuan sebentar, lalu efek WRONG_MS mengembalikannya
+    setMark({ square, ok: false })
     if (auto) setRev((r) => r + 1)
+    else setTried(uci)
   }
 
   const side = p.color === 'w' ? tr('Putih') : tr('Hitam')
@@ -122,7 +124,7 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
   const banner =
     status === 'solved' ? { bg: 'bg-soft', title: new Chess(fen).isCheckmate() ? tr('Skakmat!') : tr('Puzzle selesai!'), sub: spoiled ? tr('Kali ini tanpa poin rating.') : tr('Rating naik, lanjut ke berikutnya.') }
     : status === 'wrong' ? { bg: 'bg-danger', title: tr('Bukan itu'), sub: auto ? tr('Satu nyawa hilang.') : tr('Coba langkah lain.') }
-    : status === 'shown' ? { bg: 'bg-mark', title: tr('Solusi ditampilkan'), sub: tr('Panah hijau menunjukkan langkahnya.') }
+    : status === 'shown' ? { bg: 'bg-mark', title: tr('Solusi ditampilkan'), sub: tr('Panah menunjukkan langkahnya.') }
     : { bg: 'bg-white', title: tr('Giliranmu'), sub: tr('Cari langkah terbaik untuk {side}.', { side }) }
 
   return (
@@ -132,10 +134,10 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
         <div className="relative">
         <Board
           mark={mark ?? undefined}
-          fen={fen}
+          fen={shownFen}
           orientation={p.color === 'w' ? 'white' : 'black'}
-          lastMove={played.at(-1) ?? p.lastMove}
-          check={new Chess(fen).inCheck()}
+          lastMove={tried ?? played.at(-1) ?? p.lastMove}
+          check={new Chess(shownFen).inCheck()}
           interactive={{ dests, onMove }}
           highlight={hinted && !replaying && (status === 'solving' || status === 'wrong') ? expected?.slice(0, 2) : undefined}
           bestMove={status === 'shown' ? expected : undefined}
@@ -172,8 +174,10 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = tr('Puzzl
             </div>
           ) : (
             <div className={row}>
-                            <Button variant="outline" disabled={replaying} onClick={() => { setHinted(true); spoil() }}>{tr('Petunjuk')}</Button>
-              <Button variant="outline" disabled={replaying} onClick={() => { spoil(); setStatus('shown'); setHinted(false) }}>{tr('Solusi')}</Button>
+              {tried
+                ? <Button onClick={() => { retry(); setStatus('solving') }}>{tr('Ulangi langkah')}</Button>
+                : <Button variant="outline" disabled={replaying} onClick={() => { setHinted(true); spoil() }}>{tr('Petunjuk')}</Button>}
+              <Button variant="outline" disabled={replaying} onClick={() => { retry(); spoil(); setStatus('shown'); setHinted(false) }}>{tr('Solusi')}</Button>
             </div>
           )}
         </div>

@@ -44,7 +44,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="pb-[calc(80px+env(safe-area-inset-bottom))] text-ink desk:pb-0 desk:ml-[180px]">
+      <body className="pb-[calc(96px+env(safe-area-inset-bottom))] text-ink dock:pb-[calc(80px+env(safe-area-inset-bottom))] desk:pb-0 desk:ml-[180px]">
         {/* key: teks dibaca saat render, jadi ganti bahasa memasang ulang halaman. */}
         <Fragment key={lang}>
           <SiteHeader />
@@ -52,7 +52,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </Fragment>
         <TanStackDevtools
           config={{
-            position: 'bottom-right',
+            position: 'middle-right',
+            triggerHidden: true, // tombol mengambang menutupi footer ponsel
           }}
           plugins={[
             {

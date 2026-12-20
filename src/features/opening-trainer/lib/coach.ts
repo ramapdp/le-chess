@@ -25,6 +25,7 @@ const END_REASON: Record<GameEnd['reason'], Msg> = {
   pengulangan: 'tiga kali pengulangan',
   'lima-puluh': 'aturan 50 langkah',
   menyerah: 'menyerah',
+  waktu: 'waktu habis',
 }
 
 /** Templat tetap: hanya nama bukaan, label, angka, dan SAN. Tidak ada penjelasan teori karangan. */
@@ -66,6 +67,7 @@ export function coachMessage(e: CoachEvent): string {
     case 'ended':
       if (e.end.reason === 'menyerah') return tr('Kamu menyerah.')
       if (e.end.reason === 'skakmat') return e.end.result === 'menang' ? tr('Skakmat, kamu menang.') : tr('Skakmat, kamu kalah.')
+      if (e.end.reason === 'waktu' && e.end.result !== 'remis') return e.end.result === 'menang' ? tr('Waktu habis, kamu menang.') : tr('Waktu habis, kamu kalah.')
       return tr('Remis karena {reason}.', { reason: tr(END_REASON[e.end.reason]) })
   }
 }

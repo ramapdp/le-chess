@@ -266,3 +266,6 @@ body { background-color: var(--color-paper); background-image: var(--paper-textu
 .board.orientation-white :is(.ranks, .files) :nth-child(even),
 .board.orientation-black :is(.ranks, .files) :nth-child(odd) { color: var(--sq-dark); }
 
+
+/* Panah digambar sendiri lewat customSvg (Board.tsx). Pratinjau gambar (hash berisi `true` = sedang digambar) baru muncul saat klik dilepas. */
+.board .cg-shapes line, .board [cgHash*=',true,'] { display: none; }

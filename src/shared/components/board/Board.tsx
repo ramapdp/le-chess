@@ -33,22 +33,21 @@ type Props = {
 
 const squares = (uci: string) => [uci.slice(0, 2), uci.slice(2, 4)] as [Key, Key]
 
-const isKnightMove = ([a, b]: [Key, Key]) => {
-  const dx = Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), dy = Math.abs(+a[1] - +b[1])
-  return dx * dy === 2
-}
-
-/** Panah kuda berbentuk L ala chess.com: sisi panjang dulu, lalu sisi pendek. 100 satuan = 1 kotak, titik 0,0 = pojok kiri-atas kotak asal, digeser 50 ke tengah. */
-function knightArrow([a, b]: [Key, Key], orientation: 'white' | 'black'): DrawShape {
+/** Panah ala chess.com: kuda berbentuk L (sisi panjang dulu), lainnya lurus. 100 satuan = 1 kotak, titik 0,0 = tengah kotak asal. */
+function arrow([a, b]: [Key, Key], orientation: 'white' | 'black', color = '#f2a92c'): DrawShape {
   const f = orientation === 'white' ? 1 : -1
   const dx = (b.charCodeAt(0) - a.charCodeAt(0)) * 100 * f
   const dy = (+a[1] - +b[1]) * 100 * f
-  const [cx, cy] = Math.abs(dx) > Math.abs(dy) ? [dx, 0] : [0, dy] // sudut L
-  const [ux, uy] = [Math.sign(dx - cx), Math.sign(dy - cy)] // arah sisi terakhir
-  const [tx, ty] = [dx, dy] // ujung panah (tengah kotak tujuan, sama seperti Chessground)
-  const [bx, by] = [tx - ux * 47, ty - uy * 47] // pangkal kepala panah
-  const c = '#15781B'
-  const html = `<g opacity="0.6" transform="translate(50 50)"><path d="M0 0L${cx} ${cy}L${bx} ${by}" stroke="${c}" stroke-width="15.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><polygon points="${tx},${ty} ${bx - uy * 31},${by + ux * 31} ${bx + uy * 31},${by - ux * 31}" fill="${c}"/></g>`
+  const knight = Math.abs(dx * dy) === 20_000
+  const [cx, cy] = !knight ? [0, 0] : Math.abs(dx) > Math.abs(dy) ? [dx, 0] : [0, dy] // sudut L
+  const unit = (x: number, y: number) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]
+  const [sx, sy] = knight ? unit(cx, cy) : unit(dx, dy) // arah sisi pertama
+  const [ux, uy] = unit(dx - cx, dy - cy) // arah sisi terakhir
+  const [bx, by] = [dx - ux * 37, dy - uy * 37] // pangkal kepala panah
+  const corner = knight ? `L${cx} ${cy}` : ''
+  // Ekor mulai 36 satuan dari tengah, supaya bidak asal tidak tertutup. Langkah satu petak mulai lebih dekat, kalau tidak batangnya nyaris hilang.
+  const gap = Math.hypot(dx, dy) < 150 ? 15 : 36
+  const html = `<g opacity="0.8" fill="${color}" transform="translate(50 50)"><path d="M${sx * gap} ${sy * gap}${corner}L${bx} ${by}" stroke="${color}" stroke-width="22" fill="none"/><polygon points="${dx},${dy} ${bx - uy * 27},${by + ux * 27} ${bx + uy * 27},${by - ux * 27}"/></g>`
   return { orig: a, customSvg: { html } }
 }
 
@@ -92,6 +91,17 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
       draggable: { showGhost: false },
       premovable: { enabled: false },
       movable: { free: false, color: 'both', events: { after: (orig, dest) => { playOwn.current?.(orig + dest); onMove.current?.(orig + dest) } } },
+      // Panah gambaran pengguna (klik kanan) memakai bentuk yang sama. `brush` dibiarkan supaya gambar ulang tetap menghapus;
+      // garis bawaannya dan pratinjau selagi menggeser disembunyikan di theme.css.
+      drawable: {
+        defaultSnapToValidMove: false, // panah bebas ke petak mana pun, bukan hanya arah gerak ratu/kuda
+        onChange: (shapes) => {
+          const { orientation, drawable } = api.current!.state
+          for (const s of shapes) {
+            if (s.dest) s.customSvg = arrow([s.orig, s.dest], orientation, s.brush === 'green' ? undefined : drawable.brushes[s.brush!].color).customSvg
+          }
+        },
+      },
     })
     return () => {
       api.current?.destroy()
@@ -126,7 +136,7 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
   useEffect(() => {
     const best = bestMove ? squares(bestMove) : null
     const shapes: DrawShape[] = []
-    if (best) shapes.push(isKnightMove(best) ? knightArrow(best, orientation) : { orig: best[0], dest: best[1], brush: 'green' })
+    if (best) shapes.push(arrow(best, orientation))
     if (mark) shapes.push(markBadge(mark.square as Key, mark.ok, mark.svg))
     const mated = matedKing(fen)
     if (mated) shapes.push(markBadge(mated, false, MATE_SVG))

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Chess } from 'chess.js'
 import { Board } from '@/shared/components/board/Board'
+import { Button } from '@/shared/components/ui/button'
 import { control, press, wrap } from '@/shared/lib/ui'
 import { browserStorage } from '@/features/game-review'
 import { dueCards, loadDeck } from '@/features/puzzles'
@@ -32,10 +33,10 @@ const piece = "pointer-events-none absolute -z-10 size-20 rotate-6 bg-contain bg
 function PhaseTile({ id, title, text, art, children }: { id: string; title: Msg; text: Msg; art: string; children: ReactNode }) {
   return (
     <section className={`${tile} ${plain}`} aria-labelledby={id}>
-      <span className={`${piece} top-2 -right-3 desk:top-6 desk:right-[calc(50%-6rem)] desk:size-48 desk:rotate-3`} style={{ backgroundImage: art }} aria-hidden="true" />
-      <h2 id={id} className={`${tileTitle} pt-14 dock:pt-24 desk:pt-52`}>{tr(title)}</h2>
+      <span className={`${piece} top-2 right-2 desk:top-4 desk:right-[calc(50%-4rem)] desk:size-32 desk:rotate-3`} style={{ backgroundImage: art }} aria-hidden="true" />
+      <h2 id={id} className={`${tileTitle} pt-14 dock:pt-24 desk:pt-32`}>{tr(title)}</h2>
       <p className={tileText}>{tr(text)}</p>
-      <ul className="mt-auto grid gap-2.5 pt-1 pb-[3px]">{children}</ul>
+      <ul className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-2.5 pt-1 pb-[3px]">{children}</ul>
     </section>
   )
 }
@@ -56,10 +57,10 @@ export function Home() {
         </h1>
 
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 desk:mt-6 desk:grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))] desk:gap-x-4">
-          <section className={`${tile} col-span-2 bg-accent text-white shadow-[0_6px_0_0_var(--color-accent-lip)] desk:col-span-1`} aria-labelledby="review-title">
-            <span className={`${piece} top-2 -right-3 dock:hidden`} style={{ backgroundImage: 'var(--wQ)' }} aria-hidden="true" />
+          <section className={`${tile} col-span-2 bg-accent text-white shadow-[0_6px_0_0_var(--color-accent-lip)] desk:col-span-1 desk:row-span-2`} aria-labelledby="review-title">
+            <span className={`${piece} top-2 right-2 dock:hidden`} style={{ backgroundImage: 'var(--wQ)' }} aria-hidden="true" />
             <h2 id="review-title" className={tileTitle}>{tr('Review')}</h2>
-            <p className={tileText}>{tr('Stockfish menandai tiap langkahmu.')}</p>
+            <p className={`${tileText} max-dock:pr-20`}>{tr('Stockfish menandai tiap langkahmu.')}</p>
             <Link to="/review" className={`${key} min-h-14 w-fit self-start justify-center px-7 text-lg`}>{tr('Tempel PGN')}</Link>
             {/* Ponsel: papan disembunyikan supaya semua menu muat di layar pertama. */}
             <figure className="mt-2 grid gap-3 rounded-ui bg-white p-3 text-ink max-dock:hidden">
@@ -74,21 +75,28 @@ export function Home() {
             </figure>
           </section>
 
+          <section className={`${tile} col-span-2 ${plain} pr-28 sm:pr-44`} aria-labelledby="play-title">
+            <span className={`${piece} top-1/2 right-2 -translate-y-1/2 dock:right-6`} style={{ backgroundImage: 'var(--wB)' }} aria-hidden="true" />
+            <h2 id="play-title" className={tileTitle}>{tr('Main lawan bot')}</h2>
+            <p className="max-w-md leading-[1.35] font-semibold">{tr('ELO 400 sampai 3000, dengan atau tanpa jam.')}</p>
+            <Button asChild className="mt-auto w-fit self-start px-8"><Link to="/bot">{tr('Mulai')}</Link></Button>
+          </section>
+
           <PhaseTile id="puzzle-title" title="Puzzle" text="Cari langkah terbaik." art="var(--wN)">
             <li><Link to="/puzzle" search={{ mode: 'rated' }} className={rowKey}>{tr('Berating')}</Link></li>
             <li><Link to="/puzzle" search={{ mode: 'rush' }} className={rowKey}>{tr('Rush')}</Link></li>
-            <li>
+            <li className="min-w-0">
               <Link to="/puzzle" search={{ mode: 'own' }} className={rowKey}>
-                {tr('Kesalahanku')}
-                {due > 0 && <span className="rounded-full bg-accent px-2 text-[.8rem] text-white">{due}</span>}
+                <span className="min-w-0 truncate">{tr('Kesalahanku')}</span>
+                {due > 0 && <span className="shrink-0 rounded-full bg-accent px-2 text-[.8rem] text-white">{due}</span>}
               </Link>
             </li>
           </PhaseTile>
 
           <PhaseTile id="coaching-title" title="Coaching" text="Latih tiap fase permainan." art="var(--wK)">
-            <li><Link to="/coaching/opening" className={rowKey}>{tr('Bukaan')}</Link></li>
-            <li><Link to="/coaching/middle" className={rowKey}>{tr('Tengah permainan')}</Link></li>
-            <li><Link to="/coaching/endgame" className={rowKey}>{tr('Akhir permainan')}</Link></li>
+            <li className="min-w-0"><Link to="/coaching/opening" className={rowKey}><span className="min-w-0 truncate">{tr('Bukaan')}</span></Link></li>
+            <li className="min-w-0"><Link to="/coaching/middle" className={rowKey}><span className="min-w-0 truncate">{tr('Tengah permainan')}</span></Link></li>
+            <li className="min-w-0"><Link to="/coaching/endgame" className={rowKey}><span className="min-w-0 truncate">{tr('Akhir permainan')}</span></Link></li>
           </PhaseTile>
 
           <section className={`${tile} col-span-2 ${plain} pr-28 sm:pr-44 desk:col-span-3`} aria-labelledby="report-title">

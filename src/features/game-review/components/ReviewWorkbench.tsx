@@ -212,10 +212,10 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
             )}
           </div>
 
-          {/* Papan: ponsel penuh lebar layar; desktop sebesar tinggi layar yang tersedia. */}
-          <div className="order-2 -mx-4 grid min-w-0 content-start gap-1.5 desk:col-start-1 desk:row-span-3 desk:row-start-1 desk:mx-0 desk:w-[min(100%,calc(100dvh-5.75rem))] desk:justify-self-center">
+          {/* Papan: ponsel selebar isi halaman; desktop sebesar tinggi layar yang tersedia. */}
+          <div className="order-2 grid min-w-0 content-start gap-1.5 desk:col-start-1 desk:row-span-3 desk:row-start-1 desk:w-[min(100%,calc(100dvh-5.75rem))] desk:justify-self-center">
             <PlayerLine p={players} side={flipped ? 'white' : 'black'} ply={variation ? variation.base : ply} />
-            <div className="flex items-stretch gap-1 desk:gap-2 [&_.board-frame]:w-auto [&_.board-frame]:min-w-0 [&_.board-frame]:flex-1 max-desk:[&_.board-frame]:rounded-none max-desk:[&_.board-frame]:[--corner:0px] max-desk:[&_.board-frame]:border-x-0 max-desk:[&_.board-frame]:shadow-none">
+            <div className="flex items-stretch gap-1 desk:gap-2 [&_.board-frame]:w-auto [&_.board-frame]:min-w-0 [&_.board-frame]:flex-1">
               <EvalBar value={curEval?.lines[0].eval} flipped={flipped} />
               <Board
                 fen={fen}
@@ -232,7 +232,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
             <PlayerLine p={players} side={flipped ? 'black' : 'white'} ply={variation ? variation.base : ply} />
           </div>
 
-          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-5 gap-2 bg-paper p-2 desk:static desk:bg-transparent desk:col-start-2 desk:row-start-2 desk:mx-0 desk:p-0">
+          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-5 gap-2 bg-paper p-2 max-dock:pb-6 desk:static desk:bg-transparent desk:col-start-2 desk:row-start-2 desk:mx-0 desk:p-0">
             <Button variant="outline" className="h-12 text-xl" aria-label={tr('Ke awal')} onClick={nav.start}>⏮</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label={tr('Mundur')} onClick={nav.back}>◀</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label={tr('Maju')} onClick={nav.next}>▶</Button>
@@ -260,7 +260,7 @@ function PlayerLine({ p, side, ply }: { p: PlayerInfo; side: 'white' | 'black'; 
   const elo = w ? p.whiteElo : p.blackElo
   const c = clockAt(p, ply, side)
   return (
-    <p className="flex h-7 items-center gap-x-2 font-bold whitespace-nowrap max-desk:px-4">
+    <p className="flex h-7 items-center gap-x-2 font-bold whitespace-nowrap">
       <span className="min-w-0 truncate"><span className={`mr-2 inline-block size-3 rounded-full border-2 border-ink ${w ? 'bg-white' : 'bg-ink'}`} role="img" aria-label={w ? tr('Putih') : tr('Hitam')} /><strong>{displayName(w ? p.white : p.black)}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · {tr('Kamu')}</span>}</span>
       {c && <span className="ml-auto flex-none font-mono tabular-nums">⏱ {fmtClock(c.left)}{c.used !== null && <span className="inline-block w-[6ch] text-right text-sm opacity-70">−{c.used.toFixed(1)}s</span>}</span>}
     </p>

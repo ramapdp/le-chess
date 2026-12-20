@@ -25,10 +25,12 @@ export const badge = 'inline-flex flex-wrap items-center gap-2 rounded-xs border
 export const wrap = 'mx-auto max-w-[1100px] px-4'
 export const row = 'flex flex-wrap items-center gap-x-3 gap-y-[.9rem]'
 export const chips = 'flex flex-wrap gap-[.6rem] pb-0.5'
+/** Chip satu baris yang digeser. p+-m: area gulir memotong apa pun di luar kotaknya, jadi lip tombol dan cincin fokus diberi ruang. */
+export const chipScroll = cn(chips, '-m-[5px] flex-nowrap overflow-x-auto p-[5px] [&>*]:shrink-0')
 export const reviewGrid = 'grid gap-5 desk:grid-cols-[minmax(0,560px)_1fr] desk:items-start'
-/** Papan penuh: ponsel edge-to-edge, desktop sebesar tinggi layar (--board-off = tinggi elemen di atas/bawah papan) dan menempel saat panel kanan digulir. */
+/** Papan penuh: ponsel selebar isi halaman, desktop sebesar tinggi layar (--board-off = tinggi elemen di atas/bawah papan) dan menempel saat panel kanan digulir. */
 export const fullGrid = 'grid gap-4 desk:grid-cols-[minmax(0,1fr)_clamp(280px,24vw,340px)] desk:items-start desk:gap-5'
-export const boardCol = '-mx-4 grid min-w-0 content-start desk:sticky desk:top-4 desk:mx-0 desk:w-[min(100%,calc(100dvh-var(--board-off,2.5rem)))] desk:justify-self-center [&_.board-frame]:w-full max-desk:[&_.board-frame]:rounded-none max-desk:[&_.board-frame]:border-x-0 max-desk:[&_.board-frame]:shadow-none'
+export const boardCol = 'grid min-w-0 content-start desk:sticky desk:top-4 desk:w-[min(100%,calc(100dvh-var(--board-off,2.5rem)))] desk:justify-self-center [&_.board-frame]:w-full'
 export const stack = 'grid min-w-0 gap-4'
 export const page = j(
   'mx-auto grid min-h-[calc(100vh-72px)] max-w-[1100px] content-start gap-5 px-4 pt-4 pb-6',

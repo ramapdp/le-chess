@@ -1,13 +1,13 @@
 import { tr } from '@/shared/i18n'
 import { loadSettings } from '@/shared/lib/settings'
-import type { Engine } from './engine'
+import type { BotEngine } from './engine'
 import { createStockfish, type WorkerLike } from './stockfish'
 
 /**
  * Membuat engine Stockfish di browser. Nama berkas engine dibaca dari /engine/engine.json
  * yang dibuat oleh `npm run copy-engine` (nama berkas Stockfish memuat nomor versi).
  */
-export async function createBrowserEngine(): Promise<Engine> {
+export async function createBrowserEngine(): Promise<BotEngine> {
   const variant = loadSettings().engine
   let js: string | undefined
   try {

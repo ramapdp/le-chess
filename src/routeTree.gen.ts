@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BotRouteImport } from './routes/bot'
 import { Route as LaporanRouteImport } from './routes/laporan'
 import { Route as LatihanRouteImport } from './routes/latihan'
 import { Route as PengaturanRouteImport } from './routes/pengaturan'
@@ -23,6 +24,11 @@ import { Route as CoachingOpeningRouteImport } from './routes/coaching.opening'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BotRoute = BotRouteImport.update({
+  id: '/bot',
+  path: '/bot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LaporanRoute = LaporanRouteImport.update({
@@ -73,6 +79,7 @@ const CoachingOpeningRoute = CoachingOpeningRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bot': typeof BotRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/pengaturan': typeof PengaturanRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bot': typeof BotRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/pengaturan': typeof PengaturanRoute
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bot': typeof BotRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
   '/pengaturan': typeof PengaturanRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bot'
     | '/laporan'
     | '/latihan'
     | '/pengaturan'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bot'
     | '/laporan'
     | '/latihan'
     | '/pengaturan'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/bot'
     | '/laporan'
     | '/latihan'
     | '/pengaturan'
@@ -149,6 +161,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BotRoute: typeof BotRoute
   LaporanRoute: typeof LaporanRoute
   LatihanRoute: typeof LatihanRoute
   PengaturanRoute: typeof PengaturanRoute
@@ -167,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bot': {
+      id: '/bot'
+      path: '/bot'
+      fullPath: '/bot'
+      preLoaderRoute: typeof BotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/laporan': {
@@ -237,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BotRoute: BotRoute,
   LaporanRoute: LaporanRoute,
   LatihanRoute: LatihanRoute,
   PengaturanRoute: PengaturanRoute,

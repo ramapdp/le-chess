@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { browserStorage, KIND_LABEL, KINDS, listGames, type Kind } from '@/features/game-review'
 import { Button } from '@/shared/components/ui/button'
-import { chips, panel, row } from '@/shared/lib/ui'
+import { chipScroll, panel, row } from '@/shared/lib/ui'
 import { PHASE_LABEL, type Phase } from '@/shared/lib/phase'
 import { DAY_MS, dueCards, ensureDeck, grade, loadDeck, nextDue, saveDeck, toPuzzle, type Card } from '../lib/leitner'
 import { applyResult, loadStats, saveStats, START_STATS } from '../lib/puzzles'
@@ -16,12 +16,12 @@ function KindChips({ deck, phase, kind }: { deck: Card[]; phase?: Phase; kind?: 
   if (!kinds.length) return null
   const due = dueCards(deck, Date.now(), { phase })
   return (
-    <nav className={chips} aria-label={tr('Kategori kesalahan')}>
-      <Button asChild variant={kind ? 'outline' : 'selected'} aria-current={kind ? undefined : 'true'}>
+    <nav className={chipScroll} aria-label={tr('Kategori kesalahan')}>
+      <Button asChild size="sm" variant={kind ? 'outline' : 'selected'} aria-current={kind ? undefined : 'true'}>
         <Link to="/puzzle" search={{ mode: 'own', phase }}>{tr('Semua')}</Link>
       </Button>
       {kinds.map((k) => (
-        <Button key={k} asChild variant={kind === k ? 'selected' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
+        <Button key={k} asChild size="sm" variant={kind === k ? 'selected' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
           <Link to="/puzzle" search={{ mode: 'own', phase, kind: k }}>{tr(KIND_LABEL[k])} · {due.filter((c) => c.kind === k).length}</Link>
         </Button>
       ))}
@@ -95,19 +95,21 @@ export function OwnMistakes({ phase, kind }: { phase?: Phase; kind?: Kind }) {
     }
   }
   return (
-    <Solver
-      key={`${card.id}-${i}`}
-      puzzle={toPuzzle(card)}
-      top={
-        <>
-          <KindChips deck={deck} phase={phase} kind={kind} />
-          <StatsPanel stats={stats} />
-          <p>{tr('Puzzle {i} dari {n}', { i: i + 1, n: queue.length })}{phase ? ` · ${tr(PHASE_LABEL[phase])}` : ''}{kind ? ` · ${tr(KIND_LABEL[kind])}` : ''}</p>
-        </>
+    <>
+      <KindChips deck={deck} phase={phase} kind={kind} />
+      <Solver
+        key={`${card.id}-${i}`}
+        puzzle={toPuzzle(card)}
+        top={
+          <>
+            <StatsPanel stats={stats} />
+            <p>{tr('Puzzle {i} dari {n}', { i: i + 1, n: queue.length })}{phase ? ` · ${tr(PHASE_LABEL[phase])}` : ''}{kind ? ` · ${tr(KIND_LABEL[kind])}` : ''}</p>
+    </>
       }
       onScore={onScore}
       onNext={() => setI(i + 1)}
       nextLabel={i + 1 < queue.length ? tr('Puzzle berikutnya') : tr('Selesai')}
     />
+    </>
   )
 }
