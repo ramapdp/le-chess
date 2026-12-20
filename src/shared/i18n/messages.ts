@@ -514,6 +514,5 @@ export const MESSAGES = {
   'Bot {elo}': ['Bot {elo}', 'Bot {elo}', 'Bot {elo}'],
   'Ganti pengaturan': ['Change settings', 'Modifier les réglages', 'Cambiar ajustes'],
   'Daftar langkah': ['Move list', 'Liste des coups', 'Lista de jugadas'],
-  'Lainnya': ['More', 'Plus', 'Más'],
   'Main': ['Play', 'Jouer', 'Jugar'],
 } as const satisfies Record<string, readonly [string, string, string]>

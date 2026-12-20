@@ -1,6 +1,5 @@
-import { Link, useRouterState } from '@tanstack/react-router'
-import { DropdownMenu } from 'radix-ui'
-import { Bot, ChessKnight, House, Ellipsis, ScanSearch, GraduationCap, Puzzle, TrendingUp, Settings } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Bot, ChessKnight, House, ScanSearch, GraduationCap, Puzzle, TrendingUp, Settings } from 'lucide-react'
 import { tr } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
@@ -29,24 +28,18 @@ const dockLink = [
 ].join(' ')
 
 // Ponsel: penanda aktif hanya di belakang ikon, supaya teks panjang tidak menabrak border.
-const pill = 'max-dock:grid max-dock:h-7 max-dock:w-12 max-dock:place-items-center max-dock:rounded-full max-dock:group-data-[status=active]:bg-soft max-dock:group-data-[state=open]:bg-soft'
+const pill = 'max-dock:grid max-dock:h-7 max-dock:w-12 max-dock:place-items-center max-dock:rounded-full max-dock:group-data-[status=active]:bg-soft'
 // Ponsel: Bot jadi tombol utama yang menonjol di tengah dock.
 const play = 'max-dock:-mt-7 max-dock:mb-1.5 max-dock:grid max-dock:size-15 max-dock:place-items-center max-dock:rounded-[20px] max-dock:bg-accent max-dock:text-white max-dock:shadow-[0_5px_0_0_var(--color-accent-lip),0_0_0_5px_#fff] max-dock:[&>svg]:size-[30px] max-dock:transition-[translate,box-shadow] max-dock:duration-[var(--press-ms)] max-dock:group-active:translate-y-[5px] max-dock:group-active:shadow-[0_0_0_0_var(--color-accent-lip),0_0_0_5px_#fff]'
 
-// Ponsel: lima kolom (Review, Coaching, Bot, Puzzle, Lainnya); sisanya di menu "Lainnya".
-const MORE = [MENU[0], MENU[5], { to: '/pengaturan', label: 'Pengaturan', Icon: Settings }] as const
-const moreItem = 'flex min-h-11 cursor-pointer items-center gap-[.6rem] rounded-xs px-3 text-sm font-extrabold outline-none data-[highlighted]:bg-paper data-[status=active]:bg-soft data-[status=active]:text-soft-ink'
-
-// Tablet: ikon di kanan atas. Desktop: di dasar sidebar.
+// Ponsel & tablet: ikon di kanan atas. Desktop: di dasar sidebar.
 const gear = [
-  'absolute top-3.5 right-3 flex max-dock:hidden size-11 items-center justify-center rounded-sm border-2 border-transparent font-extrabold text-ink hover:bg-soft data-[status=active]:border-accent data-[status=active]:bg-soft data-[status=active]:text-soft-ink',
+  'absolute top-3.5 right-3 flex size-11 items-center justify-center rounded-sm border-2 border-transparent font-extrabold text-ink hover:bg-soft data-[status=active]:border-accent data-[status=active]:bg-soft data-[status=active]:text-soft-ink',
   'desk:fixed desk:top-auto desk:right-auto desk:bottom-3 desk:left-2 desk:z-[51] desk:h-12 desk:w-[164px] desk:justify-start desk:gap-[.6rem] desk:px-[.6rem] desk:text-sm',
 ].join(' ')
 
 /** Bar atas hanya merek; menu ada di dock bawah supaya terjangkau ibu jari. */
 export function SiteHeader() {
-  const path = useRouterState({ select: (s) => s.location.pathname })
-  const inMore = MORE.some((m) => m.to === path)
   return (
     <>
       <header className="pt-2 desk:fixed desk:top-0 desk:left-0 desk:z-50 desk:w-[180px] desk:bg-black/[.1] desk:px-2 desk:pb-8">
@@ -59,9 +52,10 @@ export function SiteHeader() {
         <Settings size={22} strokeWidth={2.5} aria-hidden="true" />
         <span className="max-desk:hidden">{tr('Pengaturan')}</span>
       </Link>
+      {/* Ponsel: lima kolom (Review, Coaching, Bot, Puzzle, Laporan); beranda lewat logo. */}
       <nav className={dock} aria-label={tr('Utama')}>
         {MENU.map(({ to, label, Icon }) => (
-          <Link key={to} to={to} className={cn(dockLink, MORE.some((m) => m.to === to) && 'max-dock:hidden')} activeOptions={{ exact: to === '/' }}>
+          <Link key={to} to={to} className={cn(dockLink, to === '/' && 'max-dock:hidden')} activeOptions={{ exact: to === '/' }}>
             <span className={to === '/bot' ? play : pill}><Icon size={22} strokeWidth={2.5} aria-hidden="true" /></span>
             {to === '/bot' ? (
               <>
@@ -71,24 +65,6 @@ export function SiteHeader() {
             ) : <span className="max-w-full truncate">{tr(label)}</span>}
           </Link>
         ))}
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger className={cn(dockLink, 'cursor-pointer dock:hidden')} data-status={inMore ? 'active' : undefined}>
-            <span className={pill}><Ellipsis size={22} strokeWidth={2.5} aria-hidden="true" /></span>
-            <span className="max-w-full truncate">{tr('Lainnya')}</span>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content side="top" align="end" sideOffset={12} collisionPadding={8} className="z-[60] grid min-w-44 gap-1 rounded-sm border-2 border-line bg-white p-1 text-ink shadow-lip">
-              {MORE.map(({ to, label, Icon }) => (
-                <DropdownMenu.Item key={to} asChild>
-                  <Link to={to} className={moreItem}>
-                    <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
-                    {tr(label)}
-                  </Link>
-                </DropdownMenu.Item>
-              ))}
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
       </nav>
     </>
   )
