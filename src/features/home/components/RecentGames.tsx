@@ -34,15 +34,15 @@ export function RecentGames() {
     <section aria-labelledby="recent-title" className="grid gap-3">
       <h2 id="recent-title" className="text-[1.6rem] font-black tracking-[-.03em]">Game terakhir</h2>
       {games.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border-3 border-dashed border-ink bg-white p-[1.1rem] text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border-2 border-dashed border-line bg-white p-[1.1rem] text-ink">
           <p className="max-w-sm"><strong>Belum ada game.</strong> Hasil review tersimpan di sini, sampai 10 game. Mulai dengan menempel PGN di atas.</p>
         </div>
       ) : (
         <ul className="grid gap-3 pb-[3px]">
           {games.map((g) => (
             <li key={g.id} className="flex items-center gap-[.6rem]">
-              <Link to="/review" search={{ game: g.id }} className={`${control} ${press} grid min-h-11 min-w-0 flex-1 grid-cols-[3.5rem_1fr_auto] items-center gap-x-[.9rem] gap-y-1 bg-white py-2 pr-3 pl-2 text-ink hover:bg-gold sm:grid-cols-[3.5rem_1fr_4.5rem_4.5rem]`}>
-                <span className={`grid h-[2.6rem] place-items-center rounded-xs border-3 border-ink font-mono text-[.9rem] font-black ${resultKind(g.summary.result)}`}>{fmtResult(g.summary.result)}</span>
+              <Link to="/review" search={{ game: g.id }} className={`${control} ${press} grid min-h-11 min-w-0 flex-1 grid-cols-[3.5rem_1fr_auto] items-center gap-x-[.9rem] gap-y-1 bg-white py-2 pr-3 pl-2 text-ink hover:bg-soft sm:grid-cols-[3.5rem_1fr_4.5rem_4.5rem]`}>
+                <span className={`grid h-[2.6rem] place-items-center rounded-xs border-2 border-line font-mono text-[.9rem] font-black ${resultKind(g.summary.result)}`}>{fmtResult(g.summary.result)}</span>
                 <span className="grid min-w-0">
                   <strong>{g.summary.white} vs {g.summary.black}</strong>
                   <span className="text-[.8rem] opacity-75">{g.summary.opening?.name ?? 'Bukaan tidak dikenal'} · {fmtDate(g.savedAt)}</span>

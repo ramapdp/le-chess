@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LaporanRouteImport } from './routes/laporan'
 import { Route as LatihanRouteImport } from './routes/latihan'
+import { Route as PengaturanRouteImport } from './routes/pengaturan'
 import { Route as PuzzleRouteImport } from './routes/puzzle'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as CoachingIndexRouteImport } from './routes/coaching.index'
@@ -32,6 +33,11 @@ const LaporanRoute = LaporanRouteImport.update({
 const LatihanRoute = LatihanRouteImport.update({
   id: '/latihan',
   path: '/latihan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PengaturanRoute = PengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PuzzleRoute = PuzzleRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
+  '/pengaturan': typeof PengaturanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
   '/coaching/endgame': typeof CoachingEndgameRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
+  '/pengaturan': typeof PengaturanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
   '/coaching/endgame': typeof CoachingEndgameRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/laporan': typeof LaporanRoute
   '/latihan': typeof LatihanRoute
+  '/pengaturan': typeof PengaturanRoute
   '/puzzle': typeof PuzzleRoute
   '/review': typeof ReviewRoute
   '/coaching/endgame': typeof CoachingEndgameRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/laporan'
     | '/latihan'
+    | '/pengaturan'
     | '/puzzle'
     | '/review'
     | '/coaching/endgame'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/laporan'
     | '/latihan'
+    | '/pengaturan'
     | '/puzzle'
     | '/review'
     | '/coaching/endgame'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/laporan'
     | '/latihan'
+    | '/pengaturan'
     | '/puzzle'
     | '/review'
     | '/coaching/endgame'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LaporanRoute: typeof LaporanRoute
   LatihanRoute: typeof LatihanRoute
+  PengaturanRoute: typeof PengaturanRoute
   PuzzleRoute: typeof PuzzleRoute
   ReviewRoute: typeof ReviewRoute
   CoachingEndgameRoute: typeof CoachingEndgameRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/latihan'
       fullPath: '/latihan'
       preLoaderRoute: typeof LatihanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pengaturan': {
+      id: '/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof PengaturanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/puzzle': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LaporanRoute: LaporanRoute,
   LatihanRoute: LatihanRoute,
+  PengaturanRoute: PengaturanRoute,
   PuzzleRoute: PuzzleRoute,
   ReviewRoute: ReviewRoute,
   CoachingEndgameRoute: CoachingEndgameRoute,

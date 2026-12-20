@@ -1,0 +1,224 @@
+/* Set bidak di Pengaturan: atribut data-pieces di <html>. Berkas dan lisensinya di public/pieces. */
+[data-pieces='cburnett'] {
+  --wP: url('/pieces/cburnett/wP.svg');
+  --wN: url('/pieces/cburnett/wN.svg');
+  --wB: url('/pieces/cburnett/wB.svg');
+  --wR: url('/pieces/cburnett/wR.svg');
+  --wQ: url('/pieces/cburnett/wQ.svg');
+  --wK: url('/pieces/cburnett/wK.svg');
+  --bP: url('/pieces/cburnett/bP.svg');
+  --bN: url('/pieces/cburnett/bN.svg');
+  --bB: url('/pieces/cburnett/bB.svg');
+  --bR: url('/pieces/cburnett/bR.svg');
+  --bQ: url('/pieces/cburnett/bQ.svg');
+  --bK: url('/pieces/cburnett/bK.svg');
+}
+[data-pieces='merida'] {
+  --wP: url('/pieces/merida/wP.svg');
+  --wN: url('/pieces/merida/wN.svg');
+  --wB: url('/pieces/merida/wB.svg');
+  --wR: url('/pieces/merida/wR.svg');
+  --wQ: url('/pieces/merida/wQ.svg');
+  --wK: url('/pieces/merida/wK.svg');
+  --bP: url('/pieces/merida/bP.svg');
+  --bN: url('/pieces/merida/bN.svg');
+  --bB: url('/pieces/merida/bB.svg');
+  --bR: url('/pieces/merida/bR.svg');
+  --bQ: url('/pieces/merida/bQ.svg');
+  --bK: url('/pieces/merida/bK.svg');
+}
+[data-pieces='chessnut'] {
+  --wP: url('/pieces/chessnut/wP.svg');
+  --wN: url('/pieces/chessnut/wN.svg');
+  --wB: url('/pieces/chessnut/wB.svg');
+  --wR: url('/pieces/chessnut/wR.svg');
+  --wQ: url('/pieces/chessnut/wQ.svg');
+  --wK: url('/pieces/chessnut/wK.svg');
+  --bP: url('/pieces/chessnut/bP.svg');
+  --bN: url('/pieces/chessnut/bN.svg');
+  --bB: url('/pieces/chessnut/bB.svg');
+  --bR: url('/pieces/chessnut/bR.svg');
+  --bQ: url('/pieces/chessnut/bQ.svg');
+  --bK: url('/pieces/chessnut/bK.svg');
+}
+[data-pieces='fantasy'] {
+  --wP: url('/pieces/fantasy/wP.svg');
+  --wN: url('/pieces/fantasy/wN.svg');
+  --wB: url('/pieces/fantasy/wB.svg');
+  --wR: url('/pieces/fantasy/wR.svg');
+  --wQ: url('/pieces/fantasy/wQ.svg');
+  --wK: url('/pieces/fantasy/wK.svg');
+  --bP: url('/pieces/fantasy/bP.svg');
+  --bN: url('/pieces/fantasy/bN.svg');
+  --bB: url('/pieces/fantasy/bB.svg');
+  --bR: url('/pieces/fantasy/bR.svg');
+  --bQ: url('/pieces/fantasy/bQ.svg');
+  --bK: url('/pieces/fantasy/bK.svg');
+}
+[data-pieces='spatial'] {
+  --wP: url('/pieces/spatial/wP.svg');
+  --wN: url('/pieces/spatial/wN.svg');
+  --wB: url('/pieces/spatial/wB.svg');
+  --wR: url('/pieces/spatial/wR.svg');
+  --wQ: url('/pieces/spatial/wQ.svg');
+  --wK: url('/pieces/spatial/wK.svg');
+  --bP: url('/pieces/spatial/bP.svg');
+  --bN: url('/pieces/spatial/bN.svg');
+  --bB: url('/pieces/spatial/bB.svg');
+  --bR: url('/pieces/spatial/bR.svg');
+  --bQ: url('/pieces/spatial/bQ.svg');
+  --bK: url('/pieces/spatial/bK.svg');
+}
+[data-pieces='celtic'] {
+  --wP: url('/pieces/celtic/wP.svg');
+  --wN: url('/pieces/celtic/wN.svg');
+  --wB: url('/pieces/celtic/wB.svg');
+  --wR: url('/pieces/celtic/wR.svg');
+  --wQ: url('/pieces/celtic/wQ.svg');
+  --wK: url('/pieces/celtic/wK.svg');
+  --bP: url('/pieces/celtic/bP.svg');
+  --bN: url('/pieces/celtic/bN.svg');
+  --bB: url('/pieces/celtic/bB.svg');
+  --bR: url('/pieces/celtic/bR.svg');
+  --bQ: url('/pieces/celtic/bQ.svg');
+  --bK: url('/pieces/celtic/bK.svg');
+}
+[data-pieces='rhosgfx'] {
+  --wP: url('/pieces/rhosgfx/wP.svg');
+  --wN: url('/pieces/rhosgfx/wN.svg');
+  --wB: url('/pieces/rhosgfx/wB.svg');
+  --wR: url('/pieces/rhosgfx/wR.svg');
+  --wQ: url('/pieces/rhosgfx/wQ.svg');
+  --wK: url('/pieces/rhosgfx/wK.svg');
+  --bP: url('/pieces/rhosgfx/bP.svg');
+  --bN: url('/pieces/rhosgfx/bN.svg');
+  --bB: url('/pieces/rhosgfx/bB.svg');
+  --bR: url('/pieces/rhosgfx/bR.svg');
+  --bQ: url('/pieces/rhosgfx/bQ.svg');
+  --bK: url('/pieces/rhosgfx/bK.svg');
+}
+[data-pieces='sahne'] {
+  --wP: url('/pieces/sahne/wP.svg');
+  --wN: url('/pieces/sahne/wN.svg');
+  --wB: url('/pieces/sahne/wB.svg');
+  --wR: url('/pieces/sahne/wR.svg');
+  --wQ: url('/pieces/sahne/wQ.svg');
+  --wK: url('/pieces/sahne/wK.svg');
+  --bP: url('/pieces/sahne/bP.svg');
+  --bN: url('/pieces/sahne/bN.svg');
+  --bB: url('/pieces/sahne/bB.svg');
+  --bR: url('/pieces/sahne/bR.svg');
+  --bQ: url('/pieces/sahne/bQ.svg');
+  --bK: url('/pieces/sahne/bK.svg');
+}
+[data-pieces='papercut'] {
+  --wP: url('/pieces/papercut/wP.svg');
+  --wN: url('/pieces/papercut/wN.svg');
+  --wB: url('/pieces/papercut/wB.svg');
+  --wR: url('/pieces/papercut/wR.svg');
+  --wQ: url('/pieces/papercut/wQ.svg');
+  --wK: url('/pieces/papercut/wK.svg');
+  --bP: url('/pieces/papercut/bP.svg');
+  --bN: url('/pieces/papercut/bN.svg');
+  --bB: url('/pieces/papercut/bB.svg');
+  --bR: url('/pieces/papercut/bR.svg');
+  --bQ: url('/pieces/papercut/bQ.svg');
+  --bK: url('/pieces/papercut/bK.svg');
+}
+[data-pieces='wood'] {
+  --wP: url('/pieces/wood/wP.webp');
+  --wN: url('/pieces/wood/wN.webp');
+  --wB: url('/pieces/wood/wB.webp');
+  --wR: url('/pieces/wood/wR.webp');
+  --wQ: url('/pieces/wood/wQ.webp');
+  --wK: url('/pieces/wood/wK.webp');
+  --bP: url('/pieces/wood/bP.webp');
+  --bN: url('/pieces/wood/bN.webp');
+  --bB: url('/pieces/wood/bB.webp');
+  --bR: url('/pieces/wood/bR.webp');
+  --bQ: url('/pieces/wood/bQ.webp');
+  --bK: url('/pieces/wood/bK.webp');
+}
+[data-pieces='glass'] {
+  --wP: url('/pieces/glass/wP.webp');
+  --wN: url('/pieces/glass/wN.webp');
+  --wB: url('/pieces/glass/wB.webp');
+  --wR: url('/pieces/glass/wR.webp');
+  --wQ: url('/pieces/glass/wQ.webp');
+  --wK: url('/pieces/glass/wK.webp');
+  --bP: url('/pieces/glass/bP.webp');
+  --bN: url('/pieces/glass/bN.webp');
+  --bB: url('/pieces/glass/bB.webp');
+  --bR: url('/pieces/glass/bR.webp');
+  --bQ: url('/pieces/glass/bQ.webp');
+  --bK: url('/pieces/glass/bK.webp');
+}
+[data-pieces='metal'] {
+  --wP: url('/pieces/metal/wP.webp');
+  --wN: url('/pieces/metal/wN.webp');
+  --wB: url('/pieces/metal/wB.webp');
+  --wR: url('/pieces/metal/wR.webp');
+  --wQ: url('/pieces/metal/wQ.webp');
+  --wK: url('/pieces/metal/wK.webp');
+  --bP: url('/pieces/metal/bP.webp');
+  --bN: url('/pieces/metal/bN.webp');
+  --bB: url('/pieces/metal/bB.webp');
+  --bR: url('/pieces/metal/bR.webp');
+  --bQ: url('/pieces/metal/bQ.webp');
+  --bK: url('/pieces/metal/bK.webp');
+}
+[data-pieces='modernwood'] {
+  --wP: url('/pieces/modernwood/wP.webp');
+  --wN: url('/pieces/modernwood/wN.webp');
+  --wB: url('/pieces/modernwood/wB.webp');
+  --wR: url('/pieces/modernwood/wR.webp');
+  --wQ: url('/pieces/modernwood/wQ.webp');
+  --wK: url('/pieces/modernwood/wK.webp');
+  --bP: url('/pieces/modernwood/bP.webp');
+  --bN: url('/pieces/modernwood/bN.webp');
+  --bB: url('/pieces/modernwood/bB.webp');
+  --bR: url('/pieces/modernwood/bR.webp');
+  --bQ: url('/pieces/modernwood/bQ.webp');
+  --bK: url('/pieces/modernwood/bK.webp');
+}
+[data-pieces='klasik'] {
+  --wP: url('/pieces/wood/wP.webp');
+  --wN: url('/pieces/wood/wN.webp');
+  --wB: url('/pieces/wood/wB.webp');
+  --wR: url('/pieces/wood/wR.webp');
+  --wQ: url('/pieces/wood/wQ.webp');
+  --wK: url('/pieces/wood/wK.webp');
+  --bP: url('/pieces/wood/bP.webp');
+  --bN: url('/pieces/wood/bN.webp');
+  --bB: url('/pieces/wood/bB.webp');
+  --bR: url('/pieces/wood/bR.webp');
+  --bQ: url('/pieces/wood/bQ.webp');
+  --bK: url('/pieces/wood/bK.webp');
+}
+/* Kayu klasik: gambar set wood diwarnai ulang, putih keemasan (boxwood) dan hitam gelap (eboni). */
+:root { --klasik-w: sepia(.6) saturate(1.7) brightness(.97); --klasik-b: brightness(.45) saturate(.4) contrast(1.15); }
+[data-pieces='klasik'] .cg-wrap piece.white { filter: var(--klasik-w); }
+[data-pieces='klasik'] .cg-wrap piece.black { filter: var(--klasik-b); }
+[data-pieces='klasik'] .board cg-board piece.white.dragging { filter: var(--klasik-w) drop-shadow(0 6px 5px rgb(0 0 0 / 0.3)); }
+[data-pieces='klasik'] .board cg-board piece.black.dragging { filter: var(--klasik-b) drop-shadow(0 6px 5px rgb(0 0 0 / 0.3)); }
+[data-pieces] .cg-wrap piece.pawn.white { background-image: var(--wP); }
+[data-pieces] .cg-wrap piece.knight.white { background-image: var(--wN); }
+[data-pieces] .cg-wrap piece.bishop.white { background-image: var(--wB); }
+[data-pieces] .cg-wrap piece.rook.white { background-image: var(--wR); }
+[data-pieces] .cg-wrap piece.queen.white { background-image: var(--wQ); }
+[data-pieces] .cg-wrap piece.king.white { background-image: var(--wK); }
+[data-pieces] .cg-wrap piece.pawn.black { background-image: var(--bP); }
+[data-pieces] .cg-wrap piece.knight.black { background-image: var(--bN); }
+[data-pieces] .cg-wrap piece.bishop.black { background-image: var(--bB); }
+[data-pieces] .cg-wrap piece.rook.black { background-image: var(--bR); }
+[data-pieces] .cg-wrap piece.queen.black { background-image: var(--bQ); }
+[data-pieces] .cg-wrap piece.king.black { background-image: var(--bK); }
+
+/*
+ * Bidak 3D: gambar 360x460, lebih tinggi daripada petak. Papannya tetap datar; alas bidak didudukkan di petaknya
+ * dan kepalanya menjorok ke petak di atasnya (urutan tumpuk diatur `addPieceZIndex` di Board).
+ */
+[data-dim='3d'] .board cg-board piece { width: 13.75%; height: 17.57%; left: -1.4%; top: -5.6%; }
+/* Beri ruang di atas papan agar kepala bidak di baris teratas tidak terpotong. */
+[data-dim='3d'] .board-frame { overflow: visible; margin-top: 5%; }
+[data-dim='3d'] .promo-pick piece { background-size: contain; background-position: center; background-repeat: no-repeat; }

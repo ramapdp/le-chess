@@ -1,0 +1,9 @@
+Set bidak dari https://github.com/lichess-org/lila (public/piece), daftar lisensi di COPYING.md:
+- cburnett : Colin M.L. Burnett, GPLv2+ (disalin dari paket chessground)
+- merida   : Armando Hernandez Marroquin, GPLv2+  https://www.gnu.org/licenses/gpl-2.0.txt
+- chessnut : Alexis Luengas, Apache 2.0  https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt
+- fantasy, spatial, celtic : Maurizio Monge, MIT  https://github.com/maurimo/chess-art/blob/main/LICENSE
+- sahne    : BarioIsCoding, MIT No Attribution  https://github.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces
+- papercut : Nikolay Anzarov, CC BY 4.0  https://nikoichu.itch.io/  https://creativecommons.org/licenses/by/4.0/
+- wood, modernwood, glass, metal : James Clarke, MIT  https://github.com/clarkerubber/Staunton-Pieces/blob/master/LICENSE
+- rhosgfx  : RhosGFX, CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/

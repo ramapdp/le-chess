@@ -1,0 +1,5 @@
+marmer.jpg dan granit.jpg disusun (dipotong per petak dan diatur terang-gelapnya) dari tekstur ambientCG,
+lisensi CC0 1.0 (https://docs.ambientcg.com/license/):
+- https://ambientcg.com/view?id=Marble012     (marmer: petak terang)
+- https://ambientcg.com/view?id=Marble016     (marmer: petak gelap)
+- https://ambientcg.com/view?id=Granite002A   (granit: petak terang dan gelap)

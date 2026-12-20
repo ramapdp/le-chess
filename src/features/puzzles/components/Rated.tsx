@@ -41,7 +41,7 @@ export function Rated({ db }: { db: PuzzleDb }) {
     <>
       <div className={cn(chips, 'flex-nowrap overflow-x-auto [&>button]:shrink-0')} role="group" aria-label="Tema">
         {[undefined, ...db.themes].map((t) => (
-          <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'default' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
+          <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'selected' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
             {t ? THEME_LABELS[t] ?? t : 'Semua'}
           </Button>
         ))}

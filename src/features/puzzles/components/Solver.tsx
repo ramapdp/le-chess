@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { Chess } from 'chess.js'
 import type { Key } from 'chessground/types'
 import { queenPromo } from '@/features/opening-trainer/lib/play'
-import { playMoveSound } from '@/shared/lib/sound'
 import { Board } from '@/shared/components/board/Board'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
@@ -17,7 +16,6 @@ const WRONG_MS = 700 // lama langkah salah terlihat sebelum bidak meluncur kemba
 const PROMO = ['q', 'r', 'b', 'n'] as const
 const GLYPH = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }
 
-const sanOf = (fen: string, uci: string) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
 type Status = 'solving' | 'wrong' | 'solved' | 'shown'
 
 type Props = {
@@ -53,7 +51,6 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
   useEffect(() => {
     if (!replaying) return
     const id = setTimeout(() => {
-      playMoveSound(sanOf(fen, p.line[step]))
       setMark(null)
       setStep((s) => s + 1)
     }, REPLY_MS)
@@ -96,7 +93,6 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
     const uci = raw
     const c = new Chess(fen)
     const mate = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }) && c.isCheckmate()
-    playMoveSound(c.history()[0])
     const square = uci.slice(2, 4)
     if (uci === p.line[step] || mate) {
       setMark({ square, ok: true })
@@ -117,9 +113,9 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
   const side = p.color === 'w' ? 'Putih' : 'Hitam'
   const expected = p.line[step]
   const banner =
-    status === 'solved' ? { bg: 'bg-green-300', title: 'Puzzle selesai!', sub: spoiled ? 'Kali ini tanpa poin rating.' : 'Rating naik, lanjut ke berikutnya.' }
-    : status === 'wrong' ? { bg: 'bg-accent-2', title: 'Bukan itu', sub: auto ? 'Satu nyawa hilang.' : 'Coba langkah lain.' }
-    : status === 'shown' ? { bg: 'bg-accent', title: 'Solusi ditampilkan', sub: 'Panah hijau menunjukkan langkahnya.' }
+    status === 'solved' ? { bg: 'bg-soft', title: 'Puzzle selesai!', sub: spoiled ? 'Kali ini tanpa poin rating.' : 'Rating naik, lanjut ke berikutnya.' }
+    : status === 'wrong' ? { bg: 'bg-danger', title: 'Bukan itu', sub: auto ? 'Satu nyawa hilang.' : 'Coba langkah lain.' }
+    : status === 'shown' ? { bg: 'bg-mark', title: 'Solusi ditampilkan', sub: 'Panah hijau menunjukkan langkahnya.' }
     : { bg: 'bg-white', title: 'Giliranmu', sub: `Cari langkah terbaik untuk ${side}.` }
 
   return (

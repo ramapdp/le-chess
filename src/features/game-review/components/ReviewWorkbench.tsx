@@ -4,7 +4,6 @@ import type { Key } from 'chessground/types'
 import type { PositionEval } from '@/shared/types/chess'
 import { useNavigate } from '@tanstack/react-router'
 import { Board } from '@/shared/components/board/Board'
-import { playMoveSound } from '@/shared/lib/sound'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 import { card, errorBox, field, fullPage, panel, progressBar, row } from '@/shared/lib/ui'
@@ -116,7 +115,6 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
     const before = vply === 1 ? result.evals[variation.base] : varEvals[variation.fens[vply - 1]]
     return before ? rateVariationMove(variation.fens[vply - 1], variation.moves[vply - 1], variation.base + vply, before, curEval) : null
   }, [result, variation, vply, curEval, varEvals])
-  useEffect(() => { if (san) playMoveSound(san) }, [san, ply, vply])
   useEffect(() => setShowBest(false), [fen])
 
   // Analisis posisi variasi yang belum punya evaluasi.
@@ -213,6 +211,7 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
                 check={!!san && /[+#]/.test(san)}
                 bestMove={showBest ? bestUci : undefined}
                 orientation={flipped ? 'black' : 'white'}
+                mine={players.mine ?? 'white'}
                 interactive={{ dests, onMove: onBoardMove }}
                 resetKey={resetKey}
                 mark={!variation && mainMove ? { square: mainMove.uci.slice(2, 4), ok: true, svg: labelBadgeSvg(mainMove.label) } : undefined}
@@ -221,14 +220,14 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
             <PlayerLine p={players} side={flipped ? 'black' : 'white'} ply={variation ? variation.base : ply} />
           </div>
 
-          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-6 gap-2 p-2 desk:static desk:col-start-2 desk:row-start-2 desk:mx-0 desk:grid-cols-5 desk:p-0">
+          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-5 gap-2 bg-paper p-2 desk:static desk:bg-transparent desk:col-start-2 desk:row-start-2 desk:mx-0 desk:p-0">
             <Button variant="outline" className="h-12 text-xl" aria-label="Ke awal" onClick={nav.start}>⏮</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label="Mundur" onClick={nav.back}>◀</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label="Maju" onClick={nav.next}>▶</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label="Ke akhir" onClick={nav.end}>⏭</Button>
             <Button variant="outline" className="h-12 text-xl" aria-label="Putar papan" onClick={() => setFlipped((f) => !f)}>⇅</Button>
-            <Button variant="outline" className="h-12 px-0 text-[.65rem] desk:col-span-5 desk:text-base" onClick={() => setShowBest((v) => !v)} disabled={!bestUci} aria-pressed={showBest}>
-              {showBest && bestUci ? <><span className="font-mono">{uciToSan(fen, bestUci)}</span><span className="max-desk:hidden">&nbsp;(sembunyikan)</span></> : <><span className="desk:hidden">Terbaik</span><span className="max-desk:hidden">Langkah terbaik</span></>}
+            <Button variant="outline" className="col-span-5 h-12 text-base" onClick={() => setShowBest((v) => !v)} disabled={!bestUci} aria-pressed={showBest}>
+              {showBest && bestUci ? <><span className="font-mono">{uciToSan(fen, bestUci)}</span>&nbsp;(sembunyikan)</> : 'Langkah terbaik'}
             </Button>
           </div>
 
@@ -250,7 +249,7 @@ function PlayerLine({ p, side, ply }: { p: PlayerInfo; side: 'white' | 'black'; 
   const c = clockAt(p, ply, side)
   return (
     <p className="flex h-7 items-center gap-x-2 font-bold whitespace-nowrap max-desk:px-4">
-      <span className="min-w-0 truncate"><strong>{w ? '⬜' : '⬛'} {w ? p.white : p.black}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · Kamu</span>}</span>
+      <span className="min-w-0 truncate"><span className={`mr-2 inline-block size-3 rounded-full border-2 border-ink ${w ? 'bg-white' : 'bg-ink'}`} role="img" aria-label={w ? 'Putih' : 'Hitam'} /><strong>{w ? p.white : p.black}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · Kamu</span>}</span>
       {c && <span className="ml-auto flex-none font-mono tabular-nums">⏱ {fmtClock(c.left)}{c.used !== null && <span className="inline-block w-[6ch] text-right text-sm opacity-70">−{c.used.toFixed(1)}s</span>}</span>}
     </p>
   )

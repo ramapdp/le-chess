@@ -25,7 +25,7 @@ export function EvalGraph({ evals, ply, onSelect }: Props) {
       <rect x={0} y={0} width={n} height={100} fill="var(--color-ink)" />
       <polygon points={`0,100 ${pts} ${n},100`} fill="var(--color-paper)" />
       <line x1={0} x2={n} y1={50} y2={50} stroke="var(--color-accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-      <line x1={ply} x2={ply} y1={0} y2={100} stroke="var(--color-accent-2)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
+      <line x1={ply} x2={ply} y1={0} y2={100} stroke="var(--color-alert)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

@@ -17,7 +17,7 @@ export function CoachingHome() {
       <ul className="grid gap-5 min-[760px]:grid-cols-3">
         {AREAS.map(({ to, title, Icon, text }) => (
           <li key={to}>
-            <Link to={to} className={cn(card, press, 'grid h-full content-start gap-2 p-5 text-ink shadow-lip-sm hover:bg-gold')}>
+            <Link to={to} className={cn(card, press, 'grid h-full content-start gap-2 p-5 text-ink shadow-lip-sm hover:bg-soft')}>
               <Icon size={32} strokeWidth={2.5} aria-hidden="true" />
               <strong className="text-2xl font-black">{title}</strong>
               <span className="font-bold">{text}</span>

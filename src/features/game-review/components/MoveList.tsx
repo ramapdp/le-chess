@@ -40,7 +40,7 @@ export function MoveList({ moves, ply, onSelect, className = 'max-h-88', variati
             </button>
           ))}
           {variation && r === Math.floor(variation.base / 2) && (
-            <ol className="col-span-2 col-start-2 flex flex-wrap items-center gap-1 border-l-3 border-ink pl-2 font-mono" aria-label="Variasi">
+            <ol className="col-span-2 col-start-2 flex flex-wrap items-center gap-1 border-l-2 border-line pl-2 font-mono" aria-label="Variasi">
               {variation.moves.map((m, i) => {
                 const n = variation.base + i
                 return (

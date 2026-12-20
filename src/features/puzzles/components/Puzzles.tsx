@@ -33,7 +33,7 @@ export function Puzzles({ mode: initial, phase, kind }: { mode?: Mode; phase?: P
       <h1 className="sr-only">Puzzle</h1>
       <div className={chips} role="tablist" aria-label="Mode puzzle">
         {MODES.map((m) => (
-          <Button key={m.id} role="tab" aria-selected={mode === m.id} variant={mode === m.id ? 'default' : 'outline'} onClick={() => setMode(m.id)}>
+          <Button key={m.id} role="tab" aria-selected={mode === m.id} variant={mode === m.id ? 'selected' : 'outline'} onClick={() => setMode(m.id)}>
             {m.label}
           </Button>
         ))}

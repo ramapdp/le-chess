@@ -1,0 +1,5 @@
+kayu.jpg dan walnut.jpg disusun (dipotong per petak dan diwarnai) dari tekstur Poly Haven, lisensi CC0 1.0
+(https://polyhaven.com/license):
+- https://polyhaven.com/a/oak_veneer_01            (kayu: petak terang dan gelap)
+- https://polyhaven.com/a/white_maple_veneer       (walnut: petak terang)
+- https://polyhaven.com/a/american_walnut_veneer   (walnut: petak gelap)

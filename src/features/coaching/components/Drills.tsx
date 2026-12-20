@@ -27,7 +27,7 @@ function Picker({ kind }: { kind: DrillKind }) {
       <ul className="grid gap-4 min-[760px]:grid-cols-2">
         {drillsOf(kind).map((d) => (
           <li key={d.id}>
-            <Link to={m.to} search={{ drill: d.id }} className={cn(card, press, 'grid h-full gap-1 p-4 text-ink shadow-lip-sm hover:bg-gold')}>
+            <Link to={m.to} search={{ drill: d.id }} className={cn(card, press, 'grid h-full gap-1 p-4 text-ink shadow-lip-sm hover:bg-soft')}>
               <strong className="text-lg font-black">{d.title}</strong>
               <span className="font-bold">Sasaran: {d.goal}</span>
             </Link>
@@ -74,7 +74,7 @@ function Runner({ drill }: { drill: Drill }) {
             <strong className="text-xl font-black">{drill.title}</strong>
             <p className="font-extrabold">Sasaran: {drill.goal}</p>
             <p className={coachText}>{drill.tip}</p>
-            <fieldset className="m-0 flex flex-wrap gap-x-4 rounded-sm border-3 border-ink px-3 py-1 text-ink">
+            <fieldset className="m-0 flex flex-wrap gap-x-4 rounded-sm border-2 border-line px-3 py-1 text-ink">
               <legend className="px-1 font-bold">Level lawan</legend>
               {LEVEL_ORDER.map((l) => (
                 <label key={l} className="inline-flex min-h-11 cursor-pointer items-center gap-[.4rem] font-bold">

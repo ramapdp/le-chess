@@ -41,7 +41,7 @@ export function PlaySummary({ end, moves, userColor, labels, opening, onAgain, s
           </tbody>
         </table>
       )}
-      <textarea className="min-h-24 w-full resize-y rounded-sm border-3 border-ink p-2 font-mono text-ink" readOnly value={pgn} aria-label="PGN game" />
+      <textarea className="min-h-24 w-full resize-y rounded-sm border-2 border-line p-2 font-mono text-ink" readOnly value={pgn} aria-label="PGN game" />
       <div className={coachActions}>
         <Button onClick={openReview}>Buka di Review</Button>
         <Button variant="outline" onClick={onAgain}>Main lagi</Button>

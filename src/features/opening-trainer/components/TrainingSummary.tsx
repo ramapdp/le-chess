@@ -71,7 +71,7 @@ export function TrainingSummary({ state, opening, canContinue, longer, color, on
         </div>
       )}
       {canContinue && (
-        <fieldset className="m-0 flex flex-wrap gap-x-4 rounded-sm border-3 border-ink px-3 py-1 text-ink">
+        <fieldset className="m-0 flex flex-wrap gap-x-4 rounded-sm border-2 border-line px-3 py-1 text-ink">
           <legend className="px-1 font-bold">Level lawan</legend>
           {LEVEL_ORDER.map((l) => (
             <label key={l} className="inline-flex min-h-11 cursor-pointer items-center gap-[.4rem] font-bold">

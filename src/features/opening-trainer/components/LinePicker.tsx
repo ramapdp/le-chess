@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import type { Color } from '@/shared/types/chess'
 import { autoColor, groupFamilies, searchLines, userSteps, type EcoLine } from '../lib/lines'
 
-const lineRow = 'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border-3 border-ink bg-paper px-3 py-[.4rem] text-ink'
+const lineRow = 'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border-2 border-line bg-paper px-3 py-[.4rem] text-ink'
 const lineList = 'mt-[.6rem] grid gap-2 pb-[3px] pl-3'
 
 type Choice = 'auto' | Color
@@ -28,7 +28,7 @@ function LineRow({ line, choice }: { line: EcoLine; choice: Choice }) {
     )
   }
   return (
-    <Link to="/coaching/opening" search={{ line: line.id, color: choice === 'auto' ? undefined : choice }} className={`${lineRow} ${press} shadow-lip-sm hover:bg-gold`}>
+    <Link to="/coaching/opening" search={{ line: line.id, color: choice === 'auto' ? undefined : choice }} className={`${lineRow} ${press} shadow-lip-sm hover:bg-soft`}>
       {content}
     </Link>
   )
@@ -47,7 +47,7 @@ export function LinePicker({ lines }: { lines: EcoLine[] }) {
       <h1>Latihan bukaan</h1>
       <div className="grid gap-4">
         <fieldset className={`${surface} m-0 flex flex-wrap gap-x-5 gap-y-1 bg-white px-4 pt-2 pb-3`}>
-          <legend className="rounded-sm border-3 border-ink bg-gold px-3 py-[.1rem] font-extrabold text-ink">Warna</legend>
+          <legend className="rounded-sm border-2 border-line bg-soft px-3 py-[.1rem] font-extrabold text-ink">Warna</legend>
           {(['auto', 'w', 'b'] as const).map((c) => (
             <label key={c} className="inline-flex min-h-11 items-center gap-[.4rem] font-bold">
               <input className="size-5 min-h-0 accent-ink" type="radio" name="color" checked={choice === c} onChange={() => setChoice(c)} />

@@ -16,11 +16,11 @@ function KindChips({ deck, phase, kind }: { deck: Card[]; phase?: Phase; kind?: 
   const due = dueCards(deck, Date.now(), { phase })
   return (
     <nav className={chips} aria-label="Kategori kesalahan">
-      <Button asChild variant={kind ? 'outline' : 'default'} aria-current={kind ? undefined : 'true'}>
+      <Button asChild variant={kind ? 'outline' : 'selected'} aria-current={kind ? undefined : 'true'}>
         <Link to="/puzzle" search={{ mode: 'own', phase }}>Semua</Link>
       </Button>
       {kinds.map((k) => (
-        <Button key={k} asChild variant={kind === k ? 'default' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
+        <Button key={k} asChild variant={kind === k ? 'selected' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
           <Link to="/puzzle" search={{ mode: 'own', phase, kind: k }}>{KIND_LABEL[k]} · {due.filter((c) => c.kind === k).length}</Link>
         </Button>
       ))}

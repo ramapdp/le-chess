@@ -1,9 +1,8 @@
 /*
  * Satu-satunya tempat nilai tema (warna, radius, lip, font, breakpoint) didefinisikan.
  *
- * Brutalism ala Duolingo, satu bahasa untuk semua elemen: warna datar berkontras tinggi,
- * border tinta tebal, sudut membulat, dan "lip" hitam keras di bawah (tanpa blur) sehingga
- * tiap elemen tampak duduk di atas halaman seperti tombol fisik.
+ * Tema Sage: tetap bergaya Duolingo (sudut membulat, "lip" di bawah tanpa blur) dengan warna tenang.
+ * Border dan lip memakai warna senada (line / accent-lip), bukan hitam.
  *  - Permukaan (panel, papan, grafik, daftar): rounded-ui + shadow-lip.
  *  - Kontrol kecil (input, tombol langkah): rounded-sm + shadow-lip-sm.
  *  - Penanda (label langkah, bar progres): rounded-xs / rounded-full + shadow-lip-xs.
@@ -13,8 +12,8 @@
  * jadi utilitas: token tema, reset dasar, @keyframes, dan DOM buatan Chessground.
  */
 :root {
-  --border-w: 3px;
-  --lip: 5px;
+  --border-w: 2px;
+  --lip: 4px;
   --lip-sm: 3px;
   --lip-xs: 2px;
   --press-ms: 75ms;
@@ -23,35 +22,38 @@
   --background: var(--color-paper);
   --foreground: var(--color-ink);
   --primary: var(--color-accent);
-  --primary-foreground: var(--color-ink);
-  --border: var(--color-ink);
-  --input: var(--color-ink);
-  --ring: var(--color-accent-2);
-  --muted: #e5e7eb;
-  --secondary: #e5e7eb;
+  --primary-foreground: #fff;
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-accent);
+  --muted: var(--color-side);
+  --secondary: var(--color-soft);
   --secondary-foreground: var(--color-ink);
-  --destructive: var(--color-accent-2);
+  --destructive: var(--color-danger);
 }
 
 @theme static {
-  --color-paper: #fffbf0;
-  --color-ink: #111111;
-  --color-accent: #ffd60a;
-  --color-accent-2: #ff4d6d;
-  /* Kayu walnut + emas: latar dan judul di semua halaman. Kuning (accent) tinggal untuk sorotan kecil. */
-  --color-hero: #5b3a24;
-  --color-hero-a: #7a4f31;
-  --color-hero-b: #432a19;
-  --color-gold: #e3b23c;
-  --color-teal: #2dd4bf;
+  --color-paper: #f3f6f1;
+  --color-side: #e7eee4;
+  --color-line: #d5dfd1;
+  --color-ink: #2f3b33;
+  --color-title: #35473b;
+  --color-accent: #4f7a5a;
+  --color-accent-lip: #3b5e45;
+  --color-soft: #dcebdc;
+  --color-soft-ink: #35573f;
+  --color-mark: #efecc4;
+  --color-danger: #f6d9d2;
+  --color-alert: #c4553f;
+  --color-teal: #cfe6e1;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-ui: 16px;
 
-  --shadow-lip: 0 var(--lip) 0 0 var(--color-ink);
-  --shadow-lip-sm: 0 var(--lip-sm) 0 0 var(--color-ink);
-  --shadow-lip-xs: 0 var(--lip-xs) 0 0 var(--color-ink);
+  --shadow-lip: 0 var(--lip) 0 0 var(--color-line);
+  --shadow-lip-sm: 0 var(--lip-sm) 0 0 var(--color-line);
+  --shadow-lip-xs: 0 var(--lip-xs) 0 0 var(--color-line);
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -64,8 +66,8 @@
   --animate-stamp: stamp-flip 1.1s 0.8s both cubic-bezier(0.25, 1, 0.5, 1);
   --animate-stamp-out: stamp-out 1.1s 0.8s both steps(1);
   @keyframes stamp-flip {
-    0% { transform: rotate(9deg) rotateX(0); background: var(--color-accent-2); }
-    50% { transform: rotate(-3deg) rotateX(90deg); background: var(--color-accent-2); }
+    0% { transform: rotate(9deg) rotateX(0); background: var(--color-danger); }
+    50% { transform: rotate(-3deg) rotateX(90deg); background: var(--color-danger); }
     51% { background: var(--color-teal); }
     100% { transform: rotate(-5deg) rotateX(0); background: var(--color-teal); }
   }
@@ -89,17 +91,98 @@
   --radius-lg: var(--radius-ui);
 }
 
-/* Latar kayu: papan lantai walnut. Serat = noise SVG yang diregangkan horizontal, sambungan papan = garis gelap tiap 180px.
-   Hanya latar halaman; semua komponen tetap brutalis (border tinta, lip keras, warna datar). */
-body {
-  background-color: var(--color-hero);
-  background-image:
-    linear-gradient(180deg, transparent calc(100% - 3px), rgb(0 0 0 / 0.45) calc(100% - 3px)),
-    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%, rgb(0 0 0 / 0.12)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.08 0 0 0 0 0.03 0 0 0 1.3 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 100% 180px, 100% 180px, 600px 180px;
-  background-attachment: fixed;
+body { background-color: var(--color-paper); background-image: var(--paper-texture); background-size: var(--paper-size); }
+
+/* Pilihan di Pengaturan: atribut data-bg / data-board di <html> (dan di contoh warna pada halaman itu). */
+/* Reset dulu supaya contoh warna polos tidak mewarisi tekstur latar yang sedang aktif. */
+:root, [data-bg] { --paper-texture: none; --paper-size: auto; }
+[data-bg='sage'] { --color-paper: #f3f6f1; --color-side: #e7eee4; }
+[data-bg='putih'] { --color-paper: #fbfbfa; --color-side: #f0f1ef; }
+[data-bg='krem'] { --color-paper: #f8f5ee; --color-side: #eee8dc; }
+[data-bg='biru'] { --color-paper: #f3f5f9; --color-side: #e5eaf3; }
+[data-bg='felt'] {
+  --color-paper: #e6efe4; --color-side: #d9e6d6; --paper-size: 240px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.3 0 0 0 0 0.16 1.6 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='0.3' width='240' height='240' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='0.7' width='240' height='240' filter='url%28%23f1%29'/%3E%3C/svg%3E");
 }
+[data-bg='kayu'] {
+  --color-paper: #f5ede0; --color-side: #ece0cc; --paper-size: 768px;
+  --paper-texture: linear-gradient(rgb(248 242 232 / 0.68), rgb(248 242 232 / 0.68)), url('/backgrounds/kayu.jpg');
+}
+[data-bg='marmer'] {
+  --color-paper: #f4f4f2; --color-side: #e8e8e5; --paper-size: 768px;
+  --paper-texture: linear-gradient(rgb(247 247 245 / 0.55), rgb(247 247 245 / 0.55)), url('/backgrounds/marmer.jpg');
+}
+[data-bg='es'] {
+  --color-paper: #e8f2f7; --color-side: #d9e9f1; --paper-size: 480px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0125 0.025' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.4 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect opacity='0.9' width='480' height='480' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.025' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.6 0 0 0 0 0.75 2 0 0 0 -0.9'/%3E%3C/filter%3E%3Crect opacity='0.18' width='480' height='480' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='linen'] {
+  --color-paper: #f1f1e8; --color-side: #e6e6d9; --paper-size: 320px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5 0.025' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.35 0 0 0 0 0.22 1.4 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='0.28' width='320' height='320' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.025 0.5' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.35 0 0 0 0 0.22 1.4 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='0.28' width='320' height='320' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='bidak'] {
+  --color-paper: #f3f6f1; --color-side: #e7eee4; --paper-size: 96px;
+  --paper-texture: repeating-conic-gradient(rgb(79 122 90 / 0.07) 0 25%, transparent 0 50%);
+}
+[data-bg='kulit'] {
+  --color-paper: #f7ece4; --color-side: #eeded2; --paper-size: 320px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='e' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='3' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect opacity='0.16' width='320' height='320' filter='url%28%23e%29'/%3E%3C/svg%3E");
+}
+[data-bg='kertas'] {
+  --color-paper: #faf7ef; --color-side: #f0ebdd; --paper-size: 320px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='e' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' seed='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect opacity='0.12' width='320' height='320' filter='url%28%23e%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.2 1.6 0 0 0 -0.7'/%3E%3C/filter%3E%3Crect opacity='0.25' width='320' height='320' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='beton'] {
+  --color-paper: #eeeeec; --color-side: #e2e2df; --paper-size: 480px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0125' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0 0.3 1.8 0 0 0 -0.75'/%3E%3C/filter%3E%3Crect opacity='0.3' width='480' height='480' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.25 0 0 0 0 0.25 2.2 0 0 0 -1.1'/%3E%3C/filter%3E%3Crect opacity='0.35' width='480' height='480' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='pasir'] {
+  --color-paper: #f5eeda; --color-side: #ebe1c6; --paper-size: 240px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f0' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.4 0 0 0 0 0.15 3 0 0 0 -1.4'/%3E%3C/filter%3E%3Crect opacity='0.45' width='240' height='240' filter='url%28%23f0%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3 0 0 0 -1.4'/%3E%3C/filter%3E%3Crect opacity='0.8' width='240' height='240' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='denim'] {
+  --color-paper: #e6ecf4; --color-side: #d8e1ee; --paper-size: 240px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cpattern id='p' width='8' height='8' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 8 8 0M-2 2 2-2M6 10 10 6' stroke='%2346699c' stroke-width='2' fill='none'/%3E%3C/pattern%3E%3Crect opacity='0.14' width='240' height='240' fill='url%28%23p%29'/%3E%3Cfilter id='f1' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2 0 0 0 -0.8'/%3E%3C/filter%3E%3Crect opacity='0.6' width='240' height='240' filter='url%28%23f1%29'/%3E%3C/svg%3E");
+}
+[data-bg='rotan'] {
+  --color-paper: #f4ecdf; --color-side: #e9ddc8; --paper-size: 240px;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cpattern id='p' width='24' height='24' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 6H24M0 18H24M6 0V24M18 0V24M0 0 24 24M24 0 0 24' stroke='%238a6a3a' stroke-width='1.5' fill='none'/%3E%3C/pattern%3E%3Crect opacity='0.13' width='240' height='240' fill='url%28%23p%29'/%3E%3C/svg%3E");
+}
+/* Papan: dua warna petak, plus lapisan tekstur SVG buatan sendiri (kain, es) atau foto di public/boards. */
+:root, [data-board] { --sq-texture: linear-gradient(transparent, transparent); }
+:root, [data-board='sage'] { --sq-light: #e9ede0; --sq-dark: #8ca58a; }
+[data-board='hijau'] { --sq-light: #ebecd0; --sq-dark: #739552; }
+[data-board='cokelat'] { --sq-light: #efe3cf; --sq-dark: #a98664; }
+[data-board='biru'] { --sq-light: #e6e9ee; --sq-dark: #8c9db3; }
+[data-board='abu'] { --sq-light: #ebebeb; --sq-dark: #9c9c9c; }
+[data-board='ungu'] { --sq-light: #efedf4; --sq-dark: #8a7fae; }
+[data-board='mawar'] { --sq-light: #f5ecec; --sq-dark: #c58b97; }
+[data-board='malam'] { --sq-light: #a9aeb0; --sq-dark: #596164; }
+[data-board='kayu'] {
+  --sq-light: #d3a975; --sq-dark: #815f3e; /* warna cadangan selama gambar dimuat */
+  --sq-texture: url('/boards/kayu.jpg');
+}
+[data-board='walnut'] {
+  --sq-light: #e2caa4; --sq-dark: #76553a; /* warna cadangan selama gambar dimuat */
+  --sq-texture: url('/boards/walnut.jpg');
+}
+[data-board='marmer'] {
+  --sq-light: #dddcdc; --sq-dark: #636664; /* warna cadangan selama gambar dimuat */
+  --sq-texture: url('/boards/marmer.jpg');
+}
+[data-board='granit'] {
+  --sq-light: #d6d3ce; --sq-dark: #7d7b78; /* warna cadangan selama gambar dimuat */
+  --sq-texture: url('/boards/granit.jpg');
+}
+[data-board='kain'] {
+  --sq-light: #e6dfcd; --sq-dark: #8f9a78;
+  --sq-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cfilter id='f8' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5 0.02' numOctaves='1' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.14 1.4 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='.7' width='800' height='800' filter='url%28%23f8%29'/%3E%3Cfilter id='f9' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.5' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 0.95 1.4 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='.7' width='800' height='800' filter='url%28%23f9%29'/%3E%3C/svg%3E");
+}
+[data-board='es'] {
+  --sq-light: #e3eef4; --sq-dark: #8fb0c6;
+  --sq-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cfilter id='f14' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.014' numOctaves='5' seed='14'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.4 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect opacity='.55' width='800' height='800' filter='url%28%23f14%29'/%3E%3Cfilter id='f27' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.02' numOctaves='3' seed='27'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.5 0 0 0 0 0.65 1.4 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect opacity='.55' width='800' height='800' filter='url%28%23f27%29'/%3E%3C/svg%3E");
+}
+.board-swatch { display: block; width: 100%; height: 100%; background-image: var(--sq-texture), repeating-conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%); background-size: 400% 400%, 100% 100%; }
 
 @layer base {
   button, input, select { min-height: 44px; } /* target sentuh >= 44px */
@@ -107,7 +190,7 @@ body {
 }
 
 /* Fokus keyboard selalu terlihat (sengaja di luar layer agar menang atas `outline-none` milik Button). */
-:focus-visible { outline: 4px solid var(--color-accent-2); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -129,19 +212,18 @@ body {
 }
 .promo-pick button {
   width: 22%; aspect-ratio: 1; padding: 0; cursor: pointer; background: var(--color-paper);
-  border: var(--border-w) solid var(--color-ink); border-radius: var(--radius-sm); box-shadow: 0 var(--lip-sm) 0 0 var(--color-ink);
+  border: var(--border-w) solid var(--color-line); border-radius: var(--radius-sm); box-shadow: 0 var(--lip-sm) 0 0 var(--color-line);
 }
-.promo-pick button:hover { background: var(--color-accent); }
+.promo-pick button:hover { background: var(--color-soft); }
 .promo-pick piece { position: static; display: block; width: 100%; height: 100%; background-size: cover; pointer-events: none; }
 
-/* ---------- Papan ala chess.com: petak hijau-krem, koordinat di dalam petak, petunjuk langkah lembut ---------- */
+/* ---------- Papan dengan warna petak dari Pengaturan, koordinat di dalam petak, petunjuk langkah lembut ---------- */
 .board cg-board {
-  background-color: #eeeed2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath fill='%23769656' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E");
-  background-size: 25% 25%;
+  background-image: var(--sq-texture), repeating-conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%);
+  background-size: 100% 100%, 25% 25%;
 }
-.board cg-board square.last-move { background-color: rgb(255 255 51 / 0.5); }
-.board cg-board square.selected { background-color: rgb(255 255 51 / 0.55); }
+.board cg-board square.last-move { background-color: rgb(214 204 70 / 0.5); }
+.board cg-board square.selected { background-color: rgb(214 204 70 / 0.55); }
 .board cg-board square.move-dest { background: radial-gradient(rgb(0 0 0 / 0.16) 19%, transparent 20%); }
 .board cg-board square.oc.move-dest { background: radial-gradient(transparent 0, transparent 79%, rgb(0 0 0 / 0.16) 80%); }
 .board cg-board square.move-dest:hover { background: rgb(255 255 255 / 0.28); box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.7); }
@@ -156,7 +238,7 @@ body {
 .board.cg-wrap coords.files { left: 0; bottom: 0; width: 100%; height: auto; }
 .board.cg-wrap coords.files coord { text-align: right; padding-right: 4px; line-height: 1.5; }
 .board.orientation-white :is(.ranks, .files) :nth-child(odd),
-.board.orientation-black :is(.ranks, .files) :nth-child(even) { color: #eeeed2; }
+.board.orientation-black :is(.ranks, .files) :nth-child(even) { color: var(--sq-light); }
 .board.orientation-white :is(.ranks, .files) :nth-child(even),
-.board.orientation-black :is(.ranks, .files) :nth-child(odd) { color: #769656; }
+.board.orientation-black :is(.ranks, .files) :nth-child(odd) { color: var(--sq-dark); }
 

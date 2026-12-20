@@ -7,6 +7,8 @@ import 'chessground/assets/chessground.base.css'
 import 'chessground/assets/chessground.brown.css'
 import 'chessground/assets/chessground.cburnett.css'
 import { surface } from '@/shared/lib/ui'
+import { playSound, soundEvent } from '@/shared/lib/sound'
+import { Chess } from 'chess.js'
 
 type Props = {
   fen: string
@@ -15,6 +17,8 @@ type Props = {
   /** Langkah terbaik engine (UCI), digambar sebagai panah. */
   bestMove?: string
   orientation?: 'white' | 'black'
+  /** Sisimu, untuk membedakan bunyi langkahmu dan lawan. Bawaan: sisi di bawah papan. */
+  mine?: 'white' | 'black'
   /** Sisi yang sedang diskak (raja disorot merah dan bergetar). */
   check?: boolean
   /** Bila ada, papan bisa dimainkan: `dests` = langkah legal per petak asal, `onMove` menerima UCI tanpa promosi. */
@@ -26,26 +30,6 @@ type Props = {
   /** Lencana hasil langkah di pojok kanan-atas petak, ala chess.com: ✓ hijau atau ✗ merah. */
   mark?: { square: string; ok: boolean; /** Bila ada, isi SVG lencana (berpusat di 0,0, jari-jari 14) menggantikan ✓/✗. */ svg?: string }
 }
-
-let audio: AudioContext | undefined
-/** Bunyi langkah sintetis (tanpa berkas): ketukan kayu pendek; tangkapan lebih berat, skak lebih tinggi. */
-function tick(kind: 'move' | 'capture' | 'check') {
-  try {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') void audio.resume()
-    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain()
-    o.type = 'triangle'
-    o.frequency.setValueAtTime(kind === 'capture' ? 220 : kind === 'check' ? 520 : 340, t)
-    o.frequency.exponentialRampToValueAtTime(90, t + 0.09)
-    g.gain.setValueAtTime(kind === 'capture' ? 0.5 : 0.32, t)
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11)
-    o.connect(g).connect(audio.destination)
-    o.start(t)
-    o.stop(t + 0.12)
-  } catch { /* tanpa audio: abaikan */ }
-}
-
-const pieceCount = (fen: string) => fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length
 
 const squares = (uci: string) => [uci.slice(0, 2), uci.slice(2, 4)] as [Key, Key]
 
@@ -77,11 +61,12 @@ function markBadge(orig: Key, ok: boolean, svg?: string): DrawShape {
 }
 
 /** Papan hanya-lihat, atau bisa dimainkan bila `interactive` diberikan. Satu-satunya berkas yang menyentuh Chessground (GPL-3.0), jadi mudah diganti. */
-export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey, mark }: Props) {
+export function Board({ fen, lastMove, bestMove, orientation = 'white', check, interactive, highlight, resetKey, mark, mine }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
   const onMove = useRef(interactive?.onMove)
   onMove.current = interactive?.onMove
+  const playOwn = useRef<(uci: string) => void>(undefined) // diisi tiap render, dipakai handler Chessground
   const dests = interactive?.dests
 
   useEffect(() => {
@@ -90,10 +75,11 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
       // Papan interaktif atau tidak tetap sepanjang hidup komponen.
       viewOnly: !onMove.current,
       coordinates: true,
+      addPieceZIndex: true, // bidak 3D saling menutupi: yang lebih dekat harus di atas
       animation: { enabled: true, duration: 180 },
       draggable: { showGhost: false },
       premovable: { enabled: false },
-      movable: { free: false, color: 'both', events: { after: (orig, dest) => onMove.current?.(orig + dest) } },
+      movable: { free: false, color: 'both', events: { after: (orig, dest) => { playOwn.current?.(orig + dest); onMove.current?.(orig + dest) } } },
     })
     return () => {
       api.current?.destroy()
@@ -103,13 +89,27 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
 
   const checked = check ? (fen.split(' ')[1] === 'b' ? 'black' : 'white') : undefined
 
+  // Satu-satunya tempat bunyi langkah: saat bidak digerakkan di papan, atau saat posisi berubah dari luar.
   const prevFen = useRef(fen)
+  const heard = useRef<string>(undefined) // posisi yang bunyinya sudah diputar saat digerakkan
+  useEffect(() => { heard.current = undefined }, [resetKey])
   useEffect(() => {
     const prev = prevFen.current
     prevFen.current = fen
-    if (prev.split(' ')[0] === fen.split(' ')[0]) return
-    tick(checked ? 'check' : pieceCount(fen) < pieceCount(prev) ? 'capture' : 'move')
-  }, [fen, checked])
+    const placement = fen.split(' ')[0]
+    if (prev.split(' ')[0] === placement) return
+    if (heard.current !== placement) playSound(soundEvent(prev, fen, lastMove, mine ?? orientation))
+    heard.current = undefined
+  }, [fen]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  playOwn.current = (uci: string) => {
+    try {
+      const c = new Chess(fen)
+      c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4) }) // promosi belum dipilih: melempar, bunyinya menyusul
+      playSound(soundEvent(fen, c.fen(), uci, mine ?? orientation))
+      heard.current = c.fen().split(' ')[0]
+    } catch { /* tanpa bunyi di sini */ }
+  }
 
   useEffect(() => {
     const best = bestMove ? squares(bestMove) : null

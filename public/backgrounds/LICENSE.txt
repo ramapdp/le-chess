@@ -1,0 +1,3 @@
+Tekstur latar, lisensi CC0 1.0, diperkecil ke 768 px (dipucatkan lewat CSS):
+- kayu.jpg   : https://polyhaven.com/a/white_maple_veneer  (https://polyhaven.com/license)
+- marmer.jpg : https://ambientcg.com/view?id=Marble012     (https://docs.ambientcg.com/license/)

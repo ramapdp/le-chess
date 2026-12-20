@@ -20,35 +20,35 @@ const SAMPLE_LINE = ['e4', 'c5', 'Nf3', 'd6']
 
 const PUZZLE_MODES = ['Berating', 'Rush', 'Kesalahanku']
 
-const tile = (bg: string) =>
-  `grid content-start gap-3 rounded-[18px] border-4 border-ink p-5 text-ink shadow-[0_7px_0_var(--color-ink)] ${bg}`
+const tile =
+  'grid content-start gap-3 rounded-[18px] border-2 border-line bg-white p-5 shadow-lip'
 const tileTitle = 'flex items-center gap-2 text-2xl font-black tracking-[-.03em]'
 const tileText = 'max-w-[38rem] leading-[1.4] font-medium'
 const tileActions = 'mt-auto flex flex-wrap items-center gap-4'
-const chip = 'rounded-xs border-3 border-ink px-2.5 py-[.2rem] font-mono text-[.95rem] font-extrabold shadow-lip-sm'
+const chip = 'rounded-xs border-2 border-line px-2.5 py-[.2rem] font-mono text-[.95rem] font-extrabold shadow-lip-sm'
 
 export function Home() {
   return (
-    <main className="min-h-[calc(100vh-72px)] pb-12 text-white">
+    <main className="min-h-[calc(100vh-72px)] pb-12">
       <section className={`${wrap} grid items-center gap-7 pt-2 desk:grid-cols-[1fr_minmax(0,400px)] desk:gap-12 desk:pt-6`} aria-labelledby="hero-title">
         <div>
           <h1
             id="hero-title"
-            className="max-w-[13ch] text-[length:clamp(2.5rem,7vw,4.75rem)] leading-[.95] font-black tracking-[-.05em] text-gold text-balance [text-shadow:0_4px_0_var(--color-ink)]"
+            className="max-w-[13ch] text-[length:clamp(2.5rem,7vw,4.75rem)] leading-[.95] font-black tracking-[-.05em] text-title text-balance"
           >
             Salah itu bagian dari belajar.
           </h1>
           <p className="mt-5 max-w-lg text-[1.1rem] leading-normal font-medium">Tempel PGN dan Stockfish menandai tiap langkahmu. Latih bukaan dan pecahkan puzzle sampai tak ada lagi langkah yang salah.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button asChild size="lg" className="bg-gold text-ink"><Link to="/review">Tempel PGN</Link></Button>
-            <Link to="/coaching/opening" className="py-3 font-bold text-white hover:text-gold">Atau latih bukaan</Link>
+            <Button asChild size="lg"><Link to="/review">Tempel PGN</Link></Button>
+            <Link to="/coaching/opening" className="py-3 font-bold text-accent hover:underline">Atau latih bukaan</Link>
           </div>
         </div>
-        <figure className="grid gap-3 rounded-3xl border-4 border-ink bg-paper p-4 text-ink shadow-[0_8px_0_var(--color-ink)]">
+        <figure className="grid gap-3 rounded-3xl border-2 border-line bg-white p-4 shadow-lip">
           <Board fen={SHOWCASE.fen} lastMove={SHOWCASE.lastMove} bestMove="b3b8" />
           <figcaption className="flex items-center gap-4 pt-1 pb-1 text-[.9rem] leading-[1.4] font-semibold">
             <span
-              className="relative grid aspect-[5/4] w-16 shrink-0 animate-stamp place-items-center rounded-[18px] border-4 border-ink bg-teal font-mono text-[1.7rem] font-black tracking-tight text-ink shadow-[0_6px_0_var(--color-ink)] [transform:rotate(-5deg)] before:absolute before:inset-0 before:grid before:animate-stamp-out before:place-items-center before:rounded-[14px] before:bg-accent-2 before:content-['??'] after:content-['!!']"
+              className="relative grid aspect-[5/4] w-16 shrink-0 animate-stamp place-items-center rounded-[18px] border-2 border-line bg-teal font-mono text-[1.7rem] font-black tracking-tight text-ink shadow-lip [transform:rotate(-5deg)] before:absolute before:inset-0 before:grid before:animate-stamp-out before:place-items-center before:rounded-[14px] before:bg-danger before:content-['??'] after:content-['!!']"
               aria-hidden="true"
             />
             <span><strong>16. Qb8+</strong> ratu dikorbankan, mat dua langkah kemudian. Review menandai langkah seperti ini di gamemu.</span>
@@ -59,25 +59,25 @@ export function Home() {
       <div className={`${wrap} mt-10 grid gap-8`}>
         <RecentGames />
         <div className="grid gap-5 min-[760px]:grid-cols-2 min-[760px]:gap-6">
-          <section className={tile('bg-white')} aria-labelledby="train-title">
+          <section className={tile} aria-labelledby="train-title">
             <h2 id="train-title" className={tileTitle}><Dumbbell size={22} strokeWidth={2.5} aria-hidden="true" /> Latih bukaan</h2>
             <p className={tileText}>Mainkan jalur bukaan langkah demi langkah. Coach memberi petunjuk dan koreksi, lalu Stockfish menilai.</p>
             <ul className={chips} aria-label="Contoh jalur bukaan">
-              {SAMPLE_LINE.map((m) => <li key={m} className={`${chip} bg-green-400`}>{m}</li>)}
+              {SAMPLE_LINE.map((m) => <li key={m} className={`${chip} bg-soft`}>{m}</li>)}
               <li className={`${chip} border-dashed bg-white opacity-60 shadow-none`} aria-hidden="true">…</li>
             </ul>
             <div className={tileActions}>
-              <Button asChild size="lg" className="bg-ink text-white"><Link to="/coaching/opening">Pilih bukaan</Link></Button>
+              <Button asChild size="lg"><Link to="/coaching/opening">Pilih bukaan</Link></Button>
             </div>
           </section>
-          <section className={tile('bg-teal')} aria-labelledby="puzzle-title">
+          <section className={tile} aria-labelledby="puzzle-title">
             <h2 id="puzzle-title" className={tileTitle}><Puzzle size={22} strokeWidth={2.5} aria-hidden="true" /> Puzzle</h2>
             <p className={tileText}>Cari langkah terbaik dari posisi nyata. Pilih puzzle berating, adu cepat di Rush, atau ulangi kesalahan dari gamemu sendiri.</p>
             <ul className={chips} aria-label="Mode puzzle">
               {PUZZLE_MODES.map((m) => <li key={m} className={`${chip} bg-white`}>{m}</li>)}
             </ul>
             <div className={tileActions}>
-              <Button asChild size="lg" className="bg-ink text-white"><Link to="/puzzle">Mulai puzzle</Link></Button>
+              <Button asChild size="lg"><Link to="/puzzle">Mulai puzzle</Link></Button>
             </div>
           </section>
         </div>
