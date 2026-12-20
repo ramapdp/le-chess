@@ -35,7 +35,7 @@ function validGames(raw: unknown): SavedGame[] {
   return listGames({ getItem: (k) => m.get(k) ?? null, setItem: () => undefined })
 }
 
-/** Menggabungkan, bukan menimpa: kunci yang sama dipertahankan dari data lokal. */
+/** Menggabungkan, bukan menimpa: kunci yang sama dipertahankan dari data lokal, kecuali data lokal belum berkategori. */
 export function importBackup(kv: KV, text: string): ImportResult {
   let b: Partial<Backup> | null
   try {
@@ -50,7 +50,10 @@ export function importBackup(kv: KV, text: string): ImportResult {
   const games = validGames(b.games)
 
   const byKey = new Map(loadDigests(kv).map((d) => [d.key, d]))
-  for (const d of digests) if (!byKey.has(d.key)) byKey.set(d.key, d)
+  for (const d of digests) {
+    const cur = byKey.get(d.key)
+    if (!cur || (!cur.cats && d.cats)) byKey.set(d.key, d)
+  }
   writeDigests(kv, [...byKey.values()].sort((x, y) => y.playedAt - x.playedAt))
 
   saveDeck(kv, mergeCards(loadDeck(kv), cards))

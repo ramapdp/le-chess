@@ -6,6 +6,7 @@ import type { Key } from 'chessground/types'
 import 'chessground/assets/chessground.base.css'
 import 'chessground/assets/chessground.brown.css'
 import 'chessground/assets/chessground.cburnett.css'
+import { surface } from '@/shared/lib/ui'
 
 type Props = {
   fen: string
@@ -127,8 +128,8 @@ export function Board({ fen, lastMove, bestMove, orientation = 'white', check, i
   }, [fen, lastMove, bestMove, orientation, checked, dests, highlight, resetKey, mark?.square, mark?.ok, mark?.svg])
 
   return (
-    <div className="board-frame">
-      <div ref={el} className="board" data-check={checked} />
+    <div className={`board-frame ${surface} w-[min(100%,560px)] overflow-hidden`}>
+      <div ref={el} className="board aspect-square w-full" data-check={checked} />
     </div>
   )
 }

@@ -52,8 +52,8 @@ export function tally(labels: MoveLabel[]): Record<MoveLabel, number> {
   return out
 }
 
-export function pgnOf(moves: string[], end: GameEnd | null, userColor: Color): string {
-  const g = new Chess()
+export function pgnOf(moves: string[], end: GameEnd | null, userColor: Color, startFen?: string): string {
+  const g = new Chess(startFen)
   for (const u of moves) g.move(parseUci(u))
   const white = userColor === 'w'
   const result = !end ? '*' : end.result === 'remis' ? '1/2-1/2' : (end.result === 'menang') === white ? '1-0' : '0-1'
@@ -64,8 +64,8 @@ export function pgnOf(moves: string[], end: GameEnd | null, userColor: Color): s
   return pgn.endsWith(result) ? pgn : `${pgn} ${result}` // jaga token hasil di akhir movetext
 }
 
-export function fenOf(moves: string[]): string {
-  const g = new Chess()
+export function fenOf(moves: string[], startFen?: string): string {
+  const g = new Chess(startFen)
   for (const u of moves) g.move(parseUci(u))
   return g.fen()
 }

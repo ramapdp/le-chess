@@ -6,6 +6,8 @@ import { queenPromo } from '@/features/opening-trainer/lib/play'
 import { playMoveSound } from '@/shared/lib/sound'
 import { Board } from '@/shared/components/board/Board'
 import { Button } from '@/shared/components/ui/button'
+import { cn } from '@/shared/lib/utils'
+import { boardCol, fullGrid, panel, row, stack, surface } from '@/shared/lib/ui'
 import type { Puzzle } from '../lib/puzzles'
 import { THEME_LABELS } from '../lib/lichess'
 
@@ -115,15 +117,15 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
   const side = p.color === 'w' ? 'Putih' : 'Hitam'
   const expected = p.line[step]
   const banner =
-    status === 'solved' ? { cls: 'ok', title: 'Puzzle selesai!', sub: spoiled ? 'Kali ini tanpa poin rating.' : 'Rating naik, lanjut ke berikutnya.' }
-    : status === 'wrong' ? { cls: 'bad', title: 'Bukan itu', sub: auto ? 'Satu nyawa hilang.' : 'Coba langkah lain.' }
-    : status === 'shown' ? { cls: 'info', title: 'Solusi ditampilkan', sub: 'Panah hijau menunjukkan langkahnya.' }
-    : { cls: 'turn', title: 'Giliranmu', sub: `Cari langkah terbaik untuk ${side}.` }
+    status === 'solved' ? { bg: 'bg-green-300', title: 'Puzzle selesai!', sub: spoiled ? 'Kali ini tanpa poin rating.' : 'Rating naik, lanjut ke berikutnya.' }
+    : status === 'wrong' ? { bg: 'bg-accent-2', title: 'Bukan itu', sub: auto ? 'Satu nyawa hilang.' : 'Coba langkah lain.' }
+    : status === 'shown' ? { bg: 'bg-accent', title: 'Solusi ditampilkan', sub: 'Panah hijau menunjukkan langkahnya.' }
+    : { bg: 'bg-white', title: 'Giliranmu', sub: `Cari langkah terbaik untuk ${side}.` }
 
   return (
-    <section className="review" aria-label="Puzzle">
-      <div className="board-col">
-        <div className="promo-host">
+    <section className={fullGrid} aria-label="Puzzle">
+      <div className={cn(boardCol, '[--board-off:10rem]')}>
+        <div className="relative">
         <Board
           mark={mark ?? undefined}
           fen={fen}
@@ -146,25 +148,26 @@ export function Solver({ puzzle: p, auto, onScore, onNext, nextLabel = 'Puzzle b
         )}
         </div>
       </div>
-      <div className="side-col">
+      <div className={stack}>
         {top}
-        <div className={`panel puzzle-banner ${banner.cls}`} role="status">
-          <strong>{banner.title}</strong>
+        <div className={cn(surface, 'grid gap-[.15rem] p-4', banner.bg)} role="status">
+          <strong className="text-xl font-black">{banner.title}</strong>
           <span>{banner.sub}</span>
         </div>
-        <div className="panel">
-          <p className="puzzle-meta">
+        <div className={panel}>
+          <p className="text-[.9rem]">
             Tingkat {p.rating}
             {p.themes && p.themes.length > 0 && <> · {p.themes.map((t) => THEME_LABELS[t] ?? t).join(', ')}</>}
             {p.source === 'game' && <><br />Di game aslinya kamu bermain <strong>{p.san}</strong> (langkah {Math.ceil((p.ply ?? 1) / 2)}).</>}
           </p>
+          {!auto && (status === 'solved' || status === 'shown') && p.explain && <p className="text-[.9rem]">{p.explain}</p>}
           {auto ? null : status === 'solved' || status === 'shown' ? (
-            <div className="row">
+            <div className={row}>
               <Button onClick={onNext}>{nextLabel}</Button>
               {p.gameId && <Button asChild variant="outline"><Link to="/review" search={{ game: p.gameId }}>Lihat di review</Link></Button>}
             </div>
           ) : (
-            <div className="row">
+            <div className={row}>
                             <Button variant="outline" disabled={replaying} onClick={() => { setHinted(true); spoil() }}>Petunjuk</Button>
               <Button variant="outline" disabled={replaying} onClick={() => { spoil(); setStatus('shown'); setHinted(false) }}>Solusi</Button>
             </div>

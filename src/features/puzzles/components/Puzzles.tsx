@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
+import { chips, errorBox, fullPage, panel } from '@/shared/lib/ui'
+import type { Kind } from '@/features/game-review'
 import type { Phase } from '@/shared/lib/phase'
 import { loadPuzzleDb, type PuzzleDb } from '../lib/lichess'
 import { OwnMistakes } from './OwnMistakes'
@@ -13,7 +15,7 @@ const MODES = [
 ] as const
 export type Mode = (typeof MODES)[number]['id']
 
-export function Puzzles({ mode: initial, phase }: { mode?: Mode; phase?: Phase }) {
+export function Puzzles({ mode: initial, phase, kind }: { mode?: Mode; phase?: Phase; kind?: Kind }) {
   const [mode, setMode] = useState<Mode>(initial ?? 'rated')
   const [db, setDb] = useState<PuzzleDb | null>(null)
   const [failed, setFailed] = useState(false)
@@ -27,19 +29,19 @@ export function Puzzles({ mode: initial, phase }: { mode?: Mode; phase?: Phase }
   }, [attempt])
 
   return (
-    <main className="page">
-      <h1>Puzzle</h1>
-      <div className="chips" role="tablist" aria-label="Mode puzzle">
+    <main className={fullPage}>
+      <h1 className="sr-only">Puzzle</h1>
+      <div className={chips} role="tablist" aria-label="Mode puzzle">
         {MODES.map((m) => (
           <Button key={m.id} role="tab" aria-selected={mode === m.id} variant={mode === m.id ? 'default' : 'outline'} onClick={() => setMode(m.id)}>
             {m.label}
           </Button>
         ))}
       </div>
-      {mode === 'own' ? <OwnMistakes phase={phase} />
+      {mode === 'own' ? <OwnMistakes phase={phase} kind={kind} />
         : failed ? (
-          <div className="panel">
-            <p role="alert" className="error">Database puzzle gagal dimuat.</p>
+          <div className={panel}>
+            <p role="alert" className={errorBox}>Database puzzle gagal dimuat.</p>
             <div><Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button></div>
           </div>
         )

@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import { moveLoss, type SavedGame } from '@/features/game-review'
+import { explainOfMove, kindOfMove, moveLoss, type Kind, type SavedGame } from '@/features/game-review'
 import type { Color } from '@/shared/types/chess'
 
 /** `line` = solusi dalam UCI, langkah pertama milik pemecah; selalu berjumlah ganjil (berakhir di langkah pemecah). */
@@ -8,6 +8,10 @@ export type Puzzle = {
   /** 'game': dari kesalahan sendiri (san/gameId/ply terisi). 'lichess': dari database Lichess (themes/lastMove terisi). */
   source: 'game' | 'lichess'
   san?: string; gameId?: string; ply?: number; themes?: string[]
+  /** Jenis kesalahan (hanya sumber 'game'). */
+  kind?: Kind
+  /** Alasan langkahmu salah (sumber 'game'); kosong bila evaluasinya tak tersimpan. */
+  explain?: string
   /** Langkah lawan yang memicu puzzle (UCI), disorot di papan. */
   lastMove?: string
 }
@@ -48,7 +52,10 @@ export function puzzlesFrom(games: SavedGame[]): Puzzle[] {
       const line = trimLine(fen, top.pv[0] === m.best ? top.pv : [m.best])
       if (!line.length) continue
       seen.add(fen)
-      out.push({ id: `${g.id}:${m.ply}`, fen, line, color, source: 'game', san: m.san, gameId: g.id, ply: m.ply, rating: puzzleRating(moveLoss(top.eval, m.eval, color)) })
+      out.push({
+        id: `${g.id}:${m.ply}`, fen, line, color, source: 'game', san: m.san, gameId: g.id, ply: m.ply,
+        rating: puzzleRating(moveLoss(top.eval, m.eval, color)), kind: kindOfMove(g.result, m), explain: explainOfMove(g.result, m),
+      })
     }
   }
   return out

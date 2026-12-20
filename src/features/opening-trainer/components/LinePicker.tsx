@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
+import { field, moveBtn, page, press, surface } from '@/shared/lib/ui'
 import { Link } from '@tanstack/react-router'
 import type { Color } from '@/shared/types/chess'
 import { autoColor, groupFamilies, searchLines, userSteps, type EcoLine } from '../lib/lines'
+
+const lineRow = 'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border-3 border-ink bg-paper px-3 py-[.4rem] text-ink'
+const lineList = 'mt-[.6rem] grid gap-2 pb-[3px] pl-3'
 
 type Choice = 'auto' | Color
 const MAX_RESULTS = 50
@@ -10,21 +14,21 @@ function LineRow({ line, choice }: { line: EcoLine; choice: Choice }) {
   const chosen = choice === 'auto' ? autoColor(line.plies) : choice
   const content = (
     <>
-      <span className="mono">{line.eco}</span>
+      <span className="font-mono">{line.eco}</span>
       <strong>{line.name}</strong>
-      <span className="mono">{line.plies} ply</span>
+      <span className="font-mono">{line.plies} ply</span>
     </>
   )
   if (userSteps(line.plies, chosen) === 0) {
     return (
-      <span className="line-row line-row-off" aria-disabled="true">
+      <span className={`${lineRow} opacity-50`} aria-disabled="true">
         {content}
         <small>Tidak ada langkah untuk warna ini</small>
       </span>
     )
   }
   return (
-    <Link to="/latihan" search={{ line: line.id, color: choice === 'auto' ? undefined : choice }} className="line-row">
+    <Link to="/coaching/opening" search={{ line: line.id, color: choice === 'auto' ? undefined : choice }} className={`${lineRow} ${press} shadow-lip-sm hover:bg-gold`}>
       {content}
     </Link>
   )
@@ -39,21 +43,22 @@ export function LinePicker({ lines }: { lines: EcoLine[] }) {
   const searching = query.trim() !== ''
 
   return (
-    <main className="page">
+    <main className={page}>
       <h1>Latihan bukaan</h1>
-      <div className="picker">
-        <fieldset>
-          <legend>Warna</legend>
+      <div className="grid gap-4">
+        <fieldset className={`${surface} m-0 flex flex-wrap gap-x-5 gap-y-1 bg-white px-4 pt-2 pb-3`}>
+          <legend className="rounded-sm border-3 border-ink bg-gold px-3 py-[.1rem] font-extrabold text-ink">Warna</legend>
           {(['auto', 'w', 'b'] as const).map((c) => (
-            <label key={c}>
-              <input type="radio" name="color" checked={choice === c} onChange={() => setChoice(c)} />
+            <label key={c} className="inline-flex min-h-11 items-center gap-[.4rem] font-bold">
+              <input className="size-5 min-h-0 accent-ink" type="radio" name="color" checked={choice === c} onChange={() => setChoice(c)} />
               {c === 'auto' ? 'Otomatis' : c === 'w' ? 'Putih' : 'Hitam'}
             </label>
           ))}
         </fieldset>
-        <label htmlFor="search" className="picker-label">Cari bukaan atau kode ECO</label>
+        <label htmlFor="search" className="text-base font-extrabold text-paper">Cari bukaan atau kode ECO</label>
         <input
           id="search"
+          className={field}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -63,11 +68,11 @@ export function LinePicker({ lines }: { lines: EcoLine[] }) {
 
         {searching ? (
           found.length === 0 ? (
-            <p>Tidak ada bukaan yang cocok.</p>
+            <p className="font-bold">Tidak ada bukaan yang cocok.</p>
           ) : (
             <>
-              <p className="mono">{found.length > MAX_RESULTS ? `Menampilkan ${MAX_RESULTS} dari ${found.length} hasil` : `${found.length} hasil`}</p>
-              <ul className="line-list">
+              <p className="font-mono font-bold">{found.length > MAX_RESULTS ? `Menampilkan ${MAX_RESULTS} dari ${found.length} hasil` : `${found.length} hasil`}</p>
+              <ul className={lineList}>
                 {found.slice(0, MAX_RESULTS).map((l) => (
                   <li key={l.id}><LineRow line={l} choice={choice} /></li>
                 ))}
@@ -75,20 +80,20 @@ export function LinePicker({ lines }: { lines: EcoLine[] }) {
             </>
           )
         ) : (
-          <ul className="family-list">
+          <ul className="grid gap-[.6rem] pb-[3px]">
             {families.map((f) => (
               <li key={f.name}>
                 <button
                   type="button"
-                  className="move-btn family-btn"
+                  className={`${moveBtn} w-full font-extrabold`}
                   aria-expanded={open === f.name}
                   onClick={() => setOpen(open === f.name ? null : f.name)}
                 >
                   <span>{f.name}</span>
-                  <span className="mono">{f.lines.length}</span>
+                  <span className="font-mono">{f.lines.length}</span>
                 </button>
                 {open === f.name && (
-                  <ul className="line-list">
+                  <ul className={lineList}>
                     {f.lines.map((l) => (
                       <li key={l.id}><LineRow line={l} choice={choice} /></li>
                     ))}

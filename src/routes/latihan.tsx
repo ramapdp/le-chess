@@ -1,25 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { OpeningTrainer } from '@/features/opening-trainer'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-type Search = { line?: number; color?: 'w' | 'b'; stop?: number }
-
-const int = (v: unknown, min: number) => {
-  const n = v === undefined ? NaN : Number(v)
-  return Number.isInteger(n) && n >= min ? n : undefined
-}
-
+// Alamat lama: menu Latihan kini bagian dari Coaching. Parameter diteruskan; rute baru yang memvalidasinya.
 export const Route = createFileRoute('/latihan')({
-  // Kunci dikembalikan eksplisit (undefined bila tak valid): search anak digabung dengan search induk,
-  // jadi kunci yang sekadar dihilangkan tetap membawa nilai mentahnya.
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    line: int(s.line, 0),
-    color: s.color === 'w' || s.color === 'b' ? s.color : undefined,
-    stop: int(s.stop, 1),
-  }),
-  component: Latihan,
+  validateSearch: (s: Record<string, unknown>) => s as { line?: number; color?: 'w' | 'b'; stop?: number },
+  beforeLoad: ({ search }) => { throw redirect({ to: '/coaching/opening', search }) },
 })
-
-function Latihan() {
-  const { line, color, stop } = Route.useSearch()
-  return <OpeningTrainer lineId={line} color={color} stop={stop} />
-}

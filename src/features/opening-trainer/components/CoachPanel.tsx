@@ -1,4 +1,5 @@
 import { OpeningBadge } from '@/features/openings'
+import { coachActions, coachHead, coachText, coachPanel } from '@/shared/lib/ui'
 import { Button } from '@/shared/components/ui/button'
 import type { Opening } from '@/shared/types/chess'
 
@@ -17,13 +18,13 @@ type Props = {
 
 export function CoachPanel({ opening, step, total, message, judging, canAct, onHint, onReveal, onRestart }: Props) {
   return (
-    <div className="card coach-panel">
-      <div className="coach-head">
+    <div className={coachPanel}>
+      <div className={coachHead}>
         {opening && <OpeningBadge opening={opening} />}
-        <span className="mono">Langkah ke-{step} dari {total}</span>
+        <span className="font-mono">Langkah ke-{step} dari {total}</span>
       </div>
-      <p className="coach-message" aria-live="polite" aria-busy={judging}>{message}</p>
-      <div className="coach-actions">
+      <p className={coachText} aria-live="polite" aria-busy={judging}>{message}</p>
+      <div className={coachActions}>
         <Button variant="outline" onClick={onHint} disabled={!canAct}>Petunjuk</Button>
         <Button variant="outline" onClick={onReveal} disabled={!canAct}>Tampilkan langkah</Button>
         <Button variant="secondary" onClick={onRestart}>Mulai ulang</Button>

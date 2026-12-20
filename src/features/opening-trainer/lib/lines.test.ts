@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EcoLinesData } from '@/features/openings/lib/buildEco'
 import {
-  autoColor, familyOf, groupFamilies, lineToUci, parseLines, resolveColor, searchLines, userSteps,
+  autoColor, extensions, familyOf, groupFamilies, lineToUci, parseLines, resolveColor, searchLines, userSteps,
+  type EcoLine, tokens,
 } from './lines'
 
 const data = JSON.parse(
@@ -113,5 +114,16 @@ describe('loadEcoLines', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) })))
     const { loadEcoLines } = await import('./lines')
     await expect(loadEcoLines()).rejects.toThrowError(/404/)
+  })
+})
+
+describe('extensions', () => {
+  const mk = (id: number, pgn: string): EcoLine => ({ id, eco: 'B10', name: `L${id}`, pgn, plies: tokens(pgn).length })
+  const all = [mk(0, '1. e4 c6'), mk(1, '1. e4 c6 2. c4'), mk(2, '1. e4 c6 2. c4 d5'), mk(3, '1. e4 e5 2. Nf3')]
+  it('hanya jalur yang melanjutkan, terpendek dulu', () => {
+    expect(extensions(all, all[0]).map((l) => l.id)).toEqual([1, 2])
+  })
+  it('jalur yang dipotong bisa diperpanjang ke jalur aslinya', () => {
+    expect(extensions(all, all[2], 2).map((l) => l.id)).toEqual([1, 2])
   })
 })

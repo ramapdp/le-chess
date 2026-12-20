@@ -104,3 +104,78 @@ describe('findExitLine', () => {
     expect(findExitLine(lines, [])).toBeNull()
   })
 })
+
+describe('buildReport: kategori kesalahan', () => {
+  // 50 langkah per game; errors di phases tidak dipakai kategori, hanya cats.
+  const dc = (cats: Digest['cats']): Digest => dg({ phases: phases([10, 0], [30, 0], [10, 0]), cats })
+  const many = (n: number, cats: Digest['cats']) => Array.from({ length: n }, () => dc(cats))
+  const kindWeak = (r: ReturnType<typeof buildReport>) => r.weaknesses.filter((w) => w.kind === 'mistake')
+
+  it('kurang dari 10 digest berkategori: ditahan, kindNeed = sisanya, digest tanpa cats diabaikan', () => {
+    const r = buildReport([...many(4, { garpu: 3 }), ...Array.from({ length: 6 }, () => dg())])
+    expect(r.need).toBe(0)
+    expect(r.kindNeed).toBe(6)
+    expect(r.kinds).toEqual([])
+    expect(kindWeak(r)).toEqual([])
+  })
+
+  it('menandai kategori dengan tingkat >= 1,5x rata-rata kategori dan cukup kejadian', () => {
+    const r = buildReport(many(10, { garpu: 2 })) // 20 garpu / 500 langkah = 4%; baseline = 20 / (8 x 500)
+    expect(r.kindNeed).toBe(0)
+    const w = kindWeak(r)
+    expect(w).toHaveLength(1)
+    expect(w[0]).toMatchObject({ kind: 'mistake', mistake: 'garpu', count: 20, trend: null })
+    if (w[0].kind === 'mistake') {
+      expect(w[0].rate).toBeCloseTo(0.04, 5)
+      expect(w[0].baseline).toBeCloseTo(0.005, 5)
+      expect(w[0].impact).toBeCloseTo((0.04 - 0.005) * 500, 5)
+    }
+  })
+
+  it('kurang dari 5 kejadian: tidak ditandai', () => {
+    expect(kindWeak(buildReport([...many(1, { garpu: 4 }), ...many(9, {})]))).toEqual([])
+  })
+
+  it('posisi tidak pernah jadi kelemahan dan tidak masuk baseline, tetapi muncul di rincian', () => {
+    const r = buildReport(many(10, { posisi: 5 }))
+    expect(kindWeak(r)).toEqual([])
+    expect(r.kinds.find((k) => k.kind === 'posisi')).toMatchObject({ count: 50 })
+  })
+
+  it('rincian memuat semua 9 kategori dengan jumlah dan tingkat', () => {
+    const r = buildReport(many(10, { mat: 1 }))
+    expect(r.kinds).toHaveLength(9)
+    expect(r.kinds.find((k) => k.kind === 'mat')).toMatchObject({ count: 10 })
+    expect(r.kinds.find((k) => k.kind === 'garpu')).toMatchObject({ count: 0, rate: 0 })
+  })
+
+  it('tren dihitung bila >= 20 digest berkategori, null bila kurang', () => {
+    expect(buildReport(many(19, { mat: 1 })).kinds.every((k) => k.trend === null)).toBe(true)
+    const r = buildReport(many(20, { mat: 1 }))
+    expect(r.kinds.find((k) => k.kind === 'mat')!.trend).toEqual({ recent: 0.02, before: 0.02 })
+  })
+
+  it('kategori yang lemah di 10 game lama lalu membaik pindah ke "membaik", bukan kelemahan', () => {
+    const old = many(10, { garpu: 2 }) // dibuat lebih dulu = playedAt lebih kecil
+    const recent = many(10, {})
+    const r = buildReport([...old, ...recent])
+    expect(r.improved.map((s) => s.kind)).toEqual(['garpu'])
+    expect(r.improved[0].trend).toEqual({ recent: 0, before: 0.04 })
+    expect(kindWeak(r)).toEqual([])
+  })
+
+  it('kategori yang masih lemah di game terbaru tetap kelemahan, dengan tren', () => {
+    const r = buildReport([...many(10, { garpu: 2 }), ...many(10, { garpu: 2 })])
+    expect(r.improved).toEqual([])
+    const w = kindWeak(r)
+    expect(w).toHaveLength(1)
+    expect(w[0]).toMatchObject({ mistake: 'garpu', trend: { recent: 0.04, before: 0.04 } })
+  })
+
+  it('beberapa kategori lemah diurutkan menurut dampak (terbesar dulu)', () => {
+    // 30 garpu + 50 menggantung dari 500 langkah: baseline 80 / (8 x 500) = 2%; garpu 6%, menggantung 10%.
+    const r = buildReport(many(10, { garpu: 3, menggantung: 5 }))
+    expect(kindWeak(r).map((w) => (w.kind === 'mistake' ? w.mistake : ''))).toEqual(['menggantung', 'garpu'])
+    expect(r.weaknesses.map((x) => x.impact)).toEqual([...r.weaknesses.map((x) => x.impact)].sort((a, b) => b - a))
+  })
+})

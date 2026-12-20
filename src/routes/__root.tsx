@@ -20,6 +20,7 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       {
         rel: 'stylesheet',
         href: appCss,
@@ -35,7 +36,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="pb-[calc(80px+env(safe-area-inset-bottom))] text-white desk:pb-0 desk:pl-[220px]">
         <SiteHeader />
         {children}
         <TanStackDevtools

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
+import { panel, statsPanel } from '@/shared/lib/ui'
 import { browserStorage } from '@/features/game-review'
 import { pickNear, type PuzzleDb } from '../lib/lichess'
 import type { Puzzle } from '../lib/puzzles'
@@ -62,15 +63,15 @@ export function Rush({ db }: { db: PuzzleDb }) {
 
   if (phase !== 'run') {
     return (
-      <div className="panel">
-        {phase === 'over' && <p className="puzzle-rush-score">Skor: <strong>{score}</strong></p>}
+      <div className={panel}>
+        {phase === 'over' && <p className="text-2xl">Skor: <strong>{score}</strong></p>}
         <p>3 menit, 3 nyawa. Puzzle makin sulit tiap kamu benar; salah satu langkah = kehilangan nyawa. Rekor: <strong>{best}</strong></p>
         <div><Button onClick={start}>{phase === 'over' ? 'Main lagi' : 'Mulai'}</Button></div>
       </div>
     )
   }
   const top = (
-    <div className="panel puzzle-stats" aria-label="Rush">
+    <div className={statsPanel} aria-label="Rush">
       <div><span>Waktu</span><strong>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong></div>
       <div><span>Nyawa</span><strong>{'♥'.repeat(Math.max(lives, 0))}</strong></div>
       <div><span>Skor</span><strong>{score}</strong></div>
@@ -78,5 +79,5 @@ export function Rush({ db }: { db: PuzzleDb }) {
   )
   return puzzle
     ? <Solver key={puzzle.id} puzzle={puzzle} auto top={top} onScore={onScore} onNext={draw} />
-    : <div className="panel"><p><strong>Puzzle habis.</strong></p><div><Button onClick={finish}>Selesai</Button></div></div>
+    : <div className={panel}><p><strong>Puzzle habis.</strong></p><div><Button onClick={finish}>Selesai</Button></div></div>
 }

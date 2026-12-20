@@ -6,14 +6,16 @@ import { useNavigate } from '@tanstack/react-router'
 import { Board } from '@/shared/components/board/Board'
 import { playMoveSound } from '@/shared/lib/sound'
 import { Button } from '@/shared/components/ui/button'
+import { cn } from '@/shared/lib/utils'
+import { card, errorBox, field, fullPage, panel, progressBar, row } from '@/shared/lib/ui'
 import { useGameReview } from '../hooks/useGameReview'
 import { browserStorage, getGame, type SavedGame } from '../lib/history'
 import { defaultDepth, clampDepth, CONFIG } from '../lib/config'
 import { clockAt, fmtClock, parsePlayers, savedUsernames, type PlayerInfo } from '../lib/players'
-import { playMove, terminalEval, uciToSan, type VarMove } from '../lib/variation'
+import { playMove, rateVariationMove, terminalEval, uciToSan, type VarMove } from '../lib/variation'
 import { explainMove } from '../lib/explain'
 import { formatEval, labelBadgeSvg } from '../lib/labelMeta'
-import { SAMPLE_PGN, PENDING_PGN_KEY } from '../lib/sample'
+import { PENDING_PGN_KEY } from '../lib/sample'
 import { EvalBar } from './EvalBar'
 import { EvalGraph } from './EvalGraph'
 import { LabelBadge } from './LabelBadge'
@@ -108,6 +110,12 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
   const lastMove = variation ? (vply > 0 ? variation.moves[vply - 1] : result && variation.base > 0 ? result.moves[variation.base - 1] : null) : mainMove
   const san = lastMove?.san
   const bestUci = curEval?.lines[0].pv[0]
+  // Penilaian langkah variasi yang sedang tampil (butuh evaluasi sebelum dan sesudahnya).
+  const varRating = useMemo(() => {
+    if (!result || !variation || vply === 0 || !curEval) return null
+    const before = vply === 1 ? result.evals[variation.base] : varEvals[variation.fens[vply - 1]]
+    return before ? rateVariationMove(variation.fens[vply - 1], variation.moves[vply - 1], variation.base + vply, before, curEval) : null
+  }, [result, variation, vply, curEval, varEvals])
   useEffect(() => { if (san) playMoveSound(san) }, [san, ply, vply])
   useEffect(() => setShowBest(false), [fen])
 
@@ -148,35 +156,56 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
   }
 
   return (
-    <main className="page">
-      <h1>Review game</h1>
-      {missing && <p role="alert" className="error">Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.</p>}
+    <main className={fullPage}>
+      <h1 className={result ? 'sr-only' : undefined}>Review game</h1>
+      {missing && <p role="alert" className={errorBox}>Game tersimpan tidak ditemukan. Tempel PGN untuk menganalisis.</p>}
 
+      <div className={cn('grid gap-5', result && 'order-last')}>
       <GameImport onPick={setPgn} disabled={running} />
 
-      <section className="panel" aria-label="Masukkan game">
+      <section className={panel} aria-label="Masukkan game">
         <label htmlFor="pgn">PGN</label>
-        <textarea id="pgn" rows={6} maxLength={50_000} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder="Tempel PGN di sini" />
-        <div className="row">
+        <textarea id="pgn" className={field} rows={6} maxLength={50_000} value={pgn} onChange={(e) => setPgn(e.target.value)} placeholder="Tempel PGN di sini" />
+        <div className={row}>
           <label htmlFor="depth">Depth</label>
-          <input id="depth" type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
+          <input id="depth" className={cn(field, 'w-24')} type="number" min={CONFIG.depth.min} max={CONFIG.depth.max} value={depth} onChange={(e) => setDepth(Number(e.target.value))} onBlur={() => setDepth(clampDepth(depth))} />
           <Button onClick={() => { const d = clampDepth(depth); setDepth(d); navigate({ to: '/review', search: {}, replace: true }); start(pgn, d) }} disabled={running || !pgn.trim()}>Analisis</Button>
           {running && <Button variant="outline" onClick={cancel}>Batal</Button>}
-          <Button variant="outline" onClick={() => setPgn(SAMPLE_PGN)} disabled={running}>Contoh</Button>
         </div>
         {state.status === 'running' && (
           <p>
-            <progress max={state.total || 1} value={state.done} /> <span className="mono">{state.done}/{state.total}</span>
+            <progress className={progressBar} max={state.total || 1} value={state.done} /> <span className="font-mono">{state.done}/{state.total}</span>
           </p>
         )}
-        {state.status === 'error' && <p role="alert" className="error">{state.message}</p>}
+        {state.status === 'error' && <p role="alert" className={errorBox}>{state.message}</p>}
       </section>
+      </div>
 
       {result && (
-        <section className="review" aria-label="Hasil analisis">
-          <div className="board-col">
+        <>
+        {/* Desktop/tablet: papan sebesar tinggi layar di kiri; kolom kanan terkunci setinggi layar (pelatih, kontrol, daftar langkah yang menggulir sendiri, grafik).
+            Ponsel: pelatih di atas, papan penuh lebar, bilah kontrol menempel di atas dock. */}
+        <section className="grid gap-3 desk:h-[calc(100dvh-2rem)] desk:grid-cols-[minmax(0,1fr)_clamp(300px,26vw,380px)] desk:grid-rows-[auto_auto_minmax(0,1fr)] desk:gap-x-5 desk:gap-y-3" aria-label="Hasil analisis">
+          <div className={`${card} order-1 flex flex-col gap-1 p-3 max-desk:h-36 desk:col-start-2 desk:row-start-1`} aria-live="polite">
+            <p className="flex flex-none items-center gap-2 font-bold">
+              {san ? (<><span className="font-mono">{san}</span> {!variation && mainMove && <LabelBadge label={mainMove.label} />}{varRating && <LabelBadge label={varRating.label} />} </>) : 'Posisi awal '}
+              <span className="font-mono">{curEval ? formatEval(curEval.lines[0].eval) : varError ? 'engine gagal' : '…'}</span>
+              {variation ? <Button variant="outline" className="ml-auto h-6 min-h-0 px-2 text-[.65rem] [--lip:2px] [--radius-ui:8px]" onClick={() => { setPly(variation.base); exitVariation() }}>Kembali ke game</Button> : players.timeControl && <span className="ml-auto font-mono text-sm opacity-70">{players.timeControl}</span>}
+            </p>
+            {!variation && mainMove && result && (
+              <p className="min-h-0 overflow-y-auto text-[.95rem] leading-snug font-semibold">{explainMove(mainMove, result.fens[ply - 1], result.evals[ply - 1], result.evals[ply])}</p>
+            )}
+            {variation && (
+              <p className="min-h-0 overflow-y-auto text-[.95rem] leading-snug font-semibold">
+                {varRating ? varRating.text : vply === 0 ? 'Coba langkah lain di papan.' : 'Menilai langkahmu…'}
+              </p>
+            )}
+          </div>
+
+          {/* Papan: ponsel penuh lebar layar; desktop sebesar tinggi layar yang tersedia. */}
+          <div className="order-2 -mx-4 grid min-w-0 content-start gap-1.5 desk:col-start-1 desk:row-span-3 desk:row-start-1 desk:mx-0 desk:w-[min(100%,calc(100dvh-5.75rem))] desk:justify-self-center">
             <PlayerLine p={players} side={flipped ? 'white' : 'black'} ply={variation ? variation.base : ply} />
-            <div className="board-row">
+            <div className="flex items-stretch gap-1 desk:gap-2 [&_.board-frame]:w-auto [&_.board-frame]:min-w-0 [&_.board-frame]:flex-1 max-desk:[&_.board-frame]:rounded-none max-desk:[&_.board-frame]:border-x-0 max-desk:[&_.board-frame]:shadow-none">
               <EvalBar value={curEval?.lines[0].eval} flipped={flipped} />
               <Board
                 fen={fen}
@@ -190,47 +219,26 @@ export function ReviewWorkbench({ gameId, onSaved }: { gameId?: string; onSaved?
               />
             </div>
             <PlayerLine p={players} side={flipped ? 'black' : 'white'} ply={variation ? variation.base : ply} />
-            <div className="row nav">
-              <Button variant="outline" aria-label="Ke awal" onClick={nav.start}>⏮</Button>
-              <Button variant="outline" aria-label="Mundur" onClick={nav.back}>◀</Button>
-              <Button variant="outline" aria-label="Maju" onClick={nav.next}>▶</Button>
-              <Button variant="outline" aria-label="Ke akhir" onClick={nav.end}>⏭</Button>
-              <Button variant="outline" aria-label="Putar papan" onClick={() => setFlipped((f) => !f)}>⇅</Button>
-              <Button variant="outline" onClick={() => setShowBest((v) => !v)} disabled={!bestUci} aria-pressed={showBest}>
-                {showBest ? 'Sembunyikan' : 'Langkah terbaik'}
-              </Button>
-            </div>
-            {showBest && bestUci && <p className="players">Terbaik: <span className="mono">{uciToSan(fen, bestUci)}</span></p>}
-            {players.timeControl && <p className="players">Kontrol waktu: <span className="mono">{players.timeControl}</span></p>}
-            <p className="now" aria-live="polite">
-              {san ? (<><span className="mono">{san}</span> {!variation && mainMove && <LabelBadge label={mainMove.label} />} </>) : 'Posisi awal '}
-              <span className="mono">{curEval ? formatEval(curEval.lines[0].eval) : varError ? 'engine gagal' : '…'}</span>
-            </p>
-            {!variation && mainMove && result && (
-              <p className="players" aria-live="polite">{explainMove(mainMove, result.fens[ply - 1], result.evals[ply - 1], result.evals[ply])}</p>
-            )}
-            {variation && (
-              <div className="card variation" aria-label="Variasi">
-                <p className="players">Variasi dari langkah {variation.base}: coba langkah lain di papan.</p>
-                <ol className="mono">
-                  {variation.moves.map((m, i) => (
-                    <li key={i}>
-                      <button type="button" className="move-btn" aria-current={i + 1 === vply} onClick={() => setVply(i + 1)}>
-                        {(variation.base + i) % 2 === 0 ? `${Math.floor((variation.base + i) / 2) + 1}. ` : i === 0 ? `${Math.floor((variation.base + i) / 2) + 1}… ` : ''}{m.san}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-                <Button variant="outline" onClick={() => { setPly(variation.base); exitVariation() }}>Kembali ke game</Button>
-              </div>
-            )}
+          </div>
+
+          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 order-3 -mx-4 grid grid-cols-6 gap-2 p-2 desk:static desk:col-start-2 desk:row-start-2 desk:mx-0 desk:grid-cols-5 desk:p-0">
+            <Button variant="outline" className="h-12 text-xl" aria-label="Ke awal" onClick={nav.start}>⏮</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label="Mundur" onClick={nav.back}>◀</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label="Maju" onClick={nav.next}>▶</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label="Ke akhir" onClick={nav.end}>⏭</Button>
+            <Button variant="outline" className="h-12 text-xl" aria-label="Putar papan" onClick={() => setFlipped((f) => !f)}>⇅</Button>
+            <Button variant="outline" className="h-12 px-0 text-[.65rem] desk:col-span-5 desk:text-base" onClick={() => setShowBest((v) => !v)} disabled={!bestUci} aria-pressed={showBest}>
+              {showBest && bestUci ? <><span className="font-mono">{uciToSan(fen, bestUci)}</span><span className="max-desk:hidden">&nbsp;(sembunyikan)</span></> : <><span className="desk:hidden">Terbaik</span><span className="max-desk:hidden">Langkah terbaik</span></>}
+            </Button>
+          </div>
+
+          <div className="order-4 grid min-h-0 content-start gap-3 desk:col-start-2 desk:row-start-3 desk:grid-rows-[minmax(0,1fr)_auto]">
+            <MoveList variation={variation ? { base: variation.base, moves: variation.moves, vply, onSelect: setVply } : undefined} className="max-desk:max-h-72 desk:max-h-none desk:min-h-0" moves={result.moves} ply={variation ? variation.base : ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
             <EvalGraph evals={result.evals} ply={ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
           </div>
-          <div className="side-col">
-            <MoveList moves={result.moves} ply={variation ? variation.base : ply} onSelect={(p) => { exitVariation(); setPly(p) }} />
-            <Summary white={players.white} black={players.black} moves={result.moves} accuracy={result.accuracy} opening={result.opening} leftTheoryPly={result.leftTheoryPly} onSelect={(p) => { exitVariation(); setPly(p) }} />
-          </div>
         </section>
+        <Summary white={players.white} black={players.black} moves={result.moves} accuracy={result.accuracy} opening={result.opening} leftTheoryPly={result.leftTheoryPly} onSelect={(p) => { exitVariation(); setPly(p) }} />
+        </>
       )}
     </main>
   )
@@ -241,11 +249,9 @@ function PlayerLine({ p, side, ply }: { p: PlayerInfo; side: 'white' | 'black'; 
   const elo = w ? p.whiteElo : p.blackElo
   const c = clockAt(p, ply, side)
   return (
-    <p className="players">
-      <strong>{w ? '⬜' : '⬛'} {w ? p.white : p.black}</strong>
-      {elo && <span className="mono"> ({elo})</span>}
-      {p.mine === side && <span> · Kamu</span>}
-      {c && <span className="mono"> · ⏱ {fmtClock(c.left)}{c.used !== null && ` (−${c.used.toFixed(1)}s)`}</span>}
+    <p className="flex h-7 items-center gap-x-2 font-bold whitespace-nowrap max-desk:px-4">
+      <span className="min-w-0 truncate"><strong>{w ? '⬜' : '⬛'} {w ? p.white : p.black}</strong>{elo && <span className="font-mono"> ({elo})</span>}{p.mine === side && <span> · Kamu</span>}</span>
+      {c && <span className="ml-auto flex-none font-mono tabular-nums">⏱ {fmtClock(c.left)}{c.used !== null && <span className="inline-block w-[6ch] text-right text-sm opacity-70">−{c.used.toFixed(1)}s</span>}</span>}
     </p>
   )
 }

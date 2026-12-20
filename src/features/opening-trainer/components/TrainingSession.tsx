@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { fullPage, boardCol, fullGrid, stack } from '@/shared/lib/ui'
 import { Chess } from 'chess.js'
 import type { Key } from 'chessground/types'
 import type { Eco } from '@/features/openings'
@@ -9,11 +10,11 @@ import { whenVisible } from '@/shared/lib/visibility'
 import type { Color } from '@/shared/types/chess'
 import { coachMessage } from '../lib/coach'
 import { evaluateDeviation, type Deviation } from '../lib/evaluate'
-import { lineToUci, userSteps, type EcoLine } from '../lib/lines'
+import { extensions, lineToUci, userSteps, type EcoLine } from '../lib/lines'
 import { gameStatus, queenPromo, type Level } from '../lib/play'
 import {
   askHint, expectedMove, fenAt, isFinished, isUserTurn, judge, playCorrect, playOpponent, playWrong, reveal,
-  sanOf, startTrainer,
+  startTrainer,
 } from '../lib/trainer'
 import { CoachPanel } from './CoachPanel'
 import { PlaySession, type EngineHandle } from './PlaySession'
@@ -22,9 +23,9 @@ import { TrainingSummary } from './TrainingSummary'
 const OPPONENT_DELAY_MS = 600
 const epdOf = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
 
-type Props = { line: EcoLine; color: Color; eco: Eco; stopAt?: number }
+type Props = { line: EcoLine; color: Color; eco: Eco; stopAt?: number; lines: EcoLine[] }
 
-export function TrainingSession({ line, color, eco, stopAt }: Props) {
+export function TrainingSession({ line, color, eco, stopAt, lines }: Props) {
   // stopAt memotong jalur: latihan berhenti tepat setelah langkah buku di titik keluar teori.
   const uciLine = useMemo(() => lineToUci(line.pgn).slice(0, stopAt), [line, stopAt])
   const total = userSteps(uciLine.length, color)
@@ -33,6 +34,7 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
   const [t, setT] = useState(() => startTrainer(uciLine, color))
   const [message, setMessage] = useState(startMessage)
   const [judging, setJudging] = useState(false)
+  const [showAll, setShowAll] = useState(false) // "Tampilkan langkah": memainkan sisa jalur satu per satu
   const [rev, setRev] = useState(0)
   const token = useRef(0)
   const engineRef = useRef<Engine | null>(null)
@@ -61,7 +63,7 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
   const finished = isFinished(t)
   const canContinue = useMemo(() => finished && !gameStatus(t.line, color), [finished, t.line, color])
   const opponentTurn = !finished && !isUserTurn(t)
-  const canAct = isUserTurn(t) && !judging
+  const canAct = isUserTurn(t) && !judging && !showAll
 
   // Langkah otomatis lawan.
   useEffect(() => {
@@ -69,6 +71,13 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
     const id = setTimeout(() => setT((s) => playOpponent(s)), OPPONENT_DELAY_MS)
     return () => clearTimeout(id)
   }, [opponentTurn, t.ply])
+
+  // Sisa langkah pengguna dimainkan otomatis (dihitung salah); langkah lawan ditangani efek di atas.
+  useEffect(() => {
+    if (!showAll || !isUserTurn(t)) return
+    const id = setTimeout(() => setT((s) => reveal(s)), OPPONENT_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [showAll, t])
 
   // Engine dan evaluasi yang tertunda dibersihkan saat halaman ditinggalkan.
   useEffect(
@@ -139,14 +148,15 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
 
   function onReveal() {
     if (!canAct || !expected) return
-    setMessage(coachMessage({ kind: 'reveal', san: sanOf(fen, expected) }))
-    setT(reveal(t))
+    setMessage('Menampilkan seluruh jalur…')
+    setShowAll(true)
   }
 
   function onRestart() {
     token.current++ // evaluasi yang tertunda menjadi usang
     engineRef.current?.stop()
     setJudging(false)
+    setShowAll(false)
     setPlay(null)
     setT(startTrainer(uciLine, color))
     setMessage(startMessage)
@@ -169,10 +179,10 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
   }
 
   return (
-    <main className="page">
-      <h1>{line.name}</h1>
-      <section className="review" aria-label="Sesi latihan">
-        <div className="board-col">
+    <main className={fullPage}>
+      <h1 className="sr-only">{line.name}</h1>
+      <section className={fullGrid} aria-label="Sesi latihan">
+        <div className={boardCol}>
           <Board
             fen={fen}
             orientation={color === 'w' ? 'white' : 'black'}
@@ -184,9 +194,9 @@ export function TrainingSession({ line, color, eco, stopAt }: Props) {
             resetKey={rev}
           />
         </div>
-        <div className="side-col">
+        <div className={stack}>
           {finished ? (
-            <TrainingSummary state={t} opening={opening} canContinue={canContinue} onPlay={setPlay} onRestart={onRestart} />
+            <TrainingSummary state={t} opening={opening} canContinue={canContinue} longer={extensions(lines, line, uciLine.length)} color={color} onPlay={setPlay} onRestart={onRestart} />
           ) : (
             <CoachPanel
               opening={opening}

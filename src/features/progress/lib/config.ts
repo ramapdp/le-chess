@@ -12,4 +12,10 @@ export const PROGRESS = {
   exitMaxPly: 16,
   /** Tren akurasi: rata-rata N game terakhir dibanding N sebelumnya; butuh 2N game. */
   trendWindow: 10,
+  /** Digest berkategori minimal sebelum kelemahan kategori dihitung. */
+  minKindDigests: 10,
+  /** Kesalahan minimal dalam satu kategori agar bisa disebut lemah. */
+  minKindCount: 5,
+  /** Kategori "membaik" bila tingkat terbaru <= improveRatio x tingkat sebelumnya. */
+  improveRatio: 0.7,
 } as const

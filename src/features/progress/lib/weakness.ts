@@ -1,11 +1,16 @@
 import { familyOf, tokens, type EcoLine } from '@/features/opening-trainer'
+import { KINDS, type Kind } from '@/features/game-review'
 import { PHASES, type Phase } from '@/shared/lib/phase'
 import type { Color } from '@/shared/types/chess'
 import { PROGRESS } from './config'
 import type { Digest } from './digest'
 
+export type KindTrend = { recent: number; before: number }
+export type KindStat = { kind: Kind; count: number; rate: number; trend: KindTrend | null }
+
 export type Weakness =
   | { kind: 'phase'; phase: Phase; rate: number; baseline: number; moves: number; impact: number }
+  | { kind: 'mistake'; mistake: Kind; rate: number; baseline: number; count: number; trend: KindTrend | null; impact: number }
   | {
       kind: 'opening'; family: string; color: Color; games: number; score: number
       /** Ply tempat pemain keluar teori (paling sering); null bila tak tercatat. */
@@ -20,6 +25,12 @@ export type Report = {
   /** Berapa game lagi sampai laporan bermakna (0 = sudah cukup). */
   need: number
   weaknesses: Weakness[]
+  /** Berapa digest berkategori lagi sampai analisis kategori bermakna (0 = cukup). */
+  kindNeed: number
+  /** Semua kategori beserta jumlah dan tingkatnya; kosong sampai `kindNeed` = 0. */
+  kinds: KindStat[]
+  /** Kategori yang tadinya lemah dan kini membaik (bukan lagi kelemahan). */
+  improved: KindStat[]
 }
 
 const SCORE = { win: 1, draw: 0.5, loss: 0 } as const
@@ -34,13 +45,32 @@ const meanAccuracy = (ds: Digest[]): number | null => {
   return xs.length ? sum(xs) / xs.length : null
 }
 
+const KIND_COUNT = KINDS.filter((k) => k !== 'posisi')
+const movesOf = (ds: Digest[]) => sum(ds.map((d) => sum(PHASES.map((p) => d.phases[p].moves))))
+const countOf = (ds: Digest[], k: Kind) => sum(ds.map((d) => d.cats?.[k] ?? 0))
+const kindRate = (ds: Digest[], k: Kind) => rateOf(countOf(ds, k), movesOf(ds))
+/** Rata-rata tingkat per kategori, tanpa 'posisi'. */
+const kindBaseline = (ds: Digest[]) => {
+  const m = movesOf(ds)
+  return m > 0 ? sum(KIND_COUNT.map((k) => countOf(ds, k))) / (KIND_COUNT.length * m) : 0
+}
+const isWeakKind = (ds: Digest[], k: Kind): boolean => {
+  if (k === 'posisi') return false
+  const base = kindBaseline(ds)
+  const rate = kindRate(ds, k)
+  return base > 0 && rate > base && rate >= PROGRESS.ratio * base && countOf(ds, k) >= PROGRESS.minKindCount
+}
+
 export function buildReport(digests: Digest[]): Report {
   const games = digests.length
   const w = PROGRESS.trendWindow
   const byNew = [...digests].sort((a, b) => b.playedAt - a.playedAt)
   const recent = games >= 2 * w ? meanAccuracy(byNew.slice(0, w)) : null
   const before = games >= 2 * w ? meanAccuracy(byNew.slice(w, 2 * w)) : null
-  const base = { games, accuracy: meanAccuracy(digests), trend: recent !== null && before !== null ? recent - before : null }
+  const base = {
+    games, accuracy: meanAccuracy(digests), trend: recent !== null && before !== null ? recent - before : null,
+    kindNeed: 0, kinds: [] as KindStat[], improved: [] as KindStat[],
+  }
 
   const need = Math.max(0, PROGRESS.minDigests - games)
   if (need > 0) return { ...base, need, weaknesses: [] }
@@ -91,7 +121,29 @@ export function buildReport(digests: Digest[]): Report {
     })
   }
 
-  return { ...base, need: 0, weaknesses: out.sort((a, b) => b.impact - a.impact).slice(0, PROGRESS.maxItems) }
+  // Kategori kesalahan: hanya digest yang sudah diklasifikasi (cats ada).
+  const cd = digests.filter((d) => d.cats)
+  const kindNeed = Math.max(0, PROGRESS.minKindDigests - cd.length)
+  const kinds: KindStat[] = []
+  const improved: KindStat[] = []
+  if (kindNeed === 0) {
+    const sorted = [...cd].sort((a, b) => b.playedAt - a.playedAt)
+    const win = cd.length >= 2 * w ? { recent: sorted.slice(0, w), before: sorted.slice(w, 2 * w) } : null
+    const baseline = kindBaseline(cd)
+    const allMoves = movesOf(cd)
+    for (const kind of KINDS) {
+      const trend = win ? { recent: kindRate(win.recent, kind), before: kindRate(win.before, kind) } : null
+      const stat: KindStat = { kind, count: countOf(cd, kind), rate: kindRate(cd, kind), trend }
+      kinds.push(stat)
+      if (win && trend && isWeakKind(win.before, kind) && !isWeakKind(win.recent, kind) && trend.recent <= PROGRESS.improveRatio * trend.before) {
+        improved.push(stat)
+      } else if (isWeakKind(cd, kind)) {
+        out.push({ kind: 'mistake', mistake: kind, rate: stat.rate, baseline, count: stat.count, trend, impact: (stat.rate - baseline) * allMoves })
+      }
+    }
+  }
+
+  return { ...base, need: 0, kindNeed, kinds, improved, weaknesses: out.sort((a, b) => b.impact - a.impact).slice(0, PROGRESS.maxItems) }
 }
 
 const plain = (s: string) => s.replace(/[+#]/g, '')

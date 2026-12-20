@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { errorBox, page } from '@/shared/lib/ui'
 import { Link } from '@tanstack/react-router'
 import { loadEco, type Eco } from '@/features/openings'
 import { Button } from '@/shared/components/ui/button'
@@ -28,16 +29,16 @@ export function OpeningTrainer({ lineId, color, stop }: Props) {
 
   if (failed) {
     return (
-      <main className="page">
+      <main className={page}>
         <h1>Latihan bukaan</h1>
-        <p role="alert" className="error">Data bukaan gagal dimuat.</p>
+        <p role="alert" className={errorBox}>Data bukaan gagal dimuat.</p>
         <div><Button onClick={() => setAttempt((a) => a + 1)}>Coba lagi</Button></div>
       </main>
     )
   }
   if (!data) {
     return (
-      <main className="page">
+      <main className={page}>
         <h1>Latihan bukaan</h1>
         <p>Memuat data bukaan…</p>
       </main>
@@ -48,15 +49,15 @@ export function OpeningTrainer({ lineId, color, stop }: Props) {
   const line = data.lines[lineId]
   if (!line) {
     return (
-      <main className="page">
+      <main className={page}>
         <h1>Latihan bukaan</h1>
-        <p role="alert" className="error">Bukaan tidak ditemukan.</p>
-        <div><Button asChild><Link to="/latihan">Pilih bukaan</Link></Button></div>
+        <p role="alert" className={errorBox}>Bukaan tidak ditemukan.</p>
+        <div><Button asChild><Link to="/coaching/opening">Pilih bukaan</Link></Button></div>
       </main>
     )
   }
   // Jalur dipotong di titik keluar teori; sisi dipilih menurut panjang yang dilatih.
   const plies = Math.min(stop ?? line.plies, line.plies)
   const chosen = resolveColor(plies, color)
-  return <TrainingSession key={`${line.id}-${chosen}-${plies}`} line={line} color={chosen} eco={data.eco} stopAt={stop} />
+  return <TrainingSession key={`${line.id}-${chosen}-${plies}`} line={line} color={chosen} eco={data.eco} stopAt={stop} lines={data.lines} />
 }

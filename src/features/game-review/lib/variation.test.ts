@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playMove, terminalEval, uciToSan } from './variation'
+import { playMove, rateVariationMove, terminalEval, uciToSan } from './variation'
 
 const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
@@ -17,4 +17,10 @@ describe('variation', () => {
     expect(terminalEval(start)).toBeNull()
   })
   it('uciToSan', () => expect(uciToSan(start, 'g1f3')).toBe('Nf3'))
+  it('rateVariationMove: terbaik vs blunder', () => {
+    const ev = (fen: string, cp: number, pv: string[] = []) => ({ fen, lines: [{ eval: { cp }, pv }] })
+    const after = playMove(start, 'f2f3')!
+    expect(rateVariationMove(start, after, 1, ev(start, 30, ['e2e4']), ev(after.fen, -400)).label).toBe('blunder')
+    expect(rateVariationMove(start, after, 1, ev(start, 30, ['f2f3']), ev(after.fen, 30)).label).toBe('best')
+  })
 })

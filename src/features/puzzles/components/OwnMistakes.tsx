@@ -1,15 +1,35 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { browserStorage, listGames } from '@/features/game-review'
+import { browserStorage, KIND_LABEL, KINDS, listGames, type Kind } from '@/features/game-review'
 import { Button } from '@/shared/components/ui/button'
+import { chips, panel, row } from '@/shared/lib/ui'
 import { PHASE_LABEL, type Phase } from '@/shared/lib/phase'
 import { DAY_MS, dueCards, ensureDeck, grade, loadDeck, nextDue, saveDeck, toPuzzle, type Card } from '../lib/leitner'
 import { applyResult, loadStats, saveStats, START_STATS } from '../lib/puzzles'
 import { Solver } from './Solver'
 import { StatsPanel } from './StatsPanel'
 
+/** Chip "Semua" + satu per kategori yang punya kartu, dengan jumlah kartu jatuh tempo. Memilih chip mengubah URL. */
+function KindChips({ deck, phase, kind }: { deck: Card[]; phase?: Phase; kind?: Kind }) {
+  const kinds = KINDS.filter((k) => deck.some((c) => c.kind === k))
+  if (!kinds.length) return null
+  const due = dueCards(deck, Date.now(), { phase })
+  return (
+    <nav className={chips} aria-label="Kategori kesalahan">
+      <Button asChild variant={kind ? 'outline' : 'default'} aria-current={kind ? undefined : 'true'}>
+        <Link to="/puzzle" search={{ mode: 'own', phase }}>Semua</Link>
+      </Button>
+      {kinds.map((k) => (
+        <Button key={k} asChild variant={kind === k ? 'default' : 'outline'} aria-current={kind === k ? 'true' : undefined}>
+          <Link to="/puzzle" search={{ mode: 'own', phase, kind: k }}>{KIND_LABEL[k]} · {due.filter((c) => c.kind === k).length}</Link>
+        </Button>
+      ))}
+    </nav>
+  )
+}
+
 /** Puzzle dari langkah salah di game yang sudah kamu review, dijadwalkan ulang dengan kotak Leitner. */
-export function OwnMistakes({ phase }: { phase?: Phase }) {
+export function OwnMistakes({ phase, kind }: { phase?: Phase; kind?: Kind }) {
   const [deck, setDeck] = useState<Card[] | null>(null)
   // Antrean sesi (id kartu). Kartu yang gagal ditambahkan ke ujung supaya dicoba lagi hari ini.
   const [queue, setQueue] = useState<string[]>([])
@@ -26,32 +46,37 @@ export function OwnMistakes({ phase }: { phase?: Phase }) {
     ensureDeck(kv, listGames(kv), now)
     const d = loadDeck(kv)
     setDeck(d)
-    setQueue(dueCards(d, now, phase).map((c) => c.id))
+    setQueue(dueCards(d, now, { phase, kind }).map((c) => c.id))
     setStats(loadStats(kv, 'game'))
     setI(0)
-  }, [phase])
+  }, [phase, kind])
 
   if (deck === null) return null
   const card = deck.find((c) => c.id === queue[i])
   if (!card) {
     const upcoming = nextDue(deck, Date.now())
     const days = upcoming === null ? null : Math.max(1, Math.ceil((upcoming - Date.now()) / DAY_MS))
+    const scope = `${phase ? ` di fase ${PHASE_LABEL[phase].toLowerCase()}` : ''}${kind ? ` kategori ${KIND_LABEL[kind].toLowerCase()}` : ''}`
     const title = deck.length === 0
       ? 'Belum ada puzzle.'
       : queue.length === 0
-        ? `Tidak ada puzzle jatuh tempo${phase ? ` di fase ${PHASE_LABEL[phase].toLowerCase()}` : ''}.`
+        ? `Tidak ada puzzle jatuh tempo${scope}.`
         : 'Semua puzzle hari ini selesai.'
     return (
-      <div className="panel">
-        <p>
-          <strong>{title}</strong>{' '}
-          {deck.length === 0 ? 'Puzzle dibuat dari langkah salah di game yang sudah kamu review.' : days ? `Berikutnya ${days} hari lagi.` : ''}
-        </p>
-        <div className="row">
-          <Button asChild><Link to="/review">Review game</Link></Button>
-          {phase && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own' }}>Semua fase</Link></Button>}
+      <>
+        <KindChips deck={deck} phase={phase} kind={kind} />
+        <div className={panel}>
+          <p>
+            <strong>{title}</strong>{' '}
+            {deck.length === 0 ? 'Puzzle dibuat dari langkah salah di game yang sudah kamu review.' : days ? `Berikutnya ${days} hari lagi.` : ''}
+          </p>
+          <div className={row}>
+            <Button asChild><Link to="/review">Review game</Link></Button>
+            {phase && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', kind }}>Semua fase</Link></Button>}
+            {kind && <Button asChild variant="outline"><Link to="/puzzle" search={{ mode: 'own', phase }}>Semua kategori</Link></Button>}
+          </div>
         </div>
-      </div>
+      </>
     )
   }
 
@@ -72,7 +97,13 @@ export function OwnMistakes({ phase }: { phase?: Phase }) {
     <Solver
       key={`${card.id}-${i}`}
       puzzle={toPuzzle(card)}
-      top={<><StatsPanel stats={stats} /><p>Puzzle {i + 1} dari {queue.length}{phase ? ` · ${PHASE_LABEL[phase]}` : ''}</p></>}
+      top={
+        <>
+          <KindChips deck={deck} phase={phase} kind={kind} />
+          <StatsPanel stats={stats} />
+          <p>Puzzle {i + 1} dari {queue.length}{phase ? ` · ${PHASE_LABEL[phase]}` : ''}{kind ? ` · ${KIND_LABEL[kind]}` : ''}</p>
+        </>
+      }
       onScore={onScore}
       onNext={() => setI(i + 1)}
       nextLabel={i + 1 < queue.length ? 'Puzzle berikutnya' : 'Selesai'}

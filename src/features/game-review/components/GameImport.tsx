@@ -4,6 +4,7 @@ import { browserStorage } from '../lib/history'
 import { fetchGames as fetchChesscom } from '../lib/chesscom'
 import { ImportError, USER_KEYS, type ImportedGame, type ImportErrorCode } from '../lib/importTypes'
 import { fetchGames as fetchLichess } from '../lib/lichess'
+import { errorBox, field, panel, row } from '@/shared/lib/ui'
 
 type Source = 'lichess' | 'chesscom'
 
@@ -71,27 +72,27 @@ export function GameImport({ onPick, disabled }: { onPick: (pgn: string) => void
   }
 
   return (
-    <section className="panel" aria-label="Import game">
-      <div className="row" role="group" aria-label="Sumber game">
+    <section className={panel} aria-label="Import game">
+      <div className={row} role="group" aria-label="Sumber game">
         {(Object.keys(SOURCES) as Source[]).map((k) => (
           <Button key={k} type="button" size="sm" variant={k === source ? 'default' : 'outline'} aria-pressed={k === source} disabled={disabled} onClick={() => choose(k)}>
             {SOURCES[k].label}
           </Button>
         ))}
       </div>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); load() }}>
+      <form className={row} onSubmit={(e) => { e.preventDefault(); load() }}>
         <label htmlFor="import-user">Username</label>
-        <input id="import-user" value={user} maxLength={30} autoComplete="off" placeholder="username" onChange={(e) => setUser(e.target.value)} disabled={loading || disabled} />
+        <input id="import-user" className={field} value={user} maxLength={30} autoComplete="off" placeholder="username" onChange={(e) => setUser(e.target.value)} disabled={loading || disabled} />
         <Button type="submit" variant="outline" disabled={loading || disabled || !user.trim()}>{loading ? 'Memuat…' : 'Ambil'}</Button>
       </form>
-      {error && <p role="alert" className="error">{message(error, SOURCES[source].label)}</p>}
+      {error && <p role="alert" className={errorBox}>{message(error, SOURCES[source].label)}</p>}
       {games && games.length > 0 && (
-        <ul className="lichess-list">
+        <ul className="grid max-h-72 gap-[.4rem] overflow-y-auto">
           {games.map((g) => (
             <li key={g.id}>
-              <button type="button" disabled={disabled} onClick={() => onPick(g.pgn)}>
+              <button type="button" className="flex w-full cursor-pointer flex-wrap justify-between gap-x-4 gap-y-1 rounded-sm border-3 border-ink bg-paper px-3 py-[.55rem] text-left text-ink focus-visible:bg-accent-2 enabled:hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-50" disabled={disabled} onClick={() => onPick(g.pgn)}>
                 <span>{who(g.white, g.whiteRating)} vs {who(g.black, g.blackRating)}</span>
-                <span className="mono">{g.result} · {g.speed} · {new Date(g.createdAt).toLocaleDateString('id-ID')}</span>
+                <span className="font-mono">{g.result} · {g.speed} · {new Date(g.createdAt).toLocaleDateString('id-ID')}</span>
               </button>
             </li>
           ))}

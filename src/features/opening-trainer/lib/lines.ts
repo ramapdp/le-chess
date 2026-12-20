@@ -20,6 +20,15 @@ export function lineToUci(pgn: string): string[] {
   })
 }
 
+/** Jalur lain yang melanjutkan `trained` (n ply pertama dari `line`) lebih dalam; terpendek dulu, paling banyak `max`. */
+export function extensions(lines: EcoLine[], line: EcoLine, trained = line.plies, max = 3): EcoLine[] {
+  const base = tokens(line.pgn).slice(0, trained)
+  return lines
+    .filter((l) => l.plies > base.length && tokens(l.pgn).slice(0, base.length).every((t, i) => t === base[i]))
+    .sort((a, b) => a.plies - b.plies || a.name.localeCompare(b.name))
+    .slice(0, max)
+}
+
 export const familyOf = (name: string) => name.split(':')[0].trim()
 
 /** Keluarga terbanyak dulu (lalu nama); di dalam keluarga, varian terpendek dulu. */

@@ -1,4 +1,4 @@
-import type { SavedGame } from '@/features/game-review'
+import { explainOfMove, KINDS, kindOfMove, type Kind, type SavedGame } from '@/features/game-review'
 import { phaseOf, type Phase } from '@/shared/lib/phase'
 import type { Color } from '@/shared/types/chess'
 import { puzzlesFrom, type Puzzle } from './puzzles'
@@ -17,27 +17,38 @@ export type Card = {
   id: string; fen: string; line: string[]; color: Color; rating: number; san?: string
   /** Ply langkah salah di game asal; dipakai untuk menentukan fase. */
   ply: number
+  /** Jenis kesalahan; kosong bila belum diklasifikasi. */
+  kind?: Kind
+  /** Alasan langkahmu salah; kosong bila belum ada. */
+  explain?: string
   level: Level
   /** ms epoch; jatuh tempo bila <= sekarang. */
   due: number
 }
 
 export const cardFrom = (p: Puzzle, now: number): Card => ({
-  id: p.id, fen: p.fen, line: p.line, color: p.color, rating: p.rating, san: p.san, ply: p.ply ?? 0, level: 0, due: now,
+  id: p.id, fen: p.fen, line: p.line, color: p.color, rating: p.rating, san: p.san, ply: p.ply ?? 0, kind: p.kind, explain: p.explain, level: 0, due: now,
 })
 
 export const toPuzzle = (c: Card): Puzzle => ({
-  id: c.id, fen: c.fen, line: c.line, color: c.color, rating: c.rating, san: c.san, ply: c.ply, source: 'game',
+  id: c.id, fen: c.fen, line: c.line, color: c.color, rating: c.rating, san: c.san, ply: c.ply, kind: c.kind, explain: c.explain, source: 'game',
 })
 
-/** Menambah kartu yang FEN-nya belum ada; di atas batas, yang dibuang: level tertinggi lalu jatuh tempo terjauh. */
+/**
+ * Menambah kartu yang FEN-nya belum ada; FEN yang sudah ada hanya dilengkapi `kind` dan `explain` bila belum punya.
+ * Di atas batas, yang dibuang: level tertinggi lalu jatuh tempo terjauh.
+ */
 export function mergeCards(deck: Card[], extra: Card[]): Card[] {
-  const seen = new Set(deck.map((c) => c.fen))
   const all = [...deck]
+  const at = new Map(all.map((c, i) => [c.fen, i]))
   for (const c of extra) {
-    if (seen.has(c.fen)) continue
-    seen.add(c.fen)
-    all.push(c)
+    const i = at.get(c.fen)
+    if (i === undefined) {
+      at.set(c.fen, all.length)
+      all.push(c)
+    } else if ((!all[i].kind && c.kind) || (!all[i].explain && c.explain)) {
+      all[i] = { ...all[i], kind: all[i].kind ?? c.kind, explain: all[i].explain ?? c.explain }
+    }
   }
   return all.length <= MAX_CARDS ? all : [...all].sort((a, b) => a.level - b.level || a.due - b.due).slice(0, MAX_CARDS)
 }
@@ -51,9 +62,12 @@ export function grade(card: Card, clean: boolean, now: number): Card {
   return { ...card, level, due: now + INTERVAL_DAYS[level] * DAY_MS }
 }
 
-export function dueCards(deck: Card[], now: number, phase?: Phase): Card[] {
+export function dueCards(deck: Card[], now: number, filter: { phase?: Phase; kind?: Kind } = {}): Card[] {
   return deck
-    .filter((c) => c.due <= now && (!phase || phaseOf(c.fen, c.ply) === phase))
+    .filter((c) =>
+      c.due <= now &&
+      (!filter.phase || phaseOf(c.fen, c.ply) === filter.phase) &&
+      (!filter.kind || c.kind === filter.kind))
     .sort((a, b) => a.due - b.due)
 }
 
@@ -67,7 +81,8 @@ export const isCard = (c: unknown): c is Card => {
   const x = c as Card | null
   return (
     !!x && typeof x.id === 'string' && typeof x.fen === 'string' && Array.isArray(x.line) && typeof x.ply === 'number' &&
-    typeof x.due === 'number' && [0, 1, 2, 3, 4].includes(x.level)
+    typeof x.due === 'number' && [0, 1, 2, 3, 4].includes(x.level) && (x.kind === undefined || KINDS.includes(x.kind)) &&
+    (x.explain === undefined || typeof x.explain === 'string')
   )
 }
 
@@ -89,11 +104,39 @@ export function saveDeck(kv: Pick<Storage, 'setItem'>, deck: Card[]): boolean {
   }
 }
 
-/** Pemakaian pertama: isi dari game yang masih tersimpan. Tidak menulis bila belum ada puzzle, supaya dicoba lagi nanti. */
+/** Mengisi `kind` dan `explain` kartu lama dari game penuh yang masih tersimpan (id kartu = `gameId:ply`). Array yang sama bila tak ada perubahan. */
+export function fillKinds(deck: Card[], games: SavedGame[]): Card[] {
+  const byId = new Map(games.map((g) => [g.id, g]))
+  let changed = false
+  const out = deck.map((c) => {
+    if (c.kind && c.explain) return c
+    const g = byId.get(c.id.slice(0, c.id.lastIndexOf(':')))
+    const m = g?.result.moves.find((x) => x.ply === c.ply)
+    if (!g || !m) return c
+    const kind = c.kind ?? kindOfMove(g.result, m)
+    const explain = c.explain ?? explainOfMove(g.result, m)
+    if (kind === c.kind && explain === c.explain) return c
+    changed = true
+    return { ...c, kind, explain }
+  })
+  return changed ? out : deck
+}
+
+/**
+ * Pemakaian pertama: isi dari game yang masih tersimpan. Tidak menulis bila belum ada puzzle, supaya dicoba lagi nanti.
+ * Bila kunci sudah ada: lengkapi `kind` dan `explain` kartu lama.
+ */
 export function ensureDeck(kv: KV, games: SavedGame[], now: number): void {
+  let exists: boolean
   try {
-    if (kv.getItem(DECK_KEY) !== null) return
+    exists = kv.getItem(DECK_KEY) !== null
   } catch {
+    return
+  }
+  if (exists) {
+    const deck = loadDeck(kv)
+    const filled = fillKinds(deck, games)
+    if (filled !== deck) saveDeck(kv, filled)
     return
   }
   const deck = addCards([], puzzlesFrom(games), now)

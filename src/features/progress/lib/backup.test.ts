@@ -62,6 +62,23 @@ describe('cadangan', () => {
     expect(JSON.stringify(exportBackup(kv))).toBe(before)
   })
 
+  it('gabungan memilih item yang punya kategori; cadangan lama tanpa kategori tetap valid', () => {
+    const kv = filled() // lokal: digest d1 dan kartu 'F' tanpa kategori
+    const incoming = {
+      ...exportBackup(filled()),
+      digests: [{ ...digest('d1'), cats: { garpu: 2 } }],
+      deck: [{ ...card, kind: 'garpu' as const }],
+    }
+    expect(importBackup(kv, JSON.stringify(incoming))).toMatchObject({ ok: true })
+    expect(loadDigests(kv).find((d) => d.key === 'd1')?.cats).toEqual({ garpu: 2 })
+    expect(loadDeck(kv)[0].kind).toBe('garpu')
+
+    // Sebaliknya: lokal sudah berkategori, cadangan lama tanpa kategori tidak menimpanya.
+    importBackup(kv, JSON.stringify(exportBackup(filled())))
+    expect(loadDigests(kv).find((d) => d.key === 'd1')?.cats).toEqual({ garpu: 2 })
+    expect(loadDeck(kv)[0].kind).toBe('garpu')
+  })
+
   it('entri yang bentuknya salah dibuang, sisanya tetap masuk', () => {
     const kv = mem()
     const text = JSON.stringify({ ...exportBackup(filled()), digests: [{ key: 1 }, digest('ok')], deck: [{ id: 1 }] })

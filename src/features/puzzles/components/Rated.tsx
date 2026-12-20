@@ -1,5 +1,7 @@
+import { cn } from '@/shared/lib/utils'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
+import { chips, panel } from '@/shared/lib/ui'
 import { browserStorage } from '@/features/game-review'
 import { pickNear, THEME_LABELS, type PuzzleDb } from '../lib/lichess'
 import { applyResult, loadStats, saveStats, START_STATS, type Puzzle } from '../lib/puzzles'
@@ -37,7 +39,7 @@ export function Rated({ db }: { db: PuzzleDb }) {
 
   return (
     <>
-      <div className="chips" role="group" aria-label="Tema">
+      <div className={cn(chips, 'flex-nowrap overflow-x-auto [&>button]:shrink-0')} role="group" aria-label="Tema">
         {[undefined, ...db.themes].map((t) => (
           <Button key={t ?? 'all'} size="sm" variant={t === theme ? 'default' : 'outline'} aria-pressed={t === theme} onClick={() => { seen.current.clear(); setTheme(t) }}>
             {t ? THEME_LABELS[t] ?? t : 'Semua'}
@@ -47,7 +49,7 @@ export function Rated({ db }: { db: PuzzleDb }) {
       {puzzle ? (
         <Solver key={puzzle.id} puzzle={puzzle} top={<StatsPanel stats={stats} />} onScore={onScore} onNext={() => next(theme)} />
       ) : (
-        <div className="panel">
+        <div className={panel}>
           <p><strong>Puzzle tema ini sudah habis.</strong></p>
           <div><Button onClick={() => { seen.current.clear(); next(theme) }}>Ulangi</Button></div>
         </div>

@@ -28,3 +28,13 @@ test('rating naik bila bersih, turun bila gagal, streak reset', () => {
   expect(applyResult(a, 1000, false)).toMatchObject({ streak: 0, failed: 1, bestStreak: 1 })
   expect(applyResult(a, 1000, false).rating).toBeLessThan(a.rating)
 })
+
+test('puzzlesFrom mengisi kind lewat klasifikator; posisi bila data tak mendukung', () => {
+  const g = { id: 'g', result: {
+    fens: [start],
+    evals: [ev(['e2e4', 'e7e5', 'g1f3']), ev(['e2e4'])],
+    moves: [mv(1, 'blunder', 'a2a3', 'e2e4')],
+  } } as unknown as SavedGame
+  expect(puzzlesFrom([g])[0].kind).toBe('posisi')
+  expect(puzzlesFrom([g])[0].explain).toContain('Blunder')
+})

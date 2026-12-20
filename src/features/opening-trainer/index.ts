@@ -1,3 +1,5 @@
 export { OpeningTrainer } from './components/OpeningTrainer'
 export { familyOf, loadEcoLines, tokens } from './lib/lines'
 export type { EcoLine } from './lib/lines'
+export { PlaySession, type EngineHandle } from './components/PlaySession'
+export { LEVEL_NAMES, LEVEL_ORDER, type Level } from './lib/play'

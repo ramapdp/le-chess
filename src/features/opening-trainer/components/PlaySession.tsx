@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { coachActions, coachPanel, errorBox, fullPage, boardCol, fullGrid, stack } from '@/shared/lib/ui'
 import { Chess } from 'chess.js'
 import type { Key } from 'chessground/types'
-import { CONFIG } from '@/features/game-review'
+import { CONFIG, EvalBar } from '@/features/game-review'
 import type { Eco } from '@/features/openings'
 import { Board } from '@/shared/components/board/Board'
 import { Button } from '@/shared/components/ui/button'
 import type { Engine } from '@/shared/engine/engine'
 import { whenVisible } from '@/shared/lib/visibility'
-import type { Color, PositionEval } from '@/shared/types/chess'
+import type { Color, MoveEval, PositionEval } from '@/shared/types/chess'
 import { coachMessage } from '../lib/coach'
 import { deviationFrom, type Deviation } from '../lib/evaluate'
 import { fenOf, gameStatus, pickMove, queenPromo, type GameEnd, type Level } from '../lib/play'
@@ -28,13 +29,20 @@ type Props = {
   startMoves: string[]
   color: Color
   level: Level
-  eco: Eco
+  /** Tanpa `eco` (posisi awal bebas), nama bukaan tidak dikenali. */
+  eco?: Eco
+  /** Posisi awal selain posisi standar (latihan middle game dan endgame). */
+  startFen?: string
+  /** Sasaran latihan, tampil tetap di panel. */
+  goal?: string
+  /** Tujuan tombol keluar di ringkasan. */
+  exit?: { to: '/coaching/opening' | '/coaching/middle' | '/coaching/endgame'; label: string }
   handle: EngineHandle
   onBack: () => void
   onAgain: () => void
 }
 
-export function PlaySession({ name, startMoves, color, level, eco, handle, onBack, onAgain }: Props) {
+export function PlaySession({ name, startMoves, color, level, eco, startFen, goal, exit, handle, onBack, onAgain }: Props) {
   const [moves, setMoves] = useState(startMoves)
   const [graded, setGraded] = useState<{ san: string; deviation: Deviation }[]>([])
   const [message, setMessage] = useState('')
@@ -43,19 +51,21 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
   const [surrendered, setSurrendered] = useState(false)
   const [hint, setHint] = useState<{ level: 1 | 2; uci: string } | null>(null)
   const [rev, setRev] = useState(0)
+  const [evalNow, setEvalNow] = useState<MoveEval>() // eval terbaru dari sudut Putih, untuk bar di kiri papan
   const token = useRef(0)
   /** Analisis A: posisi yang dihadapi pengguna, dianalisis di latar belakang. */
   const a = useRef<{ fen: string; p: Promise<PositionEval> } | null>(null)
 
-  const fen = useMemo(() => fenOf(moves), [moves])
+  const fen = useMemo(() => fenOf(moves, startFen), [moves, startFen])
   const userTurn = fen.split(' ')[1] === color
-  const end = useMemo(() => (surrendered ? SURRENDER : gameStatus(moves, color)), [surrendered, moves, color])
+  const end = useMemo(() => (surrendered ? SURRENDER : gameStatus(moves, color, startFen)), [surrendered, moves, color, startFen])
   const canAct = userTurn && !busy && !end && !failed
-  const opening = useMemo(() => eco.identify(moves).opening, [eco, moves])
+  const opening = useMemo(() => (eco && !startFen ? eco.identify(moves).opening : null), [eco, moves, startFen])
 
   function startA(fenNow: string): Promise<PositionEval> {
     const mine = token.current
     const p = whenVisible().then(() => handle.get()).then((e) => e.analyze({ fen: fenNow, depth: DEPTH, multiPv: 1 }))
+    p.then((r) => { if (token.current === mine && a.current?.fen === fenNow) setEvalNow(r.lines[0].eval) }, () => {})
     p.catch((e: Error) => {
       if (e.name !== 'AbortError' && token.current === mine) setFailed(true)
     })
@@ -73,9 +83,9 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
   async function turn(base: string[], uci: string | null) {
     const mine = ++token.current
     const stale = () => token.current !== mine
-    const baseFen = fenOf(base)
+    const baseFen = fenOf(base, startFen)
     const now = uci ? [...base, uci] : base
-    const nowFen = fenOf(now)
+    const nowFen = fenOf(now, startFen)
     setBusy(true)
     setHint(null)
     if (uci) setMoves(now)
@@ -84,7 +94,7 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
       if (stale()) return
       const san = uci ? sanOf(baseFen, uci) : ''
 
-      if (uci && gameStatus(now, color)) {
+      if (uci && gameStatus(now, color, startFen)) {
         // Langkah pengguna mengakhiri game: dinilai tanpa B, tidak ada balasan.
         setGraded((g) => [...g, { san, deviation: deviationFrom(before!, null, baseFen, uci) }])
         setBusy(false)
@@ -93,6 +103,7 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
 
       const b = await analyzeB(nowFen)
       if (stale()) return
+      setEvalNow(b.lines[0].eval)
       let verdict = ''
       if (uci) {
         const deviation = deviationFrom(before!, b, baseFen, uci)
@@ -205,22 +216,25 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
   }
 
   return (
-    <main className="page">
-      <h1>{name}</h1>
-      <section className="review" aria-label="Sesi bermain">
-        <div className="board-col">
-          <Board
-            fen={fen}
-            orientation={color === 'w' ? 'white' : 'black'}
-            lastMove={moves.length > 0 ? moves[moves.length - 1] : undefined}
-            check={new Chess(fen).inCheck()}
-            interactive={{ dests, onMove: onBoardMove }}
-            highlight={hint ? hint.uci.slice(0, 2) : undefined}
-            bestMove={hint?.level === 2 ? hint.uci : undefined}
-            resetKey={rev}
-          />
+    <main className={fullPage}>
+      <h1 className="sr-only">{name}</h1>
+      <section className={fullGrid} aria-label="Sesi bermain">
+        <div className={boardCol}>
+          <div className="flex flex-col gap-1.5 desk:flex-row desk:gap-2 [&_.board-frame]:min-w-0 desk:[&_.board-frame]:flex-1">
+            <EvalBar value={evalNow} flipped={color === 'b'} />
+            <Board
+              fen={fen}
+              orientation={color === 'w' ? 'white' : 'black'}
+              lastMove={moves.length > 0 ? moves[moves.length - 1] : undefined}
+              check={new Chess(fen).inCheck()}
+              interactive={{ dests, onMove: onBoardMove }}
+              highlight={hint ? hint.uci.slice(0, 2) : undefined}
+              bestMove={hint?.level === 2 ? hint.uci : undefined}
+              resetKey={rev}
+            />
+          </div>
         </div>
-        <div className="side-col">
+        <div className={stack}>
           {end ? (
             <PlaySummary
               end={end}
@@ -228,12 +242,14 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
               userColor={color}
               labels={graded.map((g) => g.deviation.label)}
               opening={opening}
+              startFen={startFen}
+              exit={exit}
               onAgain={onAgain}
             />
           ) : failed ? (
-            <div className="card coach-panel">
-              <p role="alert" className="error">{coachMessage({ kind: 'engineDown' })}</p>
-              <div className="coach-actions">
+            <div className={coachPanel}>
+              <p role="alert" className={errorBox}>{coachMessage({ kind: 'engineDown' })}</p>
+              <div className={coachActions}>
                 <Button onClick={onRetry}>Coba lagi</Button>
                 <Button variant="outline" onClick={onBack}>Kembali ke ringkasan latihan</Button>
               </div>
@@ -241,6 +257,7 @@ export function PlaySession({ name, startMoves, color, level, eco, handle, onBac
           ) : (
             <PlayPanel
               opening={opening}
+              goal={goal}
               message={message}
               last={graded.length > 0 ? { label: graded[graded.length - 1].deviation.label } : null}
               busy={busy}

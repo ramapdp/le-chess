@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { coachActions, coachHead, coachText, coachPanel, dataTable } from '@/shared/lib/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { LabelBadge, LABEL_META, PENDING_PGN_KEY } from '@/features/game-review'
 import { OpeningBadge } from '@/features/openings'
@@ -7,11 +8,15 @@ import type { Color, MoveLabel, Opening } from '@/shared/types/chess'
 import { coachMessage } from '../lib/coach'
 import { pgnOf, tally, type GameEnd } from '../lib/play'
 
-type Props = { end: GameEnd; moves: string[]; userColor: Color; labels: MoveLabel[]; opening: Opening | null; onAgain: () => void }
+type Props = {
+  end: GameEnd; moves: string[]; userColor: Color; labels: MoveLabel[]; opening: Opening | null; onAgain: () => void
+  startFen?: string
+  exit?: { to: '/coaching/opening' | '/coaching/middle' | '/coaching/endgame'; label: string }
+}
 
-export function PlaySummary({ end, moves, userColor, labels, opening, onAgain }: Props) {
+export function PlaySummary({ end, moves, userColor, labels, opening, onAgain, startFen, exit = { to: '/coaching/opening', label: 'Pilih bukaan lain' } }: Props) {
   const navigate = useNavigate()
-  const pgn = useMemo(() => pgnOf(moves, end, userColor), [moves, end, userColor])
+  const pgn = useMemo(() => pgnOf(moves, end, userColor, startFen), [moves, end, userColor, startFen])
   const counts = useMemo(() => tally(labels), [labels])
   const shown = (Object.keys(counts) as MoveLabel[]).filter((l) => counts[l] > 0)
 
@@ -21,26 +26,26 @@ export function PlaySummary({ end, moves, userColor, labels, opening, onAgain }:
   }
 
   return (
-    <div className="card coach-panel">
-      <div className="coach-head">{opening && <OpeningBadge opening={opening} />}</div>
-      <p className="coach-message" aria-live="polite">{coachMessage({ kind: 'ended', end })}</p>
+    <div className={coachPanel}>
+      <div className={coachHead}>{opening && <OpeningBadge opening={opening} />}</div>
+      <p className={coachText} aria-live="polite">{coachMessage({ kind: 'ended', end })}</p>
       {shown.length > 0 && (
-        <table aria-label="Label langkah">
+        <table className={`${dataTable} w-full`} aria-label="Label langkah">
           <tbody>
             {shown.map((l) => (
               <tr key={l}>
                 <th scope="row"><LabelBadge label={l} /> {LABEL_META[l].name}</th>
-                <td className="mono">{counts[l]}</td>
+                <td className="font-mono">{counts[l]}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      <textarea className="pgn-box" readOnly value={pgn} aria-label="PGN game" />
-      <div className="coach-actions">
+      <textarea className="min-h-24 w-full resize-y rounded-sm border-3 border-ink p-2 font-mono text-ink" readOnly value={pgn} aria-label="PGN game" />
+      <div className={coachActions}>
         <Button onClick={openReview}>Buka di Review</Button>
         <Button variant="outline" onClick={onAgain}>Main lagi</Button>
-        <Button variant="outline" asChild><Link to="/latihan">Pilih bukaan lain</Link></Button>
+        <Button variant="outline" asChild><Link to={exit.to}>{exit.label}</Link></Button>
       </div>
     </div>
   )
